@@ -120,7 +120,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
                 <li
                   key={s.color}
                   className={`flex items-center gap-[clamp(0.5rem,1vw,0.9rem)] rounded-cut border-[1.5px] bg-paper px-[clamp(0.5rem,1vw,0.9rem)] py-[clamp(0.35rem,1vh,0.7rem)] ${
-                    turn ? "border-ink shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15"
+                    turn ? "border-ink shadow-card" : "border-ink/15"
                   } ${p?.connected === false ? "opacity-45" : ""}`}
                 >
                   <span className="h-[clamp(0.9rem,2vh,1.3rem)] w-[clamp(0.9rem,2vh,1.3rem)] shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOUR_LABEL[s.color]} />

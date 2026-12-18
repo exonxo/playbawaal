@@ -4,9 +4,9 @@ import { Check, ChevronDown, CircleStop, Home, Info, MonitorSmartphone, Play, Qr
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PartyEnded } from "@/components/PartyEnded";
-import { GameIcon } from "@/components/GameIcon";
+import { GameArt } from "@/components/illustrations/GameArt";
 import { GameStage } from "@/components/GameStage";
-import { GameTable, GameTile } from "@/components/paper/GameTile";
+import { GameTable, GameTile, TILE_LIGHT } from "@/components/paper/GameTile";
 import { gameLook } from "@/components/paper/gameLook";
 import { BusyPaperButton, CassetteCue, GamesSkeleton, isMusicGameLoader, ShuffleDeal } from "@/components/loaders";
 import { PaperButton, PaperSheet, Sticker } from "@/components/paper/Paper";
@@ -204,7 +204,7 @@ function HostRoom({
   }, [state.phase, state.gameId, startingGameId]);
 
   const endPartyControls = (
-    <button type="button" aria-label="End party for everyone" onClick={() => setSheet("endParty")} className="press flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-tint px-0 text-p-note font-bold text-ink hover:bg-tint-2 min-[440px]:px-3" title="End party">
+    <button type="button" aria-label="End party for everyone" onClick={() => setSheet("endParty")} className="cut press flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-card px-0 text-p-note font-bold text-ink min-[440px]:px-3" title="End party">
       <CircleStop className="h-5 w-5 text-vermilion" strokeWidth={2.4} /> <span className="hidden min-[440px]:inline">End party</span>
     </button>
   );
@@ -323,7 +323,7 @@ function HostRoom({
         onTestMode={setTestMode}
         right={
           <>
-            <button onClick={() => setSheet("end")} aria-label="End this game, back to lobby" className="press flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-tint px-0 text-p-note font-bold text-ink hover:bg-tint-2 min-[440px]:px-3">
+            <button onClick={() => setSheet("end")} aria-label="End this game, back to lobby" className="cut press flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-card px-0 text-p-note font-bold text-ink min-[440px]:px-3">
               <Home className="h-5 w-5" /> <span className="hidden min-[440px]:inline">Lobby</span>
             </button>
             {endPartyControls}
@@ -502,8 +502,8 @@ function HostRoom({
         {info && look && (
           <div>
             <div className="flex items-center gap-3">
-              <div className="cut flex h-14 w-14 shrink-0 -rotate-3 items-center justify-center rounded-soft" style={{ background: look.color, color: look.on }}>
-                <GameIcon id={info.id} className="h-7 w-7" strokeWidth={2.3} />
+              <div className="cut flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-cut" style={{ backgroundColor: look.color, backgroundImage: TILE_LIGHT, color: look.on }}>
+                <GameArt id={info.id} className="h-full w-full p-0.5" />
               </div>
               <div className="text-p-body text-muted">
                 Ages {info.ages} · {info.players} · {info.duration}

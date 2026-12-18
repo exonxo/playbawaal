@@ -211,7 +211,7 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
                 <div className="mt-1 w-full truncate text-center text-[clamp(1.1rem,2.8vh,2rem)] font-bold">{r.p.name}</div>
                 <div
                   className="mt-2 flex w-full flex-col items-center rounded-t-cut border-[2px] border-b-0 border-ink pt-2"
-                  style={{ height: `${h * 72}%`, background: `repeating-linear-gradient(to bottom, ${bg} 0 22px, ${RULE} 22px 23px), ${bg}`, boxShadow: "3px 0 0 0 var(--ink)" }}
+                  style={{ height: `${h * 72}%`, background: `repeating-linear-gradient(to bottom, ${bg} 0 22px, ${RULE} 22px 23px), ${bg}`, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
                 >
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-[clamp(2rem,6vh,4.5rem)] font-extrabold leading-none" />
                   <span className={tv.label}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>

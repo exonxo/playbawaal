@@ -20,7 +20,7 @@ function BigToken({ n, size }: { n: number | null; size: string }) {
   return (
     <span
       className="font-display inline-flex shrink-0 items-center justify-center rounded-full border-[2px] border-ink bg-paper font-extrabold tabular-nums text-ink"
-      style={{ width: size, height: size, fontSize: `calc(${size} * 0.46)`, boxShadow: `inset 0 0 0 calc(${size} * 0.05) ${CREAM}, inset 0 0 0 calc(${size} * 0.075) ${JAMUN}, 4px 4px 0 0 var(--ink)` }}
+      style={{ width: size, height: size, fontSize: `calc(${size} * 0.46)`, boxShadow: `inset 0 0 0 calc(${size} * 0.05) ${CREAM}, inset 0 0 0 calc(${size} * 0.075) ${JAMUN}, var(--lift-3)` }}
     >
       {n ?? "?"}
     </span>
@@ -108,7 +108,7 @@ function NumberBoard({ view }: { view: Pub }) {
                 className={`font-display flex items-center justify-center rounded-[6px] border-[1.5px] font-extrabold tabular-nums ${
                   isCur ? "border-ink bg-turmeric text-ink" : isCalled ? "border-ink text-[#fffdf8]" : "border-ink/15 text-ink/30"
                 }`}
-                style={{ background: isCalled && !isCur ? JAMUN : undefined, fontSize: "clamp(0.8rem, 2.6vh, 2.1rem)", boxShadow: isCur ? "2px 2px 0 0 var(--ink)" : undefined }}
+                style={{ background: isCalled && !isCur ? JAMUN : undefined, fontSize: "clamp(0.8rem, 2.6vh, 2.1rem)", boxShadow: isCur ? "var(--hi), var(--lift-2)" : undefined }}
               >
                 {n}
               </motion.div>

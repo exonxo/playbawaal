@@ -44,7 +44,7 @@ function Ladder({ view }: { view: Pub }) {
               className={`font-display flex min-h-0 flex-1 items-center justify-between rounded-[4px] border-[1.5px] px-[1.2vh] font-extrabold tabular-nums ${
                 current ? "border-ink text-paper" : cleared ? "border-ink bg-leaf text-paper" : "border-line text-muted"
               }`}
-              style={{ background: current ? NAVY : undefined, boxShadow: current ? "2px 2px 0 0 var(--ink)" : undefined, fontSize: "clamp(0.95rem, 2.3vh, 1.5rem)" }}
+              style={{ background: current ? NAVY : undefined, boxShadow: current ? "var(--hi), var(--lift-2)" : undefined, fontSize: "clamp(0.95rem, 2.3vh, 1.5rem)" }}
             >
               <span>Level {i + 1}</span>
               {i + 1 === LADDER ? <Trophy className="h-[2.4vh] w-[2.4vh]" /> : i + 1 === SAFE ? <Shield className="h-[2.4vh] w-[2.4vh]" /> : null}

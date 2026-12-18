@@ -237,7 +237,7 @@ function ToolButton({
       disabled={disabled}
       onClick={onClick}
       className={`press relative flex h-12 min-w-0 items-center justify-center rounded-cut border-[1.5px] disabled:opacity-35 ${
-        on ? "border-ink bg-turmeric shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/25 bg-paper"
+        on ? "border-ink bg-turmeric shadow-btn" : "border-ink/25 bg-paper"
       } ${danger ? "text-vermilion" : ""}`}
     >
       {children}
@@ -702,7 +702,7 @@ function MaskTiles({ mask, first }: { mask: string; first: string }) {
                 key={i}
                 aria-hidden
                 className={`font-display flex h-9 items-center justify-center text-p-title font-extrabold uppercase leading-none ${
-                  box ? `w-7 rounded-[6px] border-2 border-ink ${shown ? "bg-turmeric" : "bg-paper"} shadow-[1.5px_1.5px_0_0_var(--ink)]` : "w-3"
+                  box ? `w-7 rounded-[6px] border-2 border-ink ${shown ? "bg-turmeric" : "bg-paper"} shadow-btn` : "w-3"
                 }`}
               >
                 {shown}
@@ -964,7 +964,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
                 {place === 1 && <Crown />}
                 <Sticker id={r.p.avatar} size={place === 1 ? 56 : 46} tilt={place === 1 ? -5 : place === 2 ? 4 : -3} />
                 <div className={`mt-1 w-full truncate text-center text-p-body font-bold ${r.p.id === me.id ? "text-me-ink" : ""}`}>{r.p.id === me.id ? "You" : r.p.name}</div>
-                <div className="mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "2px 0 0 0 var(--ink)" }}>
+                <div className="mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "inset -2px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-1)" }}>
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />
                   <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
                 </div>

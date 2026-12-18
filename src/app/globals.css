@@ -336,12 +336,6 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 }
 .lit:active:not(:disabled) { box-shadow: var(--shadow-btn-pressed); }
 .lit:disabled { background-image: none; box-shadow: none; }
-/* Older screens still spell small hard offsets as arbitrary Tailwind shadows ("this one is on").
-   Map those to the new raised look so they match; larger offsets (Puno's comic style) are left alone. */
-[class*="shadow-[2px_2px_0_0_var(--ink)]"],
-[class*="shadow-[1.5px_1.5px_0_0_var(--ink)]"] {
-  box-shadow: var(--hi), 0 1.5px 0 0 color-mix(in srgb, var(--ink) 80%, transparent), 0 4px 8px -3px rgb(var(--shadow-rgb) / 0.26);
-}
 .paper-rule {
   background-image: repeating-linear-gradient(to bottom, transparent 0 27px, color-mix(in srgb, var(--ink) 9%, transparent) 27px 28px);
 }

@@ -190,12 +190,12 @@ function FlashCard({ view }: { view: Pub }) {
             animate={{ rotateY: flipped ? 180 : 0 }}
             transition={{ duration: dur.reveal, ease: ease.out }}
           >
-            <div className={`${face} bg-paper`} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "2px 2px 0 0 var(--ink)" }} aria-hidden={flipped}>
+            <div className={`${face} bg-paper`} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "var(--hi), var(--lift-2)" }} aria-hidden={flipped}>
               <Front view={view} />
             </div>
             <div
               className={face}
-              style={{ background: SKY, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "2px 2px 0 0 var(--ink)" }}
+              style={{ background: SKY, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "var(--hi), var(--lift-2)" }}
               aria-hidden={!flipped}
             >
               <Back view={view} />
@@ -477,7 +477,7 @@ function Podium({ rows, meId }: { rows: { p: Player; s: number }[]; meId: string
               {place === 1 && <Crown />}
               <Sticker id={r.p.avatar} size={place === 1 ? 56 : 46} tilt={place === 1 ? -5 : place === 2 ? 4 : -3} />
               <div className={`mt-1 w-full truncate text-center text-p-body font-bold ${r.p.id === meId ? "text-me-ink" : ""}`}>{r.p.id === meId ? "You" : r.p.name}</div>
-              <div className="paper-rule mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "2px 0 0 0 var(--ink)" }}>
+              <div className="paper-rule mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "inset -2px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-1)" }}>
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />
                 <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
               </div>

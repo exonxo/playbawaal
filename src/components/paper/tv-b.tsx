@@ -138,7 +138,7 @@ export function TvBoard({
                 background: active ? accent : undefined,
                 color: active ? accentInk : undefined,
                 opacity: p.connected ? 1 : 0.5,
-                boxShadow: active ? "2px 2px 0 0 var(--ink)" : undefined,
+                boxShadow: active ? "var(--hi), var(--lift-2)" : undefined,
                 border: active ? "1.5px solid var(--ink)" : "1.5px solid transparent",
               }}
             >

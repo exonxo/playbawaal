@@ -66,7 +66,7 @@ function Ladder({ rung, phase }: { rung: number; phase: Pub["phase"] }) {
                 className={`font-display flex h-8 w-full items-center justify-center rounded-[3px] border-[1.5px] text-p-note font-extrabold tabular-nums ${
                   current ? "border-ink text-paper" : cleared ? "border-ink bg-leaf text-paper" : "border-line bg-card text-muted"
                 }`}
-                style={current ? { background: NAVY, boxShadow: "2px 2px 0 0 var(--ink)" } : undefined}
+                style={current ? { background: NAVY, boxShadow: "var(--hi), var(--lift-2)" } : undefined}
               >
                 {i + 1 === LADDER ? <Trophy className="h-3.5 w-3.5" strokeWidth={2.6} /> : i + 1}
               </motion.div>
@@ -211,7 +211,7 @@ function Option({
       onClick={onPick}
       aria-pressed={picked}
       aria-label={`${look.name}: ${text}`}
-      whileTap={onPick ? { scale: 0.97, x: 1, y: 1, boxShadow: "0 0 0 0 var(--ink)", transition: { duration: dur.pressDown, ease: ease.out } } : undefined}
+      whileTap={onPick ? { scale: 0.97, x: 1, y: 1, boxShadow: "var(--shadow-btn-pressed)", transition: { duration: dur.pressDown, ease: ease.out } } : undefined}
       animate={{ opacity: dim ? 0.4 : 1, rotate: picked && !revealed ? -0.8 : 0 }}
       transition={spring.select}
       className="cut relative flex min-h-[3.75rem] w-full items-center gap-3 rounded-cut px-3 py-2 text-left"
