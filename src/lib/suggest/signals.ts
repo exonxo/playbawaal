@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { getServiceClient } from "../supabase/service";
+import { normalizeTone } from "@/content/spin-bottle";
 
 /**
  * Player signals (migration 0014), the server part. The host's device sends what happened to each
@@ -62,6 +63,11 @@ export function voterHash(userId: string): string {
   return createHmac("sha256", signalSecret()).update(`voter:${userId}`).digest("hex").slice(0, 32);
 }
 
+/** The category a signal is counted under. Spin the Bottle's old moods count for "adults". */
+export function signalCategory(kind: string, category: string): string {
+  return kind === "bottle-prompts" ? (normalizeTone(category) ?? category) : category;
+}
+
 /** Different hosts needed before the flip/pass rule switches an item off. */
 export const MIN_VOTERS = 5;
 
@@ -96,7 +102,8 @@ export function retireDecisions(rows: Totals[]): { reports: string[]; signals: s
  * in `builtin` (the built-in deck's texts) or library items this host was served. Before migration
  * 0015 nothing is recorded (the old per-room counting could be gamed). Null without a database.
  */
-export async function recordSignals(kind: string, category: string, userId: string, items: SignalItem[], builtin: string[] = []) {
+export async function recordSignals(kind: string, rawCategory: string, userId: string, items: SignalItem[], builtin: string[] = []) {
+  const category = signalCategory(kind, rawCategory);
   const db = getServiceClient();
   if (!db || !items.length) return null;
   const { data, error } = await db.rpc("signal_add_v2", {

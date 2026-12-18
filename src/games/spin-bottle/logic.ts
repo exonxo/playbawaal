@@ -1,4 +1,4 @@
-import { BOTTLE_PROMPTS, TONE_INFO, isBottleTone, type BottleKind, type BottlePrompt, type BottleTone } from "@/content/spin-bottle";
+import { BOTTLE_PROMPTS, TONE_INFO, normalizeTone, type BottleKind, type BottlePrompt, type BottleTone } from "@/content/spin-bottle";
 import { breaksBottleRules } from "@/lib/suggest/bottle";
 import { allowedByPolicy, BOTTLE_CATEGORIES, MOOD_ALLOWS, type BottleCategory } from "@/lib/suggest/policy-core";
 import { HOST_ID, type GameAction, type Player } from "@/lib/types";
@@ -121,7 +121,8 @@ function deckFor(tone: BottleTone, kind: BottleKind, used: Set<string>): BottleP
 }
 
 export function initState(tone: BottleTone, players: Player[]): State {
-  const t = isBottleTone(tone) ? tone : "family";
+  // Saved lobby options may still hold an old mood ("college", "office").
+  const t = normalizeTone(tone) ?? "family";
   return {
     tone: t,
     phase: "ready",
@@ -315,7 +316,14 @@ function isActor(s: State, id: string) {
   return id === HOST_ID || id === s.turn.target;
 }
 
-export function reduce(s: State, a: GameAction, players: Player[], now: number): State {
+/** A game saved before the moods merged ("college", "office") carries on as "adults". */
+function withTone(s: State): State {
+  const t = normalizeTone(s.tone) ?? "family";
+  return t === s.tone ? s : { ...s, tone: t };
+}
+
+export function reduce(s0: State, a: GameAction, players: Player[], now: number): State {
+  const s = withTone(s0);
   const host = a.playerId === HOST_ID;
   switch (a.type) {
     case "spin": {
@@ -365,7 +373,8 @@ export function reduce(s: State, a: GameAction, players: Player[], now: number):
   return s;
 }
 
-export function tick(s: State, now: number): State {
+export function tick(s0: State, now: number): State {
+  const s = withTone(s0);
   let next = s;
   if (s.phase === "spinning" && now >= s.turn.spinEnd) next = { ...next, phase: "choose" };
   if (next.reactions.length && next.reactions.some((r) => now - r.at >= REACTION_MS)) {
@@ -379,7 +388,8 @@ export function onPlayerJoin(s: State, player: Player): State {
   return s.bag.includes(player.id) ? s : { ...s, bag: [...s.bag, player.id] };
 }
 
-export function publicView(s: State): Pub {
+export function publicView(s0: State): Pub {
+  const s = withTone(s0);
   const { turn } = s;
   const shown = turn.card ? turn.card[turn.side] : null;
   return {

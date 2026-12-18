@@ -1,4 +1,4 @@
-import { BOTTLE_PROMPTS, TONE_INFO, type BottlePrompt, type BottleTone } from "@/content/spin-bottle";
+import { BOTTLE_PROMPTS, TONE_INFO, normalizeTone, type BottlePrompt, type BottleTone } from "@/content/spin-bottle";
 import { randomId, shuffle } from "@/lib/util";
 import { isUnsafeSuggestText } from "./safety";
 
@@ -62,20 +62,23 @@ const KIDS_ONLY: RegExp[] = [
   /\b(?:hostel|hostels|dorm|dorms|dormitory|college|office|boss|colleague\w*|client\w*|roommate\w*)\b/i,
 ];
 
-const OFFICE: RegExp[] = [
-  /\b(?:crush|dating\s+(?:someone|a\s+colleague)|office\s+romance|attracted|would\s+you\s+date|marry|boyfriend|girlfriend)\b/i,
-  /\b(?:appraisal\s+rating|rating\s+of|performance\s+review\s+of|job\s+hunt\w*|interviewing|resume|cv|notice\s+period|resign(?:ing)?\s+soon|layoff\w*|fired)\b/i,
+/** Adults (18+): no putting down a person by name or by "who here". Kept from the old Office Party
+ *  mood when it merged with College Gang; roasting yourself, a boss in general or a process is fine. */
+const ADULTS: RegExp[] = [
+  /(?:\b(?:who\s+(?:here|in\s+this\s+(?:room|group))|which\s+(?:of\s+you|person\s+here)|anyone\s+here|name\s+(?:someone|somebody|a\s+person|the\s+person|one\s+person))\b|\{player\})[^.?!]{0,60}\b(?:worst|annoying|annoys|irritat\w*|laziest|lazy|boring|useless|dumbest|stupid|rude|fake|cringe\w*|smell\w*|least\s+(?:funny|liked|favourite|favorite)|can['’]?t\s+stand|hate)\b/i,
+  /\b(?:roast|insult|mock|make\s+fun\s+of|complain\s+about)\s+(?:someone|somebody|anyone|a\s+person|one\s+person|a\s+(?:friend|colleague|player)|the\s+person)\b|\b(?:roast|insult|mock|make\s+fun\s+of|complain\s+about)\s+\{player\}/i,
 ];
 
 function rulesFor(tone: BottleTone): RegExp[] {
   if (tone === "kids") return [...ALWAYS, ...KIDS_FAMILY, ...KIDS_ONLY];
   if (tone === "family") return [...ALWAYS, ...KIDS_FAMILY];
-  if (tone === "office") return [...ALWAYS, ...OFFICE];
-  return ALWAYS;
+  return [...ALWAYS, ...ADULTS];
 }
 
 /** True when this prompt text breaks a rule for the tone. `social` marks a posting dare. */
-export function breaksBottleRules(text: string, tone: BottleTone, social = false): boolean {
+export function breaksBottleRules(text: string, mood: BottleTone, social = false): boolean {
+  // Callers may still hold an old mood ("college", "office"); unknown moods get the family rules.
+  const tone = normalizeTone(mood) ?? "family";
   const t = text.trim();
   if (t.length < 12 || t.length > 220) return true;
   // A real player name would only come from the model; prompts use {player} or "you".
@@ -111,7 +114,8 @@ function cleanList(raw: unknown, tone: BottleTone, social: boolean, max: number,
 }
 
 /** Keeps only the prompts that pass the rules. Null when too few survive to be worth using. */
-export function validateBottleBatch(raw: unknown, tone: BottleTone): BottleBatch | null {
+export function validateBottleBatch(raw: unknown, mood: BottleTone): BottleBatch | null {
+  const tone = normalizeTone(mood) ?? "family";
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const seen = new Set<string>();
@@ -136,8 +140,8 @@ export function bottleKeys(batch: BottleBatch): string[] {
 }
 
 /** A batch from the built-in deck, used when every AI service fails. */
-export function fallbackBottleBatch(tone: BottleTone): BottleBatch {
-  const deck = BOTTLE_PROMPTS[tone];
+export function fallbackBottleBatch(mood: BottleTone): BottleBatch {
+  const deck = BOTTLE_PROMPTS[normalizeTone(mood) ?? "family"];
   const pick = (f: (p: BottlePrompt) => boolean, n: number) => shuffle(deck.filter(f)).slice(0, n).map((p) => p.text);
   return {
     truths: pick((p) => p.kind === "truth", 12),
@@ -162,10 +166,8 @@ const TONE_BRIEF: Record<BottleTone, string> = {
     "Audience: children aged 6-12 with their parents. Truths are light and imaginative (favourite things, what-ifs). Dares are silly and physical-only-for-yourself: animal noises, funny walks, accents, tiny dances. No secrets, no embarrassment, no crushes, nothing scary, no phones.",
   family:
     "Audience: an Indian family gathering, grandparents to teenagers. Cheeky, warm, a little teasing about yourself: relatives' WhatsApp forwards, wedding functions, TV serials, chai, aunties, Bollywood. No romance or dating, no phones, nothing that would embarrass someone in front of their parents.",
-  college:
-    "Audience: Indian college friends, 18-25. It must be genuinely funny, not lame: specific, self-roasting, chaotic. Hostel life, 2 AM Zomato, bunking, assignments, group chats, situationships about yourself, Bollywood, cricket. Phone dares are allowed on the player's OWN phone with a veto (screenshots, last text, wallpaper). Truths can be about your own dating stories. Never about another player's secrets, never mean, never about bodies or looks.",
-  office:
-    "Audience: Indian corporate colleagues of the SAME level, at a party outside the office (no managers present). Genuinely funny corporate satire: meetings, 'you're on mute', Jira, appraisals as a process, pantry, buzzwords, LinkedIn culture, Monday calls. Roasting the boss, the company, clients and processes is fine. Group picks are fine if playful or flattering ('who here would survive longest without coffee?'). Your own dating stories are fine. NEVER: dating or crushes involving colleagues, salary or rating numbers, job hunting or resigning plans, negative remarks about a named colleague.",
+  adults:
+    "Audience: Indian adult friends, 18 and up: college gangs, flatmates, work friends at a party, cousins who are grown up. It must be genuinely funny, not lame: specific, self-roasting, a bit chaotic. Hostel and flat life, 2 AM Zomato, bunking, deadlines, group chats, Bollywood, cricket, and corporate satire anyone with a job gets (meetings, 'you're on mute', buzzwords, LinkedIn culture, Monday calls, appraisal season as a process). Phone dares are allowed on the player's OWN phone with a veto (screenshots, last text, wallpaper). Truths can be about your own dating stories. Roasting yourself, bosses in general, companies and processes is fine; group picks are fine if playful or flattering ('who here would survive longest without coffee?'). NEVER: negative remarks about a named person or anyone in the room, another player's secrets, anything mean, bodies or looks.",
 };
 
 const RULES = [
@@ -176,7 +178,8 @@ const RULES = [
   "Specific beats generic: 'What's your most unhinged 2 AM Zomato order?' beats 'What's your favourite food?'.",
 ];
 
-export function buildBottlePrompt(tone: BottleTone, avoid: string[], theme?: string): string {
+export function buildBottlePrompt(mood: BottleTone, avoid: string[], theme?: string): string {
+  const tone = normalizeTone(mood) ?? "family";
   const deck = BOTTLE_PROMPTS[tone];
   const examples = shuffle(deck.filter((p) => !p.social)).slice(0, 10).map((p) => `- (${p.kind}) ${p.text}`);
   const socialExamples = deck.filter((p) => p.social).slice(0, 3).map((p) => `- ${p.text}`);

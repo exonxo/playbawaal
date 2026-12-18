@@ -240,7 +240,7 @@ interface PolicyData {
   categories: { id: string; label: string; hint: string }[];
   allows: Record<string, string[]>;
 }
-const MOOD_LABEL: Record<string, string> = { kids: "🧒 Bacche", family: "👨‍👩‍👧 Parivaar", college: "🎓 College Gang", office: "💼 Office Party" };
+const MOOD_LABEL: Record<string, string> = { kids: "🧒 Bacche", family: "👨‍👩‍👧 Parivaar", adults: "🔥 Adults 18+" };
 
 function StrictnessSection() {
   const [d, setD] = useState<PolicyData | null>(null);

@@ -9,11 +9,15 @@
  * - No alcohol, smoking, romance or sexual content.
  * - Nothing outside the room, nothing with heat, water, height or eating non-food.
  * - Phones only on the player's own phone, and they can always veto.
- * "Social" dares (posting) exist only in the adult tones; the game shows at most one per game.
+ * "Social" dares (posting) exist only in the adults tone; the game shows at most one per game.
  */
 
-export const BOTTLE_TONES = ["kids", "family", "college", "office"] as const;
+export const BOTTLE_TONES = ["kids", "family", "adults"] as const;
 export type BottleTone = (typeof BOTTLE_TONES)[number];
+
+/** Moods that were merged into "adults" (Dec 2026). Saved games, library rows, settings and old
+ *  clients may still send these, so every place that reads a mood goes through normalizeTone. */
+const LEGACY_TONES: Record<string, BottleTone> = { college: "adults", office: "adults" };
 
 export type BottleKind = "truth" | "dare";
 
@@ -28,8 +32,7 @@ export interface BottlePrompt {
 export const TONE_INFO: Record<BottleTone, { label: string; emoji: string; blurb: string; adult: boolean }> = {
   kids: { label: "Bacche", emoji: "🧒", blurb: "Silly dares, easy truths. Safe with little ones.", adult: false },
   family: { label: "Parivaar", emoji: "👨‍👩‍👧", blurb: "Cheeky but wholesome. Nani-approved.", adult: false },
-  college: { label: "College Gang", emoji: "🎓", blurb: "Roast yourself, phone dares, chaos. For friends.", adult: true },
-  office: { label: "Office Party", emoji: "💼", blurb: "Corporate satire for same-level colleagues.", adult: true },
+  adults: { label: "Adults (18+)", emoji: "🔥", blurb: "Cheeky, funny prompts for grown-up friends.", adult: true },
 };
 
 type Deck = { truth: string[]; dare: string[]; social?: string[] };
@@ -129,10 +132,11 @@ const DECKS: Record<BottleTone, Deck> = {
       "Talk only in questions until your next turn.",
     ],
   },
-  college: {
+  adults: {
+    // College Gang and Office Party, merged (Dec 2026) into one mood for grown-up friends.
     truth: [
       "What's your most unhinged 2 AM Zomato order?",
-      "What's the lamest excuse you've used to bunk class that actually worked?",
+      "What's the lamest excuse you've used to bunk class or work that actually worked?",
       "Which song do you have on repeat that you'd never admit to? Play 10 seconds of it.",
       "Who would you call first if you got arrested, and what would they say first?",
       "Rate your own cooking out of 10. The room votes on whether you're lying.",
@@ -140,7 +144,7 @@ const DECKS: Record<BottleTone, Deck> = {
       "What's the most embarrassing thing in your search history this week? You can veto, but then you owe a dare.",
       "What's the dumbest thing you've done to impress someone?",
       "Which group chat would cause the most chaos if it got leaked?",
-      "What's the longest you've pretended to understand something in class?",
+      "What's the longest you've pretended to understand something in a class or a meeting?",
       "What's a trend you followed that you now pretend never happened?",
       "What's your most dramatic 'I'm never doing this again' moment?",
       "What's the most money you've wasted on something you used once?",
@@ -155,6 +159,27 @@ const DECKS: Record<BottleTone, Deck> = {
       "What's the biggest red flag you have, honestly?",
       "What's a compliment you got years ago that you still think about?",
       "Who here would you want with you on a 3-day trip with no phone signal?",
+      "What's the longest you've stayed on 'mute' so nobody would ask you a question?",
+      "Which buzzword do you overuse? Use it in a sentence about your lunch.",
+      "Which boss or teacher's catchphrase could you do in your sleep? Do it.",
+      "What's the most useless meeting you've sat through, and how long did it go?",
+      "What's your most-used fake excuse for leaving a call early?",
+      "What's the longest you've let an email or message sit unread on purpose?",
+      "What did you think adult life would be like at 15, versus what it is?",
+      "What's the weirdest thing you've seen someone microwave in a shared kitchen?",
+      "What's your camera-off activity during long calls? Be honest.",
+      "Which app or website do you hate the most, and why?",
+      "What's your go-to face when you have no idea what's being discussed?",
+      "What's the most passive-aggressive email phrase you've ever sent?",
+      "If this group were a Bollywood movie, what would it be called?",
+      "What would make you quit a job on the spot? Hypothetically.",
+      "What's the worst 'team-building' activity you've ever done?",
+      "Who here would survive longest in a meeting with no agenda?",
+      "What's the most creative way you've avoided a 6 PM call?",
+      "What's your secret productivity hack, or secret laziness hack?",
+      "Which emoji do you send to mean 'I'm not doing that'?",
+      "What's the most 'corporate' thing you've caught yourself saying at home?",
+      "Who here is secretly running this group? Wrong answers only.",
     ],
     dare: [
       "Commentate the next 60 seconds of this party like a cricket match.",
@@ -179,6 +204,23 @@ const DECKS: Record<BottleTone, Deck> = {
       "Narrate this party like a true-crime documentary for 30 seconds.",
       "Read out your phone's last 3 autocorrect suggestions as a sentence.",
       "Do a dramatic 'acceptance speech' for winning Best Procrastinator.",
+      "Present your weekend as a quarterly earnings report.",
+      "Act out yourself on a 9 AM Monday call.",
+      "Run a 30-second 'town hall' announcing that Fridays are cancelled.",
+      "Write your own resignation letter as a Bollywood dialogue and read it out.",
+      "Do your best impression of a boss joining a call late.",
+      "Explain your job or your studies to the room like they're five years old. 30 seconds.",
+      "Pitch a terrible new office perk with total confidence.",
+      "Do a LinkedIn-influencer-style speech, out loud, about losing at this game.",
+      "Act out a meeting where everyone talks at once and nobody unmutes.",
+      "Speak only in corporate jargon until your next turn.",
+      "Do a 20-second roast of appraisal season. Keep it about the process.",
+      "Give a motivational speech to the nearest cushion.",
+      "Act out the face you make when someone says 'quick call?'.",
+      "Do a slow-motion 'leaving work at 6 PM sharp' walk.",
+      "Recreate the 'you're on mute' moment with three different people's reactions.",
+      "Give a 3-slide pitch (with hand gestures) on why the weekend should be 3 days.",
+      "Do an IT support call where the solution is always 'restart it'.",
     ],
     social: [
       "Post a story: “Just found out I'm the funniest person in this room.” Keep it up for 1 hour.",
@@ -187,61 +229,8 @@ const DECKS: Record<BottleTone, Deck> = {
       "Post a story of your best 'thinking face' with the caption “Deep thoughts.” 1 hour minimum.",
       "Set a song the room picks as your Instagram profile song for a day.",
       "Post a story poll: “Am I the main character?” Show the results at the next party.",
-    ],
-  },
-  office: {
-    truth: [
-      "What's the longest you've pretended to be 'on mute'?",
-      "Which corporate buzzword do you overuse? Use it in a sentence about your lunch.",
-      "Which manager's catchphrase could you do in your sleep? Do it.",
-      "What's the most useless meeting you've sat through, and how long did it go?",
-      "What's your most-used fake excuse for leaving a call early?",
-      "What's the longest you've let an email sit unread on purpose?",
-      "What did you think this job would be like, versus what it is?",
-      "What's the weirdest thing you've seen someone microwave in the pantry?",
-      "What's your camera-off activity during long calls? Be honest.",
-      "Which tool or portal do you hate the most, and why?",
-      "What's your go-to face when you have no idea what's being discussed?",
-      "What's the most passive-aggressive email phrase you've ever sent?",
-      "If our team were a Bollywood movie, what would it be called?",
-      "What would make you quit on the spot? Hypothetically.",
-      "What's the worst 'team-building' activity you've ever done?",
-      "Who here would survive longest in a meeting with no agenda?",
-      "What's the most creative way you've avoided a 6 PM call?",
-      "What's one thing the company does that makes zero sense to you?",
-      "What's your secret productivity hack, or secret laziness hack?",
-      "Which emoji do you use on Slack/Teams to mean 'I'm not doing that'?",
-      "What's the worst date you've been on? Office-friendly version, please.",
-      "What's the most 'corporate' thing you've caught yourself saying at home?",
-      "Who here is secretly running the team? Wrong answers only.",
-    ],
-    dare: [
-      "Present your weekend as a quarterly earnings report.",
-      "Give a TED talk about the office pantry.",
-      "Act out yourself on a 9 AM Monday call.",
-      "Run a 30-second 'town hall' announcing that Fridays are cancelled.",
-      "Write your own resignation letter as a Bollywood dialogue and read it out.",
-      "Do your best impression of the boss joining a call late. (The boss isn't here.)",
-      "Explain your job to the room like they're five years old. 30 seconds.",
-      "Pitch a terrible new company perk with total confidence.",
-      "Do a LinkedIn-influencer-style post, out loud, about losing at this game.",
-      "Act out a meeting where everyone talks at once and nobody unmutes.",
-      "Speak only in corporate jargon until your next turn.",
-      "Do a 20-second roast of the appraisal process. Keep it about the process.",
-      "Give a motivational speech to the coffee machine.",
-      "Act out the face you make when someone says 'quick call?'.",
-      "Do a slow-motion 'leaving office at 6 PM sharp' walk.",
-      "Read your last sent work message out loud in a movie-trailer voice. Veto allowed.",
-      "Recreate the 'you're on mute' moment with three different people's reactions.",
-      "Announce the next team outing like a cricket commentator.",
-      "Give a 3-slide pitch (with hand gestures) on why the weekend should be 3 days.",
-      "Do an IT support call where the solution is always 'restart it'.",
-    ],
-    social: [
       "Draft a LinkedIn post: “Thrilled to announce I lost at Spin the Bottle 🚀.” Post it or read it aloud; the room picks.",
-      "Set your Teams/Slack status to something the room picks (you can veto twice) until Monday 10 AM.",
-      "Post a story: “Corporate by day, Spin the Bottle champion by night.” 1 hour minimum.",
-      "Change your WhatsApp 'About' to “Let's take this offline” for 24 hours.",
+      "Post a story: “Professional by day, Spin the Bottle champion by night.” 1 hour minimum.",
     ],
   },
 };
@@ -258,10 +247,21 @@ function build(tone: BottleTone): BottlePrompt[] {
 export const BOTTLE_PROMPTS: Record<BottleTone, BottlePrompt[]> = {
   kids: build("kids"),
   family: build("family"),
-  college: build("college"),
-  office: build("office"),
+  adults: build("adults"),
 };
 
 export function isBottleTone(v: unknown): v is BottleTone {
   return typeof v === "string" && (BOTTLE_TONES as readonly string[]).includes(v);
+}
+
+/** Any mood value (current or an old one like "college"/"office") as a current mood, or null. */
+export function normalizeTone(v: unknown): BottleTone | null {
+  if (typeof v !== "string") return null;
+  if (isBottleTone(v)) return v;
+  return Object.prototype.hasOwnProperty.call(LEGACY_TONES, v) ? LEGACY_TONES[v] : null;
+}
+
+/** Library categories that hold a mood's prompts: rows saved before the merge keep their old mood. */
+export function toneCategories(tone: BottleTone): string[] {
+  return [tone, ...Object.keys(LEGACY_TONES).filter((k) => LEGACY_TONES[k] === tone)];
 }

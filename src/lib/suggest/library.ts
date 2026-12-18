@@ -2,7 +2,7 @@ import { EMOJI_PUZZLES, type EmojiPuzzle } from "@/content/emoji-picture";
 import type { Level } from "@/lib/types";
 import { getServiceClient } from "../supabase/service";
 import { validateGeminiPayload } from "./validate";
-import { isBottleTone, type BottleTone } from "@/content/spin-bottle";
+import { normalizeTone, toneCategories, type BottleTone } from "@/content/spin-bottle";
 import type { BottleBatch } from "./bottle";
 import { applyRules, loadRules } from "./rules";
 import { dropNearDuplicates, NEAR_DUP_KINDS } from "./dedupe";
@@ -38,7 +38,7 @@ export const BOTTLE_PICK = 24;
 export const BOTTLE_MIN = 12;
 
 function toneOf(context: Record<string, unknown>): BottleTone {
-  return isBottleTone(context.tone) ? context.tone : "family";
+  return normalizeTone(context.tone) ?? "family";
 }
 
 export const LANG = "en";
@@ -98,7 +98,8 @@ export function pickPlan(kind: LibraryKind, context: Record<string, unknown>) {
     return { categories, count, min: 1, excludeNorms, excludeIds: [] as string[], level };
   }
   if (kind === "bottle-prompts") {
-    return { categories: [toneOf(context)], count: BOTTLE_PICK, min: BOTTLE_MIN, excludeNorms, excludeIds: [] as string[], level: "family" as Level };
+    // Rows saved before the moods merged keep their old category ("college", "office") and still count.
+    return { categories: toneCategories(toneOf(context)), count: BOTTLE_PICK, min: BOTTLE_MIN, excludeNorms, excludeIds: [] as string[], level: "family" as Level };
   }
   const audience = context.audience === "mixed" ? "mixed" : "family";
   return { categories: [audience], count: 1, min: 1, excludeNorms, excludeIds: [] as string[], level: "family" as Level };

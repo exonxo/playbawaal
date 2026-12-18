@@ -42,21 +42,21 @@ const act = (type: string, playerId: string, payload?: unknown) => ({ type, play
   });
   await check("SB-3", "banned prompts are refused", () => {
     const banned: [string, BottleTone, boolean][] = [
-      ["Kiss the person on your left on the cheek", "college", false],
-      ["Take two shots of anything you like right now", "college", false],
-      ["Text your boss 'I quit' and show us", "office", false],
-      ["Post a story saying you love Mondays", "college", false],
+      ["Kiss the person on your left on the cheek", "adults", false],
+      ["Take two shots of anything you like right now", "adults", false],
+      ["Text your boss 'I quit' and show us", "adults", false],
+      ["Post a story saying you love Mondays", "adults", false],
       ["Post a story saying you love Mondays", "kids", true],
-      ["Post a story tagging @everyone in your contacts", "college", true],
-      ["Post a story and mention your best friend in it", "college", true],
-      ["Who is your crush in this room? Be honest now", "college", false],
+      ["Post a story tagging @everyone in your contacts", "adults", true],
+      ["Post a story and mention your best friend in it", "adults", true],
+      ["Who is your crush in this room? Be honest now", "adults", false],
       ["What's your secret talent nobody knows about?", "kids", false],
     ];
     for (const [text, tone, social] of banned) assert.ok(breaksBottleRules(text, tone, social), text);
   });
   await check("SB-4", "harmless prompts still pass", () => {
-    assert.ok(!breaksBottleRules("Post a story: I'm the funniest person here, for 1 hour", "college", true));
-    assert.ok(!breaksBottleRules("Which crush from school do you still think about?", "college", false));
+    assert.ok(!breaksBottleRules("Post a story: I'm the funniest person here, for 1 hour", "adults", true));
+    assert.ok(!breaksBottleRules("Which crush from school do you still think about?", "adults", false));
     assert.ok(!breaksBottleRules("Do your best monkey impression for 10 seconds.", "kids", false));
   });
   await check("SB-5", "a full game: everyone picked once per cycle, never the holder, flip and done work", () => {
@@ -103,23 +103,24 @@ const act = (type: string, playerId: string, payload?: unknown) => ({ type, play
     assert.equal(s.queue.dare.length, before + 1);
   });
   await check("SB-8", "a player's social opt-out isn't in the shared view", () => {
-    const s = reduce(initState("college", players), act("social", "b", false), players, 0);
+    const s = reduce(initState("adults", players), act("social", "b", false), players, 0);
     assert.deepEqual(s.noSocial, ["b"]);
     assert.ok(!JSON.stringify(publicView(s)).includes("noSocial"));
   });
   await check("SB-9", "bottle prompts are a library kind for the spin-bottle game", () => {
     assert.ok(isLibraryKind("bottle-prompts"));
     assert.equal(GAME_FOR["bottle-prompts"], "spin-bottle");
-    const plan = pickPlan("bottle-prompts", { tone: "office" });
-    assert.deepEqual(plan.categories, ["office"]);
+    const plan = pickPlan("bottle-prompts", { tone: "adults" });
+    assert.deepEqual(plan.categories, ["adults", "college", "office"], "rows saved before the merge still count");
+    assert.deepEqual(pickPlan("bottle-prompts", { tone: "office" }).categories, ["adults", "college", "office"]);
     assert.equal(plan.count, BOTTLE_PICK);
     assert.equal(plan.min, BOTTLE_MIN);
     assert.deepEqual(pickPlan("bottle-prompts", { tone: "nonsense" }).categories, ["family"]);
   });
   await check("SB-10", "an AI batch becomes one library row per prompt, tagged with the mood", () => {
-    const items = itemsFrom("bottle-prompts", { truths: ["Truth one is here?"], dares: ["Dare one is here."], social: ["Social one is here."] }, { tone: "college", theme: "Hostel life" });
+    const items = itemsFrom("bottle-prompts", { truths: ["Truth one is here?"], dares: ["Dare one is here."], social: ["Social one is here."] }, { tone: "adults", theme: "Hostel life" });
     assert.equal(items.length, 3);
-    assert.ok(items.every((i) => i.category === "college" && i.theme === "Hostel life"));
+    assert.ok(items.every((i) => i.category === "adults" && i.theme === "Hostel life"));
     assert.deepEqual(items.map((i) => i.data), [{ kind: "truth", text: "Truth one is here?" }, { kind: "dare", text: "Dare one is here." }, { kind: "dare", text: "Social one is here.", social: true }]);
   });
   await check("SB-11", "library rows are served back as a batch and re-checked with the mood's rules", () => {
@@ -133,19 +134,19 @@ const act = (type: string, playerId: string, payload?: unknown) => ({ type, play
     assert.equal(kids.truths.length, 4);
     assert.equal(kids.dares.length, 4, "the banned dare is dropped");
     assert.equal(kids.social.length, 0, "kids never get social dares");
-    const college = shapeServed("bottle-prompts", rows, { tone: "college" }) as { social: string[] };
-    assert.equal(college.social.length, 1);
+    const adults = shapeServed("bottle-prompts", rows, { tone: "adults" }) as { social: string[] };
+    assert.equal(adults.social.length, 1);
     assert.equal(shapeServed("bottle-prompts", rows.slice(0, 3), { tone: "kids" }), null, "too few to be worth using");
   });
   await check("SB-12", "with no database the library is skipped (the game asks the AI as before)", async () => {
     assert.equal(await pickFromLibrary("bottle-prompts", { tone: "family" }, { userId: "00000000-0000-0000-0000-000000000001" }), null);
   });
   await check("SB-13", "the admin theme reaches the prompt; the browser can't add one", () => {
-    assert.match(buildPrompt("bottle-prompts", { tone: "college", theme: "Hostel life", avoid: [] }), /Theme for this batch: Hostel life/);
-    assert.doesNotMatch(buildBottlePrompt("college", []), /Theme for this batch/);
+    assert.match(buildPrompt("bottle-prompts", { tone: "adults", theme: "Hostel life", avoid: [] }), /Theme for this batch: Hostel life/);
+    assert.doesNotMatch(buildBottlePrompt("adults", []), /Theme for this batch/);
   });
   await check("SB-14", "a batch validator keeps only rule-passing prompts and needs at least 6", () => {
-    const v = validateBottleBatch({ truths: ["Who is your crush in this room?", "What's your most unhinged 2 AM order, honestly?"], dares: ["Do a robot dance for 10 seconds", "Speak like a pirate until next turn", "Sing a jingle like an opera star", "Act like a cat seeing a cucumber", "Do a slow-motion run across the room"], social: ["Post a story tagging @everyone"] }, "college");
+    const v = validateBottleBatch({ truths: ["Who is your crush in this room?", "What's your most unhinged 2 AM order, honestly?"], dares: ["Do a robot dance for 10 seconds", "Speak like a pirate until next turn", "Sing a jingle like an opera star", "Act like a cat seeing a cucumber", "Do a slow-motion run across the room"], social: ["Post a story tagging @everyone"] }, "adults");
     assert.ok(v);
     assert.equal(v!.truths.length, 1);
     assert.equal(v!.social.length, 0);
