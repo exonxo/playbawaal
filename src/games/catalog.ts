@@ -347,7 +347,7 @@ export const GAMES: GameInfo[] = [
     duration: "15–45 min",
     color: "#2f6f5e",
     description:
-      "Truth or dare with a spinning bottle on the big screen. The host picks a mood — Bacche, Parivaar, College Gang or Office Party — and fresh prompts are written for that crowd. Every card has two sides, so if one doesn't feel right, flip it. Passing is always free: no points, no judging.",
+      "Truth or dare with a spinning bottle on the big screen. The host picks a mood — Bacche, Parivaar or Adults (18+) — and fresh prompts are written for that crowd. Every card has two sides, so if one doesn't feel right, flip it. Passing is always free: no points, no judging.",
     howToPlay: [
       "The host picks a mood in the lobby. It stays the same for the whole game.",
       "Whoever holds the bottle taps 'Spin the bottle!' on their phone. Everyone gets picked once before anyone is picked again.",
