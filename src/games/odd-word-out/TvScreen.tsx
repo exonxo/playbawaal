@@ -29,7 +29,7 @@ function ClosedSleeve() {
       />
       <path d="M16 150H304" stroke={INK} strokeOpacity="0.18" strokeWidth="1.5" strokeDasharray="6 6" />
       <text x="160" y="112" textAnchor="middle" fontSize="20" fontWeight="800" fill={INK} letterSpacing="3" style={{ fontFamily: "var(--font-display)" }}>
-        SHABD ANDAR HAI
+        WORD INSIDE
       </text>
     </svg>
   );
@@ -47,7 +47,7 @@ function Clues({ view, players }: { view: Pub; players: Player[] }) {
           <div className={tv.label}>
             Round {view.round} · clue round {view.clueRound}
           </div>
-          <div className={`${tv.title} mt-1 text-muted`}>Ab bolo:</div>
+          <div className={`${tv.title} mt-1 text-muted`}>Now speaking:</div>
           <AnimatePresence mode="wait">
             <motion.div
               key={speakerId}
@@ -57,11 +57,11 @@ function Clues({ view, players }: { view: Pub; players: Player[] }) {
               exit={{ opacity: 0, x: -16, transition: { duration: dur.screenExit, ease: ease.in } }}
             >
               <Sticker id={speaker?.avatar} size={Math.round(150 * k)} tilt={-4} />
-              <span className="font-display min-w-0 truncate text-[clamp(3.5rem,13vh,8.5rem)] font-extrabold leading-none">{speaker?.name ?? "Koi"}</span>
+              <span className="font-display min-w-0 truncate text-[clamp(3.5rem,13vh,8.5rem)] font-extrabold leading-none">{speaker?.name ?? "Someone"}</span>
             </motion.div>
           </AnimatePresence>
           <p className={`${tv.lead} mt-[clamp(0.75rem,2vh,1.25rem)] max-w-[40rem] text-muted`}>
-            Apne shabd ke baare mein EK shabd. Baaki sab dhyaan se suno — kiska clue alag lag raha hai?
+            ONE word about their word. Everyone else, listen closely — whose clue sounds off?
           </p>
         </div>
         <div className="hidden w-[clamp(12rem,22vw,22rem)] shrink-0 lg:block" style={{ aspectRatio: "320 / 190", transform: "rotate(3deg)" }}>
@@ -69,7 +69,7 @@ function Clues({ view, players }: { view: Pub; players: Player[] }) {
         </div>
       </div>
       <TvCard className="px-[clamp(1rem,2vw,2rem)] py-[clamp(0.6rem,1.6vh,1.2rem)]">
-        <div className={tv.label}>Bolne ki baari</div>
+        <div className={tv.label}>Speaking order</div>
         <ol className="mt-2 flex flex-wrap items-center gap-x-[clamp(0.75rem,1.6vw,1.6rem)] gap-y-2">
           {view.order.map((id, i) => {
             const p = findP(players, id);
@@ -83,7 +83,7 @@ function Clues({ view, players }: { view: Pub; players: Player[] }) {
                     {done ? <Check className="h-[1em] w-[1em]" strokeWidth={3} /> : i + 1}
                   </span>
                 </span>
-                <span className={`text-[clamp(1rem,2.4vh,1.6rem)] font-bold ${done ? "text-muted" : ""}`}>{p?.name ?? "Koi"}</span>
+                <span className={`text-[clamp(1rem,2.4vh,1.6rem)] font-bold ${done ? "text-muted" : ""}`}>{p?.name ?? "Someone"}</span>
               </li>
             );
           })}
@@ -100,13 +100,13 @@ function Voting({ view, players, now }: { view: Pub; players: Player[]; now: num
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
           <div className={tv.label}>Round {view.round} · voting</div>
-          <h2 className={tv.headline}>Odd one kaun?</h2>
+          <h2 className={tv.headline}>Who’s the odd one?</h2>
           <p className={`${tv.lead} text-muted`}>
-            Phone pe vote karo. Votes reveal tak secret — {view.voted.length}/{view.participants.length} ne vote de diya.
+            Vote on your phone. Votes stay secret till the reveal — {view.voted.length}/{view.participants.length} voted.
           </p>
         </div>
         <div className="w-[clamp(14rem,26vw,24rem)] shrink-0">
-          <TvTimer deadline={view.voteDeadline} total={view.voteSeconds * 1000} now={now} label="Vote ka time" />
+          <TvTimer deadline={view.voteDeadline} total={view.voteSeconds * 1000} now={now} label="Time to vote" />
         </div>
       </div>
       <TvPeople className="min-h-0 flex-1 content-center">
@@ -115,7 +115,7 @@ function Voting({ view, players, now }: { view: Pub; players: Player[]; now: num
           const voted = view.voted.includes(id);
           return (
             <motion.div key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { ...spring.select, delay: staggerDelay(i) } }}>
-              <TvPerson player={p} size={view.participants.length > 8 ? "sm" : view.participants.length > 5 ? "md" : "lg"} status={voted ? "vote de diya ✓" : "soch rahe hain…"} dim={!voted || p?.connected === false} ring={voted} />
+              <TvPerson player={p} size={view.participants.length > 8 ? "sm" : view.participants.length > 5 ? "md" : "lg"} status={voted ? "voted ✓" : "thinking…"} dim={!voted || p?.connected === false} ring={voted} />
             </motion.div>
           );
         })}
@@ -138,11 +138,11 @@ function Guessing({ view, players, now }: { view: Pub; players: Player[]; now: n
         </motion.div>
       </div>
       <div className="min-w-0 flex-1">
-        <div className={tv.label}>Imposter ka aakhri mauka</div>
-        <h2 className={tv.headline}>{imp?.name ?? "Imposter"} asli shabd soch rahe hain…</h2>
-        <p className={`${tv.lead} mt-2 text-muted`}>Sahi guess kiya toh round unka. Galat toh baaki sabko +1.</p>
+        <div className={tv.label}>The Imposter’s last chance</div>
+        <h2 className={tv.headline}>{imp?.name ?? "Imposter"} is guessing the real word…</h2>
+        <p className={`${tv.lead} mt-2 text-muted`}>Right guess wins them the round. Wrong, and everyone else gets +1.</p>
         <div className="mt-[clamp(1rem,3vh,2rem)] max-w-[34rem]">
-          <TvTimer deadline={view.guessDeadline} total={GUESS_SECONDS * 1000} now={now} label="Guess ka time" />
+          <TvTimer deadline={view.guessDeadline} total={GUESS_SECONDS * 1000} now={now} label="Time to guess" />
         </div>
       </div>
     </div>
@@ -154,7 +154,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
   const k = useTvScale();
   const r = view.reveal!;
   const imp = findP(players, r.imposterId);
-  const verdict = !r.caught ? "Bach nikle!" : r.guessCorrect ? "Chura liya!" : "Pakde gaye!";
+  const verdict = !r.caught ? "Got away!" : r.guessCorrect ? "Stolen!" : "Pakde gaye!";
   const votes = Object.entries(r.votes);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-[clamp(0.75rem,2vh,1.5rem)]">
@@ -168,7 +168,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
           initial={{ opacity: 0, y: 20, rotate: -5 }}
           animate={{ opacity: 1, y: 0, rotate: -1.5, transition: { ...spring.settle, delay: 0.1 } }}
         >
-          <div className={tv.label}>Sabka shabd</div>
+          <div className={tv.label}>Everyone’s word</div>
           <div className="font-display mt-2 text-balance text-[clamp(3.25rem,11vh,7.5rem)] font-extrabold leading-none">{r.majorityWord}</div>
         </motion.div>
         <motion.div
@@ -177,7 +177,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
           initial={{ opacity: 0, y: 20, rotate: 5 }}
           animate={{ opacity: 1, y: 0, rotate: 1.5, transition: { ...spring.settle, delay: 0.25 } }}
         >
-          <div className="font-bold uppercase tracking-[0.18em] text-[clamp(0.85rem,1.9vh,1.3rem)] text-ink/70">Imposter ka · {imp?.name ?? "Koi"}</div>
+          <div className="font-bold uppercase tracking-[0.18em] text-[clamp(0.85rem,1.9vh,1.3rem)] text-ink/70">Imposter’s · {imp?.name ?? "Someone"}</div>
           <div className="font-display mt-2 text-balance text-[clamp(3.25rem,11vh,7.5rem)] font-extrabold leading-none">{r.imposterWord}</div>
           <span className="absolute -right-3 -top-5" style={{ transform: "rotate(10deg)" }}>
             <Sticker id={imp?.avatar} size={Math.round(84 * k)} />
@@ -194,7 +194,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
         </motion.div>
       </div>
       {votes.length > 0 && (
-        <ul className="flex flex-wrap justify-center gap-x-[clamp(0.5rem,1vw,1rem)] gap-y-2" aria-label="Kisne kisko vote diya">
+        <ul className="flex flex-wrap justify-center gap-x-[clamp(0.5rem,1vw,1rem)] gap-y-2" aria-label="Who voted for whom">
           {votes.map(([voter, target]) => {
             const v = findP(players, voter);
             const right = target === r.imposterId;
@@ -204,7 +204,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
                 className={`flex items-center gap-2 rounded-full border-[1.5px] py-0.5 pl-0.5 pr-3 text-[clamp(0.9rem,2.1vh,1.4rem)] font-semibold ${right ? "border-leaf bg-leaf/10" : "border-ink/20 bg-paper"}`}
               >
                 <Sticker id={v?.avatar} size={Math.round(36 * k)} />
-                {v?.name ?? "Koi"} <span aria-hidden>→</span> <b>{findP(players, target)?.name ?? "Koi"}</b>
+                {v?.name ?? "Someone"} <span aria-hidden>→</span> <b>{findP(players, target)?.name ?? "Someone"}</b>
               </li>
             );
           })}
@@ -234,7 +234,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
     <MotionConfig reducedMotion="user">
       <InkDefs />
       <div className="sr-only" aria-live="polite">
-        {view.phase === "reveal" && view.reveal ? revealLine(view.reveal, players) : view.phase === "clues" ? `Ab bolo: ${findP(players, view.order[view.speaker])?.name ?? ""}` : ""}
+        {view.phase === "reveal" && view.reveal ? revealLine(view.reveal, players) : view.phase === "clues" ? `Now speaking: ${findP(players, view.order[view.speaker])?.name ?? ""}` : ""}
       </div>
       <TvFrame
         side={
@@ -243,7 +243,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
             scores={view.scores}
             ids={view.participants}
             gains={view.phase === "reveal" ? (view.reveal?.gains ?? undefined) : undefined}
-            title="Kul points"
+            title="Total points"
             highlight={view.phase === "clues" ? view.order[view.speaker] : null}
             maxRows={9}
           />

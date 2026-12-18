@@ -86,7 +86,7 @@ function ConfirmButton({ label, confirmLabel, onConfirm, icon, now, tone = "pape
 function HostSection({ children }: { children: ReactNode }) {
   return (
     <div className="border-t-[1.5px] border-dashed border-ink/25 pt-4">
-      <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</div>
+      <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</div>
       <div className="space-y-2.5">{children}</div>
     </div>
   );
@@ -181,7 +181,7 @@ function WordSleeve({ word, open, compact, above }: { word: ReactNode; open: boo
         </svg>
         <div className="pointer-events-none absolute inset-x-0 bottom-[22%] flex justify-center" style={{ zIndex: 4 }} aria-hidden>
           <span className="rounded-cut border-[1.5px] border-ink bg-paper px-2.5 py-0.5 font-display text-p-note font-extrabold uppercase tracking-[0.16em]" style={{ transform: "rotate(-2deg)" }}>
-            Shabd andar hai
+            Word inside
           </span>
         </div>
       </div>
@@ -246,9 +246,9 @@ function SecretWord({ priv, onPeek, compact, above }: { priv: Priv; onPeek: () =
           above={above}
           word={
             <>
-              <div className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Aapka shabd</div>
+              <div className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Your word</div>
               <div className="mt-0.5 font-display text-p-title font-extrabold text-balance">{priv.word}</div>
-              <div className="mt-1 text-p-note leading-snug text-ink/75">Iske baare mein sirf EK shabd bolo</div>
+              <div className="mt-1 text-p-note leading-snug text-ink/75">Say just ONE word about it</div>
             </>
           }
         />
@@ -257,12 +257,12 @@ function SecretWord({ priv, onPeek, compact, above }: { priv: Priv; onPeek: () =
         <AnimatePresence mode="wait" initial={false}>
           {showHint ? (
             <motion.div key="first" className="leading-tight" exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}>
-              <div className="font-display text-p-body font-bold text-vermilion">Pehle screen chhupao!</div>
+              <div className="font-display text-p-body font-bold text-vermilion">Hide your screen first!</div>
               <div className="text-p-note font-medium text-ink/80">Then press &amp; hold the sleeve.</div>
             </motion.div>
           ) : (
             <motion.div key="later" className="flex items-center gap-1.5 text-p-body font-semibold" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: dur.select, ease: ease.out } }}>
-              <Hand className="h-4 w-4" strokeWidth={2.4} /> Dabaake dekho
+              <Hand className="h-4 w-4" strokeWidth={2.4} /> Press and hold to peek
             </motion.div>
           )}
         </AnimatePresence>
@@ -273,7 +273,7 @@ function SecretWord({ priv, onPeek, compact, above }: { priv: Priv; onPeek: () =
           onClick={() => setPinned((p) => !p)}
           className="-mr-2 flex min-h-11 shrink-0 items-center rounded-cut px-2 text-p-note font-semibold text-muted underline decoration-ink/30 underline-offset-4"
         >
-          {pinned ? "Band karo" : "Tap to open"}
+          {pinned ? "Close" : "Tap to open"}
         </button>
       </div>
     </div>
@@ -307,7 +307,7 @@ function SpeakingOrder({ view, players, me }: { view: Pub; players: Player[]; me
               )}
               {!done && !now && <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-p-note font-bold leading-none">{i + 1}</span>}
             </motion.span>
-            <span className={`mt-1.5 w-full truncate text-p-note ${now ? "font-bold" : "font-medium text-ink/75"}`}>{id === me.id ? "Aap" : (p?.name ?? "Left")}</span>
+            <span className={`mt-1.5 w-full truncate text-p-note ${now ? "font-bold" : "font-medium text-ink/75"}`}>{id === me.id ? "You" : (p?.name ?? "Left")}</span>
             {away && <span className="text-[0.75rem] font-semibold leading-none text-muted">offline</span>}
           </li>
         );
@@ -348,7 +348,7 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
     return Object.fromEntries(first.map((id, i) => [id, staggerDelay(i, 0.6)]));
   }, [view.participants, view.scores, gains]);
 
-  const verdict = !reveal.caught ? "Bach nikle!" : reveal.guessCorrect ? "Chura liya!" : "Pakde gaye!";
+  const verdict = !reveal.caught ? "Got away!" : reveal.guessCorrect ? "Stolen!" : "Pakde gaye!";
   const votes = Object.entries(reveal.votes);
 
   return (
@@ -358,11 +358,11 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
       {/* The two words, side by side */}
       <div className="relative grid grid-cols-2 gap-3 pb-1">
         <motion.div className="cut rounded-cut bg-paper px-3 pb-9 pt-3 text-center" initial={{ opacity: 0, y: 14, rotate: -4 }} animate={{ opacity: 1, y: 0, rotate: -1.5 }} transition={{ ...spring.settle, delay: 0.1 }}>
-          <div className="text-p-note font-semibold uppercase tracking-[0.12em] text-muted">Sabka shabd</div>
+          <div className="text-p-note font-semibold uppercase tracking-[0.12em] text-muted">Everyone’s word</div>
           <div className="mt-1 font-display text-p-title font-extrabold text-balance">{reveal.majorityWord}</div>
         </motion.div>
         <motion.div className="cut relative rounded-cut px-3 pb-9 pt-3 text-center" style={{ background: SLEEVE }} initial={{ opacity: 0, y: 14, rotate: 4 }} animate={{ opacity: 1, y: 0, rotate: 1.5 }} transition={{ ...spring.settle, delay: 0.22 }}>
-          <div className="text-p-note font-semibold uppercase tracking-[0.12em] text-ink/70">Imposter ka</div>
+          <div className="text-p-note font-semibold uppercase tracking-[0.12em] text-ink/70">Imposter’s</div>
           <div className="mt-1 font-display text-p-title font-extrabold text-balance">{reveal.imposterWord}</div>
           {imposter && (
             <span className="absolute -right-2 -top-3" style={{ transform: "rotate(10deg)" }}>
@@ -381,14 +381,14 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
         <p className="text-p-lead font-semibold text-balance">{revealLine(reveal, players)}</p>
         {played && (
           <p className={`mt-1 text-p-body font-bold ${won ? "text-leaf" : "text-muted"}`}>
-            {won ? `Shabash! Round aapka · +${gains[me.id] ?? 0}` : wasImposter ? "Pakde gaye! Agli baar." : "Is baar Imposter jeet gaye."}
+            {won ? `Nice! This round is yours · +${gains[me.id] ?? 0}` : wasImposter ? "Caught! Better luck next time." : "The Imposter won this time."}
           </p>
         )}
       </motion.div>
 
       {votes.length > 0 && (
         <section aria-label="Who voted for whom">
-          <h3 className="mb-1.5 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Kisne kisko vote diya</h3>
+          <h3 className="mb-1.5 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Who voted for whom</h3>
           <ul className="flex flex-wrap gap-2">
             {votes.map(([voter, target]) => {
               const v = players.find((p) => p.id === voter);
@@ -421,7 +421,7 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
                       {p.name}
                       {p.id === me.id && <span className="ml-1.5 text-p-note font-semibold text-muted">you</span>}
                     </div>
-                    <div className={`text-p-note ${isImp ? "font-bold text-ink" : "text-muted"}`}>{isImp ? "Imposter" : "Sabke saath"}</div>
+                    <div className={`text-p-note ${isImp ? "font-bold text-ink" : "text-muted"}`}>{isImp ? "Imposter" : "With the group"}</div>
                   </div>
                   {gain > 0 && (
                     <motion.span className="rounded-cut bg-leaf px-1.5 py-0.5 text-p-note font-bold text-paper" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring.select, delay: 0.9 }}>
@@ -438,10 +438,10 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
 
       {isHost ? (
         <PaperButton size="lg" className="w-full" onClick={() => hostAct("next")}>
-          <SkipForward className="h-5 w-5" strokeWidth={2.4} /> Agla round
+          <SkipForward className="h-5 w-5" strokeWidth={2.4} /> Next round
         </PaperButton>
       ) : (
-        <WaitingDots>Host agla round shuru karega…</WaitingDots>
+        <WaitingDots>The host will start the next round…</WaitingDots>
       )}
     </div>
   );
@@ -510,13 +510,13 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
       <div className="flex items-center gap-3">
         {mySpeak ? <Mic className="h-7 w-7 shrink-0" strokeWidth={2.2} /> : <Sticker id={speaker?.avatar} size={40} />}
         <div className="min-w-0 leading-tight">
-          <div className="font-display text-p-title font-extrabold">{mySpeak ? "Aapki baari!" : `Ab bolo: ${speaker?.name ?? "…"}`}</div>
-          <div className="mt-0.5 text-p-note text-ink/80">{mySpeak ? "Apne shabd ke baare mein EK shabd bolo. Apna shabd nahi!" : "Dhyaan se suno. Kiska clue alag lag raha hai?"}</div>
+          <div className="font-display text-p-title font-extrabold">{mySpeak ? "Your turn!" : `${speaker?.name ?? "…"}’s turn`}</div>
+          <div className="mt-0.5 text-p-note text-ink/80">{mySpeak ? "Say ONE word about your word. Not the word itself!" : "Listen closely. Whose clue sounds off?"}</div>
         </div>
       </div>
       {speaker && !speaker.connected && !mySpeak && (
         <p className="mt-1.5 flex items-center gap-1.5 text-p-note font-semibold text-vermilion">
-          <WifiOff className="h-4 w-4" /> {speaker.name} offline hai. Host aage badha sakta hai.
+          <WifiOff className="h-4 w-4" /> {speaker.name} is offline. The host can move on.
         </p>
       )}
     </motion.div>
@@ -532,25 +532,25 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
       )}
 
       <section aria-label="Speaking order" className="pt-1">
-        <h3 className="mb-2 text-center text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Bolne ki baari</h3>
+        <h3 className="mb-2 text-center text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Speaking order</h3>
         <SpeakingOrder view={view} players={players} me={me} />
       </section>
 
-      {!inRound && <p className="text-center text-p-body text-muted">Aap agle round mein khelenge. Tab tak suno aur andaaza lagao!</p>}
+      {!inRound && <p className="text-center text-p-body text-muted">You’ll play next round. Till then, listen and guess along!</p>}
 
       {isHost && (
         <HostSection>
           {view.speaker < view.order.length - 1 ? (
             <PaperButton tone="turmeric" className="w-full" onClick={() => hostAct("nextSpeaker")}>
-              <SkipForward className="h-4 w-4" strokeWidth={2.4} /> Agla bolne wala
+              <SkipForward className="h-4 w-4" strokeWidth={2.4} /> Next speaker
             </PaperButton>
           ) : (
             <PaperButton tone="paper" className="w-full" onClick={() => hostAct("anotherRound")}>
-              <Repeat2 className="h-4 w-4" strokeWidth={2.4} /> Ek aur clue round
+              <Repeat2 className="h-4 w-4" strokeWidth={2.4} /> One more clue round
             </PaperButton>
           )}
           <PaperButton tone={view.speaker < view.order.length - 1 ? "paper" : "turmeric"} className="w-full" onClick={() => hostAct("startVote")}>
-            <Vote className="h-4 w-4" strokeWidth={2.4} /> Voting shuru karo
+            <Vote className="h-4 w-4" strokeWidth={2.4} /> Start voting
           </PaperButton>
         </HostSection>
       )}
@@ -564,13 +564,13 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
       <section aria-label="Vote">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-p-title font-extrabold">Odd one kaun?</h2>
+          <h2 className="font-display text-p-title font-extrabold">Who’s the odd one?</h2>
           <div className="pb-1 text-p-note font-semibold text-muted">
             {view.voted.length} of {parts.length} voted
           </div>
         </div>
         <p className="text-p-body text-muted">
-          {!inRound ? "Is round mein aap sirf dekh rahe ho." : myVote ? "Tap again to take your vote back. Votes stay secret till the end." : "Kiska shabd alag hai? Votes stay secret till the end."}
+          {!inRound ? "You’re just watching this round." : myVote ? "Tap again to take your vote back. Votes stay secret till the end." : "Whose word is different? Votes stay secret till the end."}
         </p>
         <div className="mt-3 grid grid-cols-2 gap-3">
           {(inRound ? others : parts).map((p, i) => {
@@ -591,7 +591,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                 <Sticker id={p.avatar} size={44} />
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-p-lead font-bold">{p.name}</span>
-                  <span className="mt-1 block truncate text-p-note font-semibold text-ink/70">{!p.connected ? "offline" : hasVoted ? "vote de diya" : "soch rahe…"}</span>
+                  <span className="mt-1 block truncate text-p-note font-semibold text-ink/70">{!p.connected ? "offline" : hasVoted ? "voted" : "thinking…"}</span>
                 </span>
                 <AnimatePresence>
                   {selected && (
@@ -613,7 +613,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
       {isHost && (
         <HostSection>
-          <ConfirmButton label="Bas! Count the votes" confirmLabel="Tap again to count now" icon={<Gavel className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("closeVote")} />
+          <ConfirmButton label="Stop! Count the votes" confirmLabel="Tap again to count now" icon={<Gavel className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("closeVote")} />
         </HostSection>
       )}
     </div>
@@ -621,7 +621,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
   const guessing = (
     <div className="space-y-4">
-      <RoundBar round={view.round} label="Aakhri mauka" score={myScore} onScores={() => setSheet("scores")} right={view.guessDeadline ? <TimerTag deadline={view.guessDeadline} now={now} label="Imposter's guess" /> : undefined} />
+      <RoundBar round={view.round} label="Last chance" score={myScore} onScores={() => setSheet("scores")} right={view.guessDeadline ? <TimerTag deadline={view.guessDeadline} now={now} label="Imposter's guess" /> : undefined} />
       {priv?.mustGuess ? (
         <div className="space-y-4">
           <div className="flex justify-center pt-2">
@@ -630,9 +630,9 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
             </VerdictSlip>
           </div>
           <div className="cut rounded-cut bg-paper p-4 text-center">
-            <p className="text-p-body text-muted">Aap Imposter the. Aapka shabd alag tha:</p>
+            <p className="text-p-body text-muted">You were the Imposter. Your word was different:</p>
             <p className="mt-1 font-display text-p-title font-extrabold">{priv.word}</p>
-            <p className="mt-2 text-p-body">Sahi shabd bataya, toh round aapka (+3).</p>
+            <p className="mt-2 text-p-body">Guess the real word and the round is yours (+3).</p>
           </div>
           <form
             className="flex gap-2"
@@ -644,13 +644,13 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
             }}
           >
             <label htmlFor="odd-guess" className="sr-only">
-              Asli shabd kya tha?
+              What was the real word?
             </label>
             <input
               id="odd-guess"
               value={guess}
               onChange={(e) => setGuess(e.target.value.slice(0, 40))}
-              placeholder="Asli shabd kya tha?"
+              placeholder="What was the real word?"
               autoComplete="off"
               autoCapitalize="off"
               className="cut paper-rule min-h-14 min-w-0 flex-1 rounded-cut bg-paper px-3 font-display text-p-lead font-bold outline-none placeholder:font-semibold placeholder:text-ink/35"
@@ -659,9 +659,9 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
               <Send className="h-5 w-5" strokeWidth={2.4} />
             </PaperButton>
           </form>
-          <p className="text-center text-p-note text-muted">Spelling thodi galat ho toh bhi chalega.</p>
+          <p className="text-center text-p-note text-muted">Small spelling mistakes are fine.</p>
           <section className="rounded-cut border-[1.5px] border-dashed border-ink/25 px-3 pb-4 pt-3">
-            <h3 className="mb-2 text-center text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Yaad karo, inhone kya bola tha</h3>
+            <h3 className="mb-2 text-center text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Remember what they said</h3>
             <SpeakingOrder view={{ ...view, speaker: view.order.length }} players={players} me={me} />
           </section>
         </div>
@@ -677,16 +677,16 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
               Pakde gaye!
             </VerdictSlip>
           </div>
-          <h2 className="mt-4 font-display text-p-title font-extrabold text-balance">{accused?.id === me.id ? "Aap" : (accused?.name ?? "Imposter")} hi Imposter hai!</h2>
+          <h2 className="mt-4 font-display text-p-title font-extrabold text-balance">{accused?.id === me.id ? "You are" : `${accused?.name ?? "They"} is`} the Imposter!</h2>
           <div className="mt-3">
-            <WaitingDots>Imposter soch rahe hain…</WaitingDots>
+            <WaitingDots>The Imposter is thinking…</WaitingDots>
           </div>
-          <p className="mt-2 max-w-xs text-p-body text-muted">Agar unhone sabka shabd sahi bataya, toh round unka.</p>
+          <p className="mt-2 max-w-xs text-p-body text-muted">If they guess everyone’s word, the round is theirs.</p>
         </div>
       )}
       {isHost && (
         <HostSection>
-          <ConfirmButton label="Guess skip karo" confirmLabel="Tap again to skip" icon={<SkipForward className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("skipGuess")} />
+          <ConfirmButton label="Skip the guess" confirmLabel="Tap again to skip" icon={<SkipForward className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("skipGuess")} />
         </HostSection>
       )}
     </div>
@@ -694,11 +694,11 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
   const dealing = (
     <div className="space-y-4">
-      <RoundBar round={view.round} label="Shuru" score={myScore} onScores={() => setSheet("scores")} />
+      <RoundBar round={view.round} label="Starting" score={myScore} onScores={() => setSheet("scores")} />
       <div className="pointer-events-none">
         <WordSleeve open={false} word={<span />} />
       </div>
-      <WaitingDots>Shabd aa raha hai…</WaitingDots>
+      <WaitingDots>Your word is coming…</WaitingDots>
     </div>
   );
 
@@ -723,7 +723,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
           )}
         </AnimatePresence>
       </div>
-      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Ab tak ke points">
+      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Scores so far">
         <ScoreList players={players} scores={view.scores} />
       </PaperSheet>
     </MotionConfig>

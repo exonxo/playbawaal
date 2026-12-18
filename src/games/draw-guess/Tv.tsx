@@ -51,20 +51,20 @@ function Pad({ view, drawer }: { view: Pub; drawer: Player | null }) {
             <PadDrawing items={items} className="h-full w-full" label={`${drawer?.name ?? "The drawer"}'s drawing`} />
             {mismatch && (
               <span className="absolute inset-x-[2vh] top-1/2 -translate-y-1/2 rounded-cut bg-paper/95 p-[1vh] text-center font-semibold" style={{ fontSize: "clamp(0.9rem, 2vh, 1.4rem)" }}>
-                Game ka naya version aaya hai. Is screen ko refresh karein.
+                A new version of the game is out. Refresh this screen.
               </span>
             )}
             {view.phase === "choosing" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-[1.6vh] text-center">
                 <Sticker id={drawer?.avatar} size={110} tilt={-4} />
                 <p className="font-display px-[3vh] font-extrabold text-balance" style={{ fontSize: "clamp(1.4rem, 4vh, 3rem)" }}>
-                  {drawer?.name ?? "Koi"} chit chun rahe hain…
+                  {drawer?.name ?? "Someone"} is picking a chit…
                 </p>
               </div>
             )}
             {stale && (
               <span className="absolute bottom-[1vh] right-[1vh] rounded-cut bg-paper/90 px-[1vh] font-semibold text-muted" style={{ fontSize: "clamp(0.85rem, 1.8vh, 1.2rem)" }}>
-                Drawing aa rahi hai…
+                Drawing is coming…
               </span>
             )}
           </motion.div>
@@ -81,7 +81,7 @@ function Blanks({ view, now }: { view: Pub; now: number }) {
   const letters = [...view.mask].filter((c) => c === "_").length;
   return (
     <div aria-label={`The word has ${letters} letters${first ? `, starting with ${first}` : ""}`}>
-      <TvLabel>Shabd · {letters} akshar</TvLabel>
+      <TvLabel>Word · {letters} letters</TvLabel>
       <div className="mt-[1vh] flex flex-wrap items-end gap-x-[2.4vh] gap-y-[1vh]">
         {view.mask.split(" ").map((word, wi) => (
           <div key={wi} className="flex gap-[0.8vh]">
@@ -114,7 +114,7 @@ function Notes({ view, players }: { view: Pub; players: Player[] }) {
   if (!items.length) {
     return (
       <p className="font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-        {view.phase === "drawing" ? "Phone pe guess likho — pehla guess kaun karega?" : ""}
+        {view.phase === "drawing" ? "Type your guess on your phone — who’ll be first?" : ""}
       </p>
     );
   }
@@ -136,7 +136,7 @@ function Notes({ view, players }: { view: Pub; players: Player[] }) {
             >
               <Sticker id={p?.avatar} size={30} />
               <span className="min-w-0 truncate">
-                <b>{p?.name ?? "?"}</b> {ok ? "· Bujh liya!" : `· ${f.text}`}
+                <b>{p?.name ?? "?"}</b> {ok ? "· Got it!" : `· ${f.text}`}
               </span>
               {ok && <Check className="h-5 w-5 shrink-0 text-leaf" strokeWidth={3} />}
             </motion.li>
@@ -157,7 +157,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
         stage={
           <TvPodium
             rows={players.filter((p) => p.id in view.scores).map((p) => ({ p, score: view.scores[p.id] ?? 0 }))}
-            headline={(w) => (w ? `${w.name} — Chitrakaar No. 1!` : "Sab ne kamaal kiya!")}
+            headline={(w) => (w ? `${w.name} — top artist!` : "Great drawing, everyone!")}
           />
         }
       />
@@ -175,19 +175,19 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
           <Sticker id={drawer?.avatar} size={64} tilt={-4} />
           <div className="min-w-0">
             <TvLabel>
-              Baari {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
+              Turn {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
             </TvLabel>
             <div className="font-display truncate font-extrabold leading-none" style={{ fontSize: "clamp(1.8rem, 5.4vh, 4rem)" }}>
               {drawer?.name ?? "…"}
             </div>
             <div className="font-semibold text-muted" style={{ fontSize: "clamp(0.95rem, 2.3vh, 1.5rem)" }}>
-              {view.phase === "drawing" ? "drawing bana rahe hain" : view.phase === "choosing" ? "chit chun rahe hain" : "ne banaya"}
+              {view.phase === "drawing" ? "is drawing" : view.phase === "choosing" ? "is picking a chit" : "drew this"}
             </div>
           </div>
         </div>
         {view.drawerAwaySince !== null && view.phase !== "reveal" && (
           <p className="font-semibold text-vermilion" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-            {drawer?.name ?? "Drawer"} ka phone offline hai — baari jaldi aage badhegi.
+            {drawer?.name ?? "Drawer"}’s phone is offline — the turn will move on soon.
           </p>
         )}
         <AnimatePresence mode="wait" initial={false}>
@@ -199,13 +199,13 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
               exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}
               aria-live="polite"
             >
-              <TvLabel>Yeh tha</TvLabel>
+              <TvLabel>It was</TvLabel>
               <div className="font-display mt-[0.6vh] font-extrabold leading-none text-balance" style={{ fontSize: "clamp(2.8rem, 9vh, 7rem)" }}>
                 {view.answer}
               </div>
               <div className="mt-[1.6vh]">
                 <TvSlip tone={view.correct.length ? "leaf" : "ink"}>
-                  {view.correct.length ? `${view.correct.length} ne bujh liya!` : "Kisi ne nahi bujha"}
+                  {view.correct.length ? `${view.correct.length} got it!` : "Nobody got it"}
                 </TvSlip>
               </div>
             </motion.div>
@@ -214,7 +214,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
               <Blanks view={view} now={now} />
               {view.phase === "drawing" && (
                 <div className="mt-[1.6vh] font-display font-extrabold tabular-nums" style={{ fontSize: "clamp(1.2rem, 3.2vh, 2.4rem)" }}>
-                  {view.correct.length}/{guessers.length} bujh gaye
+                  {view.correct.length}/{guessers.length} got it
                 </div>
               )}
             </motion.div>
@@ -230,7 +230,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   const rail = (
     <>
       {view.phase !== "reveal" && (
-        <TvTimer now={now} deadline={view.deadline} totalSeconds={view.phase === "choosing" ? CHOOSE_FOR / 1000 : view.seconds} label={view.phase === "choosing" ? "Chunne ka samay" : "Samay"} color="#1d4ed8" />
+        <TvTimer now={now} deadline={view.deadline} totalSeconds={view.phase === "choosing" ? CHOOSE_FOR / 1000 : view.seconds} label={view.phase === "choosing" ? "Time to pick" : "Time"} color="#1d4ed8" />
       )}
       <TvBoard
         rows={players
@@ -239,7 +239,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             p,
             score: view.scores[p.id] ?? 0,
             active: p.id === view.drawerId,
-            note: view.phase === "reveal" && view.gains[p.id] ? `+${view.gains[p.id]} is baari` : p.id === view.drawerId ? "Chitrakaar" : undefined,
+            note: view.phase === "reveal" && view.gains[p.id] ? `+${view.gains[p.id]} this turn` : p.id === view.drawerId ? "Artist" : undefined,
           }))}
       />
     </>

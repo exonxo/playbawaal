@@ -197,8 +197,8 @@ function SecretEnvelope({ priv, round, onPeek, above }: { priv: Priv; round: num
         <AnimatePresence mode="wait" initial={false}>
           {showHint ? (
             <motion.div key="first" className="leading-tight" exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}>
-              <div className="font-display text-p-body font-bold text-vermilion">Pehle screen chhupao!</div>
-              <div className="text-p-note font-medium text-ink/80">Hide your screen, then press &amp; hold.</div>
+              <div className="font-display text-p-body font-bold text-vermilion">Hide your screen first!</div>
+              <div className="text-p-note font-medium text-ink/80">Then press &amp; hold the envelope.</div>
             </motion.div>
           ) : (
             <motion.div
@@ -207,7 +207,7 @@ function SecretEnvelope({ priv, round, onPeek, above }: { priv: Priv; round: num
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: dur.select, ease: ease.out } }}
             >
-              <Hand className="h-4 w-4" strokeWidth={2.4} /> Dabaake rakho — chupke se dekho
+              <Hand className="h-4 w-4" strokeWidth={2.4} /> Press and hold to peek
             </motion.div>
           )}
         </AnimatePresence>
@@ -268,7 +268,7 @@ function RevealScreen({
 
   const prev = (id: string) => (view.scores[id] ?? 0) - (gains[id] ?? 0);
   const rows = [...parts].sort((a, b) => (sorted ? (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) : prev(b.id) - prev(a.id)));
-  const verdict = reveal.result.reason === "guess" && reveal.result.chorGuessCorrect ? "Sahi jawab!" : escaped ? "Bhaag gaye!" : "Pakde gaye!";
+  const verdict = reveal.result.reason === "guess" && reveal.result.chorGuessCorrect ? "Right guess!" : escaped ? "Got away!" : "Pakde gaye!";
   const base = 0.26 + dur.reveal;
   // Stagger by the first (pre-sort) order, fixed per player so a re-sort doesn't replay it.
   const enterDelay = useMemo(() => {
@@ -307,7 +307,7 @@ function RevealScreen({
         <p className="text-p-lead font-semibold text-balance">{resultText(reveal.result, players, reveal.chorId)}</p>
         {played && (
           <p className={`mt-1 text-p-body font-bold ${won ? "text-leaf" : "text-muted"}`}>
-            {won ? `Shabash! You win this round · +${gains[me.id] ?? 0}` : wasChor ? "Pakde gaye! Agli baar." : "Chor bhaag gaye. Agli baar pakdenge!"}
+            {won ? `Nice! You win this round · +${gains[me.id] ?? 0}` : wasChor ? "Caught! Better luck next time." : "The Chor got away. Next time!"}
           </p>
         )}
       </motion.div>
@@ -370,7 +370,7 @@ function RevealScreen({
               <motion.span key={i} className="h-1.5 w-1.5 rounded-full bg-ink/50" animate={{ opacity: [0.25, 1, 0.25] }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.2, ease: "easeInOut" }} />
             ))}
           </span>
-          Host agle lifafe baant rahe hain…
+          The host is dealing new envelopes…
         </p>
       )}
     </div>
@@ -436,7 +436,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
       <div className="flex items-center gap-2 bg-paper px-3 pb-3 pt-2 text-left leading-tight" style={{ clipPath: askerClip }}>
         <MessageCircleQuestion className="h-5 w-5 shrink-0 text-turmeric-ink" strokeWidth={2.2} />
         <span>
-          <span className="block text-p-body font-bold">{iAsk ? "Pehla sawaal aapka" : `Pehla sawaal: ${nameOf(players, view.firstAsker)}`}</span>
+          <span className="block text-p-body font-bold">{iAsk ? "You ask first" : `First question: ${nameOf(players, view.firstAsker)}`}</span>
           <span className="block text-p-note text-muted">then take turns asking questions</span>
         </span>
       </div>
@@ -460,7 +460,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
           <Envelope open={false}>
             <span />
           </Envelope>
-          <p className="mt-2 text-center text-p-body font-semibold text-muted">Lifafe bant rahe hain…</p>
+          <p className="mt-2 text-center text-p-body font-semibold text-muted">Dealing envelopes…</p>
         </div>
       ) : (
         <>
@@ -470,7 +470,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
           <section aria-label="Vote">
             <div className="flex items-end justify-between gap-3">
-              <h2 className="font-display text-p-title font-extrabold">Kaun hai chor?</h2>
+              <h2 className="font-display text-p-title font-extrabold">Who’s the Chor?</h2>
               <div className="pb-1 text-p-note font-semibold text-muted">
                 {view.voted.length} of {parts.length} voted
               </div>
@@ -535,7 +535,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
       {isHost && (
         <div className="border-t-[1.5px] border-dashed border-ink/25 pt-4">
           <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host</div>
-          <ConfirmButton label="Bas! Count the votes" confirmLabel="Tap again to stop the round" icon={<Gavel className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("end")} />
+          <ConfirmButton label="Stop! Count the votes" confirmLabel="Tap again to stop the round" icon={<Gavel className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("end")} />
         </div>
       )}
     </div>
@@ -601,7 +601,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         <p className="mb-3 text-p-body text-muted">Topic: {view.topicLabel}. The Chor sees this list too.</p>
         <WordsGrid words={view.wordChoices} />
       </PaperSheet>
-      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Ab tak ke points">
+      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Scores so far">
         <ScoreList players={players} scores={view.scores} />
       </PaperSheet>
     </MotionConfig>

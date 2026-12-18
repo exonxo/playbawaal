@@ -93,12 +93,12 @@ export function DealIntro({
   };
 
   const card = big ? "pile" : "small";
-  const label = elapsed < DEAL_START ? "Patte phent rahe hain…" : "Patte baant rahe hain…";
+  const label = elapsed < DEAL_START ? "Shuffling the cards…" : "Dealing the cards…";
 
   return (
     <motion.div
       role="status"
-      aria-label="Patte baante ja rahe hain"
+      aria-label="Dealing the cards"
       className="fixed inset-0 z-[480] overflow-hidden bg-bg-2"
       initial={{ opacity: 0 }}
       animate={{ opacity: elapsed > DEAL_MS - 300 ? 0 : 1 }}
@@ -116,7 +116,7 @@ export function DealIntro({
         return (
           <div key={s.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: `${s.x}%`, top: `${s.y}%` }}>
             <Sticker id={p?.avatar} size={big ? 72 : s.me ? 52 : 40} />
-            <span className={`max-w-[6rem] truncate font-display font-extrabold uppercase ${big ? "text-2xl" : "text-[11px]"}`}>{s.me ? "Aap" : (p?.name ?? "…")}</span>
+            <span className={`max-w-[6rem] truncate font-display font-extrabold uppercase ${big ? "text-2xl" : "text-[11px]"}`}>{s.me ? "You" : (p?.name ?? "…")}</span>
             <span className={`rounded-full border-[2px] border-ink bg-paper px-2 font-display font-extrabold tabular-nums ${big ? "text-xl" : "text-[11px]"}`}>{n}</span>
           </div>
         );

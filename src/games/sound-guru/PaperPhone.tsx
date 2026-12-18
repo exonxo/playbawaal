@@ -81,7 +81,7 @@ function TopBar({ turn, total, score, onScores }: { turn: number; total: number;
     <div className="flex min-h-11 items-center justify-between gap-3">
       <div>
         <div className="font-display text-p-title font-extrabold leading-none">
-          Awaaz {Math.min(turn + 1, total)}
+          Sound {Math.min(turn + 1, total)}
           <span className="text-p-lead font-bold text-muted"> / {total}</span>
         </div>
         <div className="mt-1.5 flex gap-1" aria-hidden>
@@ -205,7 +205,7 @@ function SecretCard({ sound, tip, onPeek }: { sound: string; tip: string; onPeek
             <div className="absolute inset-3 rounded-[3px] border-[1.5px] border-dashed border-ink/35" aria-hidden />
             <Megaphone size={140} onCoral />
             <span className="flex items-center gap-1.5 font-display text-p-lead font-extrabold text-ink">
-              <Hand className="h-5 w-5" strokeWidth={2.4} /> Dabaake dekho
+              <Hand className="h-5 w-5" strokeWidth={2.4} /> Hold to peek
             </span>
           </motion.div>
           {/* Face up */}
@@ -216,7 +216,7 @@ function SecretCard({ sound, tip, onPeek }: { sound: string; tip: string; onPeek
             transition={{ duration: open ? 0.28 : 0.18, ease: open ? ease.out : ease.in }}
             aria-hidden={!open}
           >
-            <div className="text-p-note font-semibold uppercase tracking-[0.16em] text-muted">Yeh awaaz nikalo</div>
+            <div className="text-p-note font-semibold uppercase tracking-[0.16em] text-muted">Make this sound</div>
             <div className="mt-1 font-display text-p-title font-extrabold leading-tight text-balance">{sound}</div>
             <div className="mt-3 flex items-start gap-2 rounded-cut bg-[#fff3a8] px-3 py-2 text-left text-p-body text-[#1e1a17]">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.4} />
@@ -229,12 +229,12 @@ function SecretCard({ sound, tip, onPeek }: { sound: string; tip: string; onPeek
       <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
         {showHint ? (
           <div className="leading-tight">
-            <div className="font-display text-p-body font-bold text-vermilion">Pehle screen chhupao!</div>
+            <div className="font-display text-p-body font-bold text-vermilion">Hide your screen first!</div>
             <div className="text-p-note font-medium text-ink/80">Then press &amp; hold the card.</div>
           </div>
         ) : (
           <div className="flex items-center gap-1.5 text-p-body font-semibold">
-            <Hand className="h-4 w-4" strokeWidth={2.4} /> Chhodo toh band
+            <Hand className="h-4 w-4" strokeWidth={2.4} /> Let go to close
           </div>
         )}
         <button
@@ -265,7 +265,7 @@ function GuessStrip({ tries, lastWrong, got, points, onSubmit }: { tries: number
   if (got) {
     return (
       <motion.div className="cut paper-rule relative mt-7 flex min-h-16 items-center rounded-cut bg-paper pl-4 pr-3" initial={{ scale: 0.98 }} animate={{ scale: 1 }} transition={spring.select}>
-        <span className="min-w-0 flex-1 truncate font-display text-p-title font-extrabold">{last || "Sahi!"}</span>
+        <span className="min-w-0 flex-1 truncate font-display text-p-title font-extrabold">{last || "Correct!"}</span>
         <motion.span className="absolute -top-9 right-14 z-10" initial={{ opacity: 0, scale: 2, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: -6 }} transition={{ ...spring.settle, delay: 0.08 }}>
           <span className="inline-block bg-bg px-1 py-0.5">
             <Stamp tone="leaf" className="!text-p-body">
@@ -313,7 +313,7 @@ function GuessStrip({ tries, lastWrong, got, points, onSubmit }: { tries: number
             spellCheck={false}
             enterKeyHint="send"
             maxLength={40}
-            placeholder="Kaunsi awaaz hai?"
+            placeholder="Which sound is it?"
             aria-describedby={wrong ? msgId : undefined}
             className="font-display h-full w-full bg-transparent px-4 text-p-title font-extrabold outline-none placeholder:font-semibold placeholder:text-ink/35"
           />
@@ -325,10 +325,10 @@ function GuessStrip({ tries, lastWrong, got, points, onSubmit }: { tries: number
       <p id={msgId} role="status" className={`mt-2 min-h-6 text-p-body font-semibold ${wrong ? "text-vermilion" : "text-muted"}`}>
         {wrong ? (
           <>
-            Nahi yaar, try again{lastWrong ? <span className="font-normal text-muted"> — “{lastWrong}” nahi hai</span> : null}
+            Not quite, try again{lastWrong ? <span className="font-normal text-muted"> — it’s not “{lastWrong}”</span> : null}
           </>
         ) : (
-          "Spelling thodi galat ho toh bhi chalega."
+          "Small spelling mistakes are fine."
         )}
       </p>
     </div>
@@ -343,9 +343,9 @@ function Solvers({ view, players, me, reveal }: { view: Pub; players: Player[]; 
   return (
     <section aria-label="Who has guessed it">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">{reveal ? "Kisne pehchana" : "Kisne bujha"}</h3>
+        <h3 className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">{reveal ? "Who got it" : "Guessed so far"}</h3>
         <span className="text-p-note font-bold tabular-nums">
-          {solved.length}/{inGame.length} bujh gaye
+          {solved.length}/{inGame.length} got it
         </span>
       </div>
       <ul className="flex min-h-[4.5rem] flex-wrap gap-x-3 gap-y-2">
@@ -368,7 +368,7 @@ function Solvers({ view, players, me, reveal }: { view: Pub; players: Player[]; 
             <span className="mt-1 w-full truncate text-center text-p-note font-semibold">{p.id === me.id ? "You" : p.name}</span>
           </li>
         ))}
-        {inGame.length === 0 && <li className="text-p-body text-muted">Koi guess karne wala nahi — invite more people!</li>}
+        {inGame.length === 0 && <li className="text-p-body text-muted">No one to guess yet — invite more people!</li>}
       </ul>
     </section>
   );
@@ -386,19 +386,19 @@ function MakerStage({ view, priv, now, send, onPeek }: { view: Pub; priv: Priv |
     <div className="space-y-4">
       <div className="leading-tight">
         <div className="text-p-note font-bold uppercase tracking-[0.18em]" style={{ color: CORAL_DEEP }}>
-          {making ? "Awaaz nikalo!" : "Aapki baari!"}
+          {making ? "Make the sound!" : "Your turn!"}
         </div>
-        <h2 className="mt-0.5 font-display text-p-title font-extrabold">{making ? "Sab sun rahe hain…" : "You’re the Sound Maker"}</h2>
+        <h2 className="mt-0.5 font-display text-p-title font-extrabold">{making ? "Everyone’s listening…" : "You’re the Sound Maker"}</h2>
         {!making && <p className="mt-1 text-p-body text-muted">Peek at your sound, then tap start. The timer begins for everyone.</p>}
       </div>
       {card ? (
         <SecretCard sound={card.sound} tip={card.tip} onPeek={onPeek} />
       ) : (
-        <div className="flex min-h-[12.5rem] items-center justify-center rounded-cut border-[1.5px] border-dashed border-ink/30 text-p-body font-semibold text-muted">Card aa raha hai…</div>
+        <div className="flex min-h-[12.5rem] items-center justify-center rounded-cut border-[1.5px] border-dashed border-ink/30 text-p-body font-semibold text-muted">Your card is coming…</div>
       )}
       {making ? (
         <PaperButton tone="paper" size="lg" className="w-full" onClick={() => send("reveal")}>
-          <Eye className="h-5 w-5" strokeWidth={2.4} /> Jawab dikhao
+          <Eye className="h-5 w-5" strokeWidth={2.4} /> Show answer
         </PaperButton>
       ) : (
         <PaperButton
@@ -410,15 +410,15 @@ function MakerStage({ view, priv, now, send, onPeek }: { view: Pub; priv: Priv |
             send("start");
           }}
         >
-          <Play className="h-5 w-5" fill="currentColor" /> Shuru karo — timer chalu
+          <Play className="h-5 w-5" fill="currentColor" /> Start — timer on
         </PaperButton>
       )}
       {making ? (
         view.deadline && <p className="text-center text-p-note text-muted">{Math.max(0, Math.ceil((view.deadline - now) / 1000))}s left · each right guess gives you +1</p>
       ) : (
         <ul className="space-y-1.5 border-t-[1.5px] border-dashed border-ink/25 pt-3 text-p-body text-ink/80">
-          <li>· Munh se, haath se, cheezein bajaake — sab chalega.</li>
-          <li>· Har sahi guess = aapko +1 point.</li>
+          <li>· Mouth, hands, tapping things — anything goes.</li>
+          <li>· Every right guess = +1 point for you.</li>
         </ul>
       )}
     </div>
@@ -443,11 +443,11 @@ function ListenerStage({ view, maker, me, priv, send }: { view: Pub; maker: Play
           <Megaphone size={130} loud={making} />
         </div>
         <h2 className="mt-2 font-display text-p-title font-extrabold text-balance">
-          {making ? `${maker?.name ?? "Sound Maker"} kya bol rahe hain?` : `${maker?.name ?? "Sound Maker"} taiyaar ho rahe hain…`}
+          {making ? `What’s ${maker?.name ?? "the Sound Maker"} doing?` : `${maker?.name ?? "Sound Maker"} is getting ready…`}
         </h2>
         <p className="mt-1 text-p-lead text-ink/80 text-balance">
           <Ear className="-mt-1 mr-1 inline h-5 w-5" strokeWidth={2.4} aria-hidden />
-          {making ? (got ? "Shh… baaki log abhi soch rahe hain." : "Suno aur type karo jo lagta hai!") : "Kaan khule rakho! Timer jaldi chalu hoga."}
+          {making ? (got ? "Shh… others are still thinking." : "Listen and type what you think it is!") : "Ears open! The timer starts soon."}
         </p>
       </div>
       {making && <GuessStrip tries={g?.tries ?? 0} lastWrong={g?.lastWrong ?? null} got={got} points={pointsFor(rank)} onSubmit={(t) => send("guess", t)} />}
@@ -463,20 +463,20 @@ function RevealStage({ view, players, me, now }: { view: Pub; players: Player[];
   const last = view.turn + 1 >= view.totalTurns;
   const line = isMaker
     ? view.correct.length
-      ? `Badhiya! ${view.correct.length} log ne pehchana · +${view.correct.length}`
-      : "Kisi ne nahi pehchana — agli baar!"
+      ? `Nice! ${view.correct.length} got it · +${view.correct.length}`
+      : "Nobody got it — next time!"
     : rank >= 0
-      ? `Shabash! +${pointsFor(rank)}`
-      : "Is baar nahi. Agli awaaz aapki!";
+      ? `Nice! +${pointsFor(rank)}`
+      : "Not this time. Get the next one!";
   return (
     <div className="space-y-4">
       <motion.div className="cut rounded-soft px-4 py-5 text-center" style={{ background: CORAL }} initial={{ rotateX: -80, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ duration: 0.5, ease: ease.out }}>
-        <div className="text-p-note font-bold uppercase tracking-[0.18em] text-ink/75">Awaaz thi</div>
+        <div className="text-p-note font-bold uppercase tracking-[0.18em] text-ink/75">The sound was</div>
         <div className="mt-1 font-display text-p-show font-extrabold leading-none text-balance">{view.answer}</div>
         {maker && <div className="mt-2 text-p-body font-semibold text-ink/80">by {maker.id === me.id ? "you" : maker.name}</div>}
       </motion.div>
       <p className={`text-center text-p-lead font-bold ${rank >= 0 || (isMaker && view.correct.length) ? "text-leaf" : "text-muted"}`}>{line}</p>
-      {nextIn !== null && <p className="text-center text-p-body font-semibold text-muted tabular-nums">{last ? "Result" : "Agli awaaz"} · {nextIn}s</p>}
+      {nextIn !== null && <p className="text-center text-p-body font-semibold text-muted tabular-nums">{last ? "Result" : "Next sound"} · {nextIn}s</p>}
     </div>
   );
 }
@@ -560,20 +560,20 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
     <div className="space-y-6">
       <div className="text-center">
         <div className="text-p-note font-bold uppercase tracking-[0.2em]" style={{ color: CORAL_DEEP }}>
-          Saari awaazein khatam
+          All sounds done
         </div>
         <div className="relative mt-1 min-h-[5.75rem]">
           <AnimatePresence mode="wait" initial={false}>
             {announced ? (
               <motion.div key="winner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.screen, ease: ease.out }}>
-                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "Aap Sound Guru ho!" : winner && winner.s > 0 ? `${winner.p.name} — Sound Guru!` : "Khel khatam!"}</h2>
+                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "You’re the Sound Guru!" : winner && winner.s > 0 ? `${winner.p.name} — Sound Guru!` : "Game over!"}</h2>
                 <p className="mt-1 text-p-lead text-muted">
-                  {myPlace > 0 ? (iWon ? `Shabash! ${view.scores[me.id] ?? 0} points.` : `Aap #${myPlace} rahe — ${view.scores[me.id] ?? 0} points.`) : "Thanks for playing."}
+                  {myPlace > 0 ? (iWon ? `Well played! ${view.scores[me.id] ?? 0} points.` : `You came #${myPlace} — ${view.scores[me.id] ?? 0} points.`) : "Thanks for playing."}
                 </p>
               </motion.div>
             ) : (
               <motion.h2 key="wait" className="text-p-show font-extrabold" exit={{ opacity: 0, y: -8, transition: { duration: dur.screenExit, ease: ease.in } }}>
-                Sound Guru kaun…?
+                And the Sound Guru is…?
               </motion.h2>
             )}
           </AnimatePresence>
@@ -585,7 +585,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
           <ScoreList rows={rows.slice(3)} meId={me.id} from={3} />
         </section>
       )}
-      <p className="text-center text-p-body text-muted">{isHost ? "Agla game? Tap the home button at the top." : "Host agla game chun rahe hain…"}</p>
+      <p className="text-center text-p-body text-muted">{isHost ? "Next game? Tap the home button at the top." : "The host is picking the next game…"}</p>
     </div>
   );
 }
@@ -680,13 +680,13 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                   <TimeStrip deadline={view.deadline} seconds={view.seconds} now={now} />
                 </div>
               ) : view.phase === "ready" ? (
-                <p className="text-p-body font-semibold text-muted">{isMaker ? `Timer: ${view.seconds}s once you start` : `${view.seconds}s ka timer — jaise hi shuru ho`}</p>
+                <p className="text-p-body font-semibold text-muted">{isMaker ? `Timer: ${view.seconds}s once you start` : `${view.seconds}s timer — once it starts`}</p>
               ) : null}
             </div>
 
             {skipNote && (
               <p role="status" className="rounded-cut border-[1.5px] border-ink/20 bg-paper px-3 py-2 text-p-body font-semibold text-ink/80">
-                {skipNote.name} ka phone offline tha — agli awaaz!
+                {skipNote.name}’s phone was offline — next sound!
               </p>
             )}
 
@@ -698,7 +698,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
             {awayLeft !== null && maker && (
               <div role="status" className="flex items-center justify-center gap-2 rounded-cut border-[1.5px] border-vermilion/50 px-3 py-2 text-p-body font-semibold text-vermilion">
-                <WifiOff className="h-4 w-4 shrink-0" /> {maker.name} ka phone offline hai — agli awaaz {awayLeft}s mein
+                <WifiOff className="h-4 w-4 shrink-0" /> {maker.name}’s phone is offline — next sound in {awayLeft}s
               </div>
             )}
 
@@ -706,24 +706,24 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
             {isHost && (
               <section aria-label="Host controls" className="border-t-[1.5px] border-dashed border-ink/40 pt-3">
-                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</h3>
+                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</h3>
                 <div className="grid gap-3 min-[400px]:grid-cols-2">
                   {view.phase === "ready" && (
                     <PaperButton tone="paper" className="w-full" onClick={() => hostAct("skip")}>
-                      <RefreshCw className="h-4 w-4" strokeWidth={2.4} /> Doosri awaaz
+                      <RefreshCw className="h-4 w-4" strokeWidth={2.4} /> Different sound
                     </PaperButton>
                   )}
                   {making && (
                     <PaperButton tone="paper" className="w-full" onClick={() => hostAct("reveal")}>
-                      <Eye className="h-4 w-4" strokeWidth={2.4} /> Jawab dikhao
+                      <Eye className="h-4 w-4" strokeWidth={2.4} /> Show answer
                     </PaperButton>
                   )}
                   {view.phase === "reveal" ? (
                     <PaperButton className="w-full min-[400px]:col-span-2" onClick={() => hostAct("next")}>
-                      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {view.turn + 1 >= view.totalTurns ? "Result dikhao" : "Agli awaaz"}
+                      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {view.turn + 1 >= view.totalTurns ? "Show result" : "Next sound"}
                     </PaperButton>
                   ) : (
-                    <ConfirmButton label="Skip player" confirmLabel="Pakka?" icon={<UserRoundX className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("skipMaker")} />
+                    <ConfirmButton label="Skip player" confirmLabel="Sure?" icon={<UserRoundX className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => hostAct("skipMaker")} />
                   )}
                 </div>
               </section>
@@ -732,7 +732,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         )}
       </AnimatePresence>
 
-      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Ab tak ke points">
+      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Scores so far">
         <ScoreList rows={ranked(players, view.scores)} meId={me.id} />
       </PaperSheet>
     </MotionConfig>

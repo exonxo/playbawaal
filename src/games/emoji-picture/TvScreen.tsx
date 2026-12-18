@@ -55,7 +55,7 @@ function BigCard({ view }: { view: Pub }) {
   const back = (
     <>
       <div className={`${tv.label}`} style={{ color: SKY_DEEP }}>
-        Jawab
+        Answer
       </div>
       <div className={`font-display mt-[1vh] font-extrabold text-balance text-ink ${tv.hero}`}>{view.answer ?? ""}</div>
       <div className="mt-[2vh] leading-none tracking-[0.08em] opacity-90" style={{ fontSize: "5vh" }} aria-hidden>
@@ -140,7 +140,7 @@ function Solvers({ view, players }: { view: Pub; players: Player[] }) {
   return (
     <div className="min-h-0">
       <div className="flex items-baseline justify-between gap-3">
-        <TvLabel>{reveal ? "Kisne bujha" : "Kaun bujh chuke"}</TvLabel>
+        <TvLabel>{reveal ? "Who solved it" : "Solved so far"}</TvLabel>
         <span className={`font-display font-extrabold tabular-nums ${tv.lead}`}>
           {solved.length}/{solved.length + waiting.length}
         </span>
@@ -177,7 +177,7 @@ function Solvers({ view, players }: { view: Pub; players: Player[] }) {
             ))}
         </AnimatePresence>
       </ul>
-      {reveal && !solved.length && <p className={`mt-[1vh] text-ink/60 ${tv.lead}`}>Is baar koi nahi bujh paaya!</p>}
+      {reveal && !solved.length && <p className={`mt-[1vh] text-ink/60 ${tv.lead}`}>Nobody solved this one!</p>}
     </div>
   );
 }
@@ -190,14 +190,14 @@ function Results({ view, players }: { view: Pub; players: Player[] }) {
     <div className="grid min-h-0 grid-cols-[1.35fr_1fr] gap-[2.4vw]">
       <div className="grid min-h-0 grid-rows-[auto_1fr] gap-[2vh]">
         <div>
-          <TvLabel>Saare cards khatam</TvLabel>
+          <TvLabel>All cards done</TvLabel>
           <motion.h2
             className={`font-display font-extrabold ${tv.title}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.9, duration: dur.screen }}
           >
-            {!top || top.s === 0 ? "Khel khatam!" : tie ? "Barabar ki takkar!" : `${top.p.name} jeet gaye!`}
+            {!top || top.s === 0 ? "Game over!" : tie ? "It’s a tie!" : `${top.p.name} wins!`}
           </motion.h2>
         </div>
         <TvPodium rows={rows} color={SKY} className="h-[88%] min-h-0 self-end" />
@@ -225,12 +225,12 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
               <TvLabel>
                 Card {view.idx + 1} / {view.total}
               </TvLabel>
-              {view.phase === "reveal" && nextIn !== null && <span className={`font-semibold text-ink/60 ${tv.body}`}>Agla card · {nextIn}s</span>}
+              {view.phase === "reveal" && nextIn !== null && <span className={`font-semibold text-ink/60 ${tv.body}`}>Next card · {nextIn}s</span>}
             </div>
             {view.phase === "question" ? (
-              <TvTimer deadline={view.deadline} total={view.seconds * 1000} now={now} label="Samay" color={SKY} />
+              <TvTimer deadline={view.deadline} total={view.seconds * 1000} now={now} label="Time" color={SKY} />
             ) : (
-              <div className={`font-display font-extrabold ${tv.title}`}>Jawab dekho!</div>
+              <div className={`font-display font-extrabold ${tv.title}`}>Here’s the answer!</div>
             )}
             <div className="grid min-h-0 grid-rows-[auto_1fr] gap-[2.4vh]">
               <Solvers view={view} players={players} />
@@ -243,11 +243,11 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
         <div className="flex justify-end gap-3">
           {view.phase === "question" ? (
             <PaperButton tone="paper" onClick={() => act("reveal")}>
-              <Eye className="h-4 w-4" /> Jawab dikhao
+              <Eye className="h-4 w-4" /> Show answer
             </PaperButton>
           ) : (
             <PaperButton onClick={() => act("next")}>
-              <SkipForward className="h-4 w-4" /> Agla card
+              <SkipForward className="h-4 w-4" /> Next card
             </PaperButton>
           )}
         </div>

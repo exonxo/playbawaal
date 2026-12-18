@@ -60,7 +60,7 @@ function TeamCard({ t, view, players, index }: { t: Team; view: Pub; players: Pl
     >
       {active && (
         <span className={`absolute -top-[1.6vh] right-[1.4vw] rounded-cut bg-ink px-[0.8vw] py-[0.4vh] font-bold leading-none text-bg ${tv.body}`} style={{ transform: "rotate(4deg)" }}>
-          Abhi baari
+          Now acting
         </span>
       )}
       <div className="flex items-start justify-between gap-[1vw]">
@@ -110,7 +110,7 @@ function ResultNote({ view, now }: { view: Pub; now: number }) {
             </>
           ) : (
             <p className={`rounded-cut border-[1.5px] border-ink/20 bg-paper px-[1.4vw] py-[1vh] font-semibold text-ink/80 ${tv.lead}`}>
-              {r.kind === "pass" ? "Pass — chit wapas bowl mein" : r.kind === "reveal" ? `Turn khatam — movie thi “${r.movie}”` : r.text}
+              {r.kind === "pass" ? "Pass — chit back in the bowl" : r.kind === "reveal" ? `Turn over — the movie was “${r.movie}”` : r.text}
             </p>
           )}
         </motion.div>
@@ -130,7 +130,7 @@ function Stage({ view, players, now }: { view: Pub; players: Player[]; now: numb
       <div className="absolute inset-x-0 top-0 h-[1.4vh]" style={{ background: TEAM_PAPER[view.turnTeam] }} aria-hidden />
       {!actor ? (
         <>
-          <h2 className={`font-display font-extrabold ${tv.title}`}>{TEAM_SHORT[view.turnTeam]} mein koi nahi</h2>
+          <h2 className={`font-display font-extrabold ${tv.title}`}>No one in {TEAM_SHORT[view.turnTeam]}</h2>
           <p className={`text-ink/70 ${tv.lead}`}>No one from {teamName} is here right now.</p>
         </>
       ) : (
@@ -144,9 +144,9 @@ function Stage({ view, players, now }: { view: Pub; players: Player[]; now: numb
           <div>
             <TvLabel>{teamName}</TvLabel>
             <h2 className={`mt-[0.6vh] font-display font-extrabold text-balance ${tv.hero}`}>
-              {view.phase === "ready" ? `${actor.name} chit nikaal rahe hain…` : `${actor.name} act kar rahe hain!`}
+              {view.phase === "ready" ? `${actor.name} is pulling a chit…` : `${actor.name} is acting!`}
             </h2>
-            <p className={`mt-[1vh] text-ink/75 ${tv.lead}`}>{view.phase === "ready" ? "Taiyaar ho jao!" : "Bolna mana hai — sirf ishaare. Team, guess karo!"}</p>
+            <p className={`mt-[1vh] text-ink/75 ${tv.lead}`}>{view.phase === "ready" ? "Get ready!" : "No talking — gestures only. Team, guess!"}</p>
           </div>
           {showResult ? (
             <div className="flex min-h-[18vh] items-center">
@@ -165,7 +165,7 @@ function Stage({ view, players, now }: { view: Pub; players: Player[]; now: numb
           )}
           {awayLeft !== null && (
             <div role="status" className={`flex items-center gap-2 rounded-cut border-[2px] border-vermilion/50 px-[1.2vw] py-[0.8vh] font-semibold text-vermilion ${tv.lead}`}>
-              <WifiOff className="h-[1em] w-[1em] shrink-0" /> {actor.name} ka phone offline hai — agla actor {awayLeft}s mein
+              <WifiOff className="h-[1em] w-[1em] shrink-0" /> {actor.name}’s phone is offline — next actor in {awayLeft}s
             </div>
           )}
         </>
@@ -183,16 +183,16 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
           {(["A", "B"] as Team[]).map((t, i) => (
             <TeamCard key={t} t={t} view={view} players={players} index={i} />
           ))}
-          <p className={`text-center text-ink/60 ${tv.body}`}>Koi time limit nahi — aaram se khelo · Turn {view.turns + 1}</p>
+          <p className={`text-center text-ink/60 ${tv.body}`}>No time limit — take it easy · Turn {view.turns + 1}</p>
         </div>
       </div>
       {!spectator && (
         <div className="flex justify-end gap-3">
           <PaperButton tone="paper" onClick={() => act("skipActor")}>
-            <UserRoundCog className="h-4 w-4" /> Doosra actor
+            <UserRoundCog className="h-4 w-4" /> New actor
           </PaperButton>
           <PaperButton onClick={() => act("nextTurn")}>
-            <SkipForward className="h-4 w-4" /> Agli team
+            <SkipForward className="h-4 w-4" /> Next team
           </PaperButton>
         </div>
       )}

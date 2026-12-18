@@ -10,7 +10,7 @@ import { celebrate } from "@/lib/celebrate";
 import { playerColor } from "@/lib/colors";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
-import { EMOJI_ASK } from "@/lib/suggest/emoji-category";
+import type { EmojiCategory } from "@/lib/suggest/emoji-category";
 import { POINTS, type Pub } from "./shared";
 
 /** Emoji Picture's paper colour: sky blue. */
@@ -32,7 +32,20 @@ const CATEGORY_ICON: Record<string, LucideIcon> = {
 };
 
 /** What to ask for, per category (shared with the server's category check). */
-const ASK: Record<string, string> = EMOJI_ASK;
+/** What the answer box asks, per category (English UI; the shared Hinglish map lives in lib/suggest). */
+const ASK_EN: Record<EmojiCategory, string> = {
+  Movie: "Which movie?",
+  Food: "Which dish?",
+  Place: "Which place?",
+  Festival: "Which festival?",
+  Phrase: "Which saying?",
+  Cartoon: "Which cartoon?",
+  Sport: "Which sport?",
+  Song: "Which song?",
+  Person: "Who is it?",
+  Thing: "What is it?",
+};
+const ASK: Record<string, string> = ASK_EN;
 
 function ranked(players: Player[], scores: Record<string, number>) {
   return players
@@ -217,7 +230,7 @@ function Back({ view }: { view: Pub }) {
   return (
     <>
       <div className="text-p-note font-bold uppercase tracking-[0.18em]" style={{ color: SKY_DEEP }}>
-        Jawab
+        Answer
       </div>
       <div className="font-display mt-1 text-p-show font-extrabold text-balance text-ink">{view.answer ?? ""}</div>
       <div className="mt-3 text-[1.6rem] leading-none tracking-[0.08em] opacity-90" aria-hidden>
@@ -280,7 +293,7 @@ function AnswerStrip({
   if (got) {
     return (
       <motion.div className="cut paper-rule relative mt-2 flex min-h-16 items-center rounded-cut bg-paper pl-4 pr-3" initial={{ scale: 0.98 }} animate={{ scale: 1 }} transition={spring.select}>
-        <span className="min-w-0 flex-1 truncate font-display text-p-title font-extrabold">{last || "Sahi!"}</span>
+        <span className="min-w-0 flex-1 truncate font-display text-p-title font-extrabold">{last || "Correct!"}</span>
         <motion.span className="absolute -top-5 right-12 z-10" initial={{ opacity: 0, scale: 2, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: -6 }} transition={{ ...spring.settle, delay: 0.08 }}>
           <span className="inline-block bg-bg px-1 py-0.5">
             <Stamp tone="leaf" className="!text-p-body">
@@ -340,7 +353,7 @@ function AnswerStrip({
             spellCheck={false}
             enterKeyHint="send"
             maxLength={60}
-            placeholder={ASK[category] ?? "Kya hai yeh?"}
+            placeholder={ASK[category] ?? "What is it?"}
             aria-describedby={wrong ? msgId : undefined}
             className="font-display h-full w-full bg-transparent px-4 text-p-title font-extrabold outline-none placeholder:font-semibold placeholder:text-ink/35"
           />
@@ -352,10 +365,10 @@ function AnswerStrip({
       <p id={msgId} role="status" className={`mt-2 min-h-6 text-p-body font-semibold ${wrong ? "text-vermilion" : "text-muted"}`}>
         {wrong ? (
           <>
-            Nahi yaar, try again{last ? <span className="font-normal text-muted"> — “{last}” nahi hai</span> : null}
+            Not quite, try again{last ? <span className="font-normal text-muted"> — it’s not “{last}”</span> : null}
           </>
         ) : (
-          "Spelling thodi galat ho toh bhi chalega."
+          "Small spelling mistakes are fine."
         )}
       </p>
     </div>
@@ -373,7 +386,7 @@ function Solvers({ view, players, me, reveal }: { view: Pub; players: Player[]; 
   return (
     <section aria-label="Who has solved it">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">{reveal ? "Kisne bujha" : "Kaun bujh chuke"}</h3>
+        <h3 className="text-p-note font-semibold uppercase tracking-[0.14em] text-muted">{reveal ? "Who solved it" : "Solved so far"}</h3>
         <span className="text-p-note font-bold tabular-nums">
           {solved.length}/{inGame.length} solved
         </span>
@@ -497,20 +510,20 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
     <div className="space-y-6">
       <div className="text-center">
         <div className="text-p-note font-bold uppercase tracking-[0.2em]" style={{ color: SKY_DEEP }}>
-          Saare cards khatam
+          All cards done
         </div>
         <div className="relative mt-1 min-h-[5.75rem]">
           <AnimatePresence mode="wait" initial={false}>
             {announced ? (
               <motion.div key="winner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.screen, ease: ease.out }}>
-                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "Aap jeet gaye!" : winner ? `${winner.p.name} jeet gaye!` : "Khel khatam!"}</h2>
+                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "You win!" : winner ? `${winner.p.name} wins!` : "Game over!"}</h2>
                 <p className="mt-1 text-p-lead text-muted">
-                  {myPlace > 0 ? (iWon ? `Shabash! ${view.scores[me.id] ?? 0} points.` : `Aap #${myPlace} rahe — ${view.scores[me.id] ?? 0} points.`) : "Thanks for watching."}
+                  {myPlace > 0 ? (iWon ? `Well played! ${view.scores[me.id] ?? 0} points.` : `You came #${myPlace} — ${view.scores[me.id] ?? 0} points.`) : "Thanks for watching."}
                 </p>
               </motion.div>
             ) : (
               <motion.h2 key="wait" className="text-p-show font-extrabold" exit={{ opacity: 0, y: -8, transition: { duration: dur.screenExit, ease: ease.in } }}>
-                Aur jeeta kaun…?
+                And the winner is…?
               </motion.h2>
             )}
           </AnimatePresence>
@@ -522,7 +535,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
           <ScoreList rows={rows.slice(3)} meId={me.id} from={3} />
         </section>
       )}
-      <p className="text-center text-p-body text-muted">{isHost ? "Agla game? Tap the home button at the top." : "Host agla game chun rahe hain…"}</p>
+      <p className="text-center text-p-body text-muted">{isHost ? "Next game? Tap the home button at the top." : "The host is picking the next game…"}</p>
     </div>
   );
 }
@@ -601,8 +614,8 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
                 <TimeStrip deadline={view.deadline} seconds={view.seconds} now={now} />
               ) : (
                 <p className="flex h-full items-center justify-between text-p-body font-semibold text-muted">
-                  <span className={got ? "font-bold text-leaf" : ""}>{got ? `Shabash! +${pointsFor(myRank)}` : view.correct.length ? "Is baar nahi. Agla aapka!" : "Kisi ne nahi bujha!"}</span>
-                  {nextIn !== null && <span className="tabular-nums">{last ? "Result" : "Agla card"} · {nextIn}s</span>}
+                  <span className={got ? "font-bold text-leaf" : ""}>{got ? `Nice! +${pointsFor(myRank)}` : view.correct.length ? "Not this time. Get the next one!" : "Nobody solved it!"}</span>
+                  {nextIn !== null && <span className="tabular-nums">{last ? "Result" : "Next card"} · {nextIn}s</span>}
                 </p>
               )}
             </div>
@@ -613,20 +626,20 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
             </div>
 
             {question && <AnswerStrip key={view.idx} emojis={view.emojis} category={view.category} tries={tries} got={got} points={pointsFor(myRank)} onSubmit={(t) => send("answer", t)} />}
-            {question && got && <p className="-mt-1 text-p-body font-semibold text-muted">Shh… baaki log abhi soch rahe hain.</p>}
+            {question && got && <p className="-mt-1 text-p-body font-semibold text-muted">Shh… others are still thinking.</p>}
 
             <Solvers view={view} players={players} me={me} reveal={!question} />
 
             {isHost && (
               <section aria-label="Host controls" className="mt-2 border-t-[1.5px] border-dashed border-ink/40 pt-3">
-                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</h3>
+                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</h3>
                 {question ? (
                   <PaperButton tone="paper" className="w-full" onClick={() => hostAct("reveal")}>
-                    <Eye className="h-4 w-4" strokeWidth={2.4} /> Jawab dikhao
+                    <Eye className="h-4 w-4" strokeWidth={2.4} /> Show answer
                   </PaperButton>
                 ) : (
                   <PaperButton className="w-full" onClick={() => hostAct("next")}>
-                    <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {last ? "Result dikhao" : "Agla card"}
+                    <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {last ? "Show result" : "Next card"}
                   </PaperButton>
                 )}
               </section>
@@ -635,7 +648,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
         )}
       </AnimatePresence>
 
-      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Ab tak ke points">
+      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Scores so far">
         <ScoreList rows={ranked(players, view.scores)} meId={me.id} />
       </PaperSheet>
     </MotionConfig>
