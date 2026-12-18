@@ -2,7 +2,7 @@
 import { setRoomPlayers } from "@/lib/suggest/roomPlayers";
 import { Check, ChevronDown, CircleStop, Home, Info, MonitorSmartphone, Play, QrCode, Share2, Tv, X } from "lucide-react";
 import QRCode from "qrcode";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { PartyEnded } from "@/components/PartyEnded";
 import { GameArt } from "@/components/illustrations/GameArt";
 import { GameStage } from "@/components/GameStage";
@@ -19,10 +19,11 @@ import { RoomShell, iconButtonClass } from "@/components/RoomShell";
 import { GAMES, getGameInfo } from "@/games/catalog";
 import { getGameModule } from "@/games/modules";
 import { playSfx } from "@/lib/sfx";
-import { useHostRoom } from "@/lib/useHostRoom";
+import { hostedRoomEnded, loadHostIdentity, useHostRoom } from "@/lib/useHostRoom";
 import { useNow } from "@/lib/useNow";
 import { loadIdentity, saveIdentity, type Identity } from "@/lib/usePlayerRoom";
 import { useWakeLock } from "@/lib/wakeLock";
+import { isBot } from "@/lib/testBots";
 import { useOnChange } from "@/lib/roomAudio";
 import { EntranceOverlay } from "@/components/entrance";
 
@@ -65,12 +66,25 @@ export function HostScreen({
 }) {
   const [me, setMe] = useState<Identity | null>(null);
   const [draft, setDraft] = useState<Identity | null>(null);
+  const [ended, setEnded] = useState(false);
   useEffect(() => {
+    if (hostedRoomEnded(code)) {
+      setEnded(true);
+      return;
+    }
+    // This device already hosts this room (a closed tab, or a second tab): take the same seat back
+    // instead of joining as a new player.
+    const seat = loadHostIdentity(code);
+    if (seat) {
+      setMe(seat);
+      return;
+    }
     const id = loadIdentity();
     if (id.name) setMe(id);
     else setDraft({ ...id, name: defaultName });
-  }, [defaultName]);
+  }, [code, defaultName]);
 
+  if (ended) return <PartyEnded asHost />;
   if (!me) {
     return (
       <main className="min-h-dvh">
@@ -167,6 +181,15 @@ function HostRoom({
       .catch(() => {});
   }, []);
   const [endingParty, setEndingParty] = useState(false);
+  // Turning test mode off mid-game removes the bots and ends the game, so it asks first.
+  const [confirmTestOff, setConfirmTestOff] = useState(false);
+  const onTestMode = useCallback(
+    (on: boolean) => {
+      if (!on && state.phase === "playing" && state.players.some((p) => isBot(p.id))) setConfirmTestOff(true);
+      else setTestMode(on);
+    },
+    [state.phase, state.players, setTestMode],
+  );
   const [takeoverBusy, setTakeoverBusy] = useState(false);
   const online = state.players.filter((p) => p.connected);
   // Fresh content skips what anyone in the room has seen with this host (their device ids, no names).
@@ -320,7 +343,7 @@ function HostRoom({
         width="cozy"
         fillViewport={playingMod?.id === "puno"}
         testMode={testMode}
-        onTestMode={setTestMode}
+        onTestMode={onTestMode}
         right={
           <>
             <button onClick={() => setSheet("end")} aria-label="End this game, back to lobby" className="cut press flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-card px-0 text-p-note font-bold text-ink min-[440px]:px-3">
@@ -337,6 +360,24 @@ function HostRoom({
         {isGameOver(state.gameId, view) && <GameOverBar players={state.players} meId={me.id} votes={state.rematch ?? []} onRematch={voteRematch} onLobby={finishGame} />}
         {endGameSheet}
         {endPartySheet}
+        <PaperSheet open={confirmTestOff} onClose={() => setConfirmTestOff(false)} title="Turn off test mode?">
+          <p className="text-p-body text-muted">The simulated players leave, so this game ends and everyone goes back to the lobby.</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <PaperButton tone="paper" size="lg" onClick={() => setConfirmTestOff(false)}>
+              Keep playing
+            </PaperButton>
+            <PaperButton
+              tone="vermilion"
+              size="lg"
+              onClick={() => {
+                setConfirmTestOff(false);
+                setTestMode(false);
+              }}
+            >
+              Turn off
+            </PaperButton>
+          </div>
+        </PaperSheet>
       </RoomShell>
     );
   }
@@ -596,7 +637,16 @@ function TvCard({ code, onCopy }: { code: string; onCopy: (link: string) => void
       <div className="min-w-0 flex-1">
         <div className="font-display text-p-body font-extrabold">Put it on the TV</div>
         <p className="text-p-note text-muted">
-          On the TV or laptop, open <span className="selectable break-all font-bold text-ink">{shown}</span>
+          On the TV or laptop, open{" "}
+          {/* Line breaks only after a dot or slash, never inside a word. */}
+          <span className="selectable font-bold text-ink">
+            {(shown.match(/[^./]+[./]?|[./]/g) ?? []).map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {part}
+              </Fragment>
+            ))}
+          </span>
         </p>
       </div>
       <PaperButton tone="paper" className="whitespace-nowrap" onClick={() => onCopy(link)}>

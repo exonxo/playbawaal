@@ -76,3 +76,14 @@ export const AVATARS = [
   "cat", "dog", "bird", "fish", "rabbit", "squirrel", "turtle", "snail", "panda",
   "rocket", "flower", "sun", "moon", "star", "flame", "gem", "feather", "origami",
 ] as const;
+
+/** Ends a sentence with a full stop unless it already ends with punctuation ("…SIX!" stays as it is). */
+export function endSentence(text: string): string {
+  const t = text.trimEnd();
+  return /[.!?…]["'”’)]?$/.test(t) ? t : `${t}.`;
+}
+
+/** True when two labels read the same (a title song: film and song share a name). */
+export function sameLabel(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}

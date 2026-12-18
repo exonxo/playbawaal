@@ -29,6 +29,8 @@ export interface RoomSnapshot {
   lastResult?: import("./results").GameResult | null;
   /** Players who voted to play the finished game again. */
   rematch?: string[];
+  /** Players who were in the current game when it started (a late joiner isn't). */
+  roster?: string[];
 }
 
 /** Bumped whenever the messages below change shape. Devices on different versions can't play together. */

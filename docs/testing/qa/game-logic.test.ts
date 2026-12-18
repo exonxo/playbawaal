@@ -13,6 +13,7 @@ import { GAMES } from "../../../src/games/catalog";
 import { makeTicket } from "../../../src/games/housie";
 import { startsWithLetter } from "../../../src/games/jaldi-bolo/shared";
 import { pickQuestion } from "../../../src/games/kaun-banega-champion/questions";
+import { kbcStandings } from "../../../src/games/kaun-banega-champion/standings";
 import { PLAYABLE_IDS } from "../../../src/games/playable";
 import { ENDS_ON_ITS_OWN, isGameOver } from "../../../src/lib/gameOver";
 import { sharedPlaces, summarizeGame } from "../../../src/lib/results";
@@ -493,6 +494,100 @@ check("KB-5", "KBC: the audience can only answer before the hot seat locks, so n
   sim.host("reveal");
   assert.deepEqual(sim.pub.bonus, { p3: 1 });
   assert.deepEqual(sim.pub.answered, ["p3"]);
+});
+
+check("KB-6", "KBC: a hot seat whose phone drops during the reveal is skipped automatically, keeping what they won", () => {
+  // Right answer on question 3, then the phone closes during the reveal: Level 3 is banked.
+  const sim = new Sim("kaun-banega-champion", mkPlayers(4));
+  sim.host("hotseat", "p2");
+  sim.act("p2", "level", "kids");
+  for (let rung = 0; rung < 3; rung++) {
+    sim.act("p2", "answer", sim.s.question.answer);
+    sim.host("reveal");
+    if (rung < 2) sim.host("next");
+  }
+  assert.equal(sim.s.phase, "reveal");
+  sim.setConnected("p2", false);
+  sim.run(5_000);
+  assert.equal(sim.s.phase, "reveal", "a short drop waits");
+  sim.run(6_000);
+  assert.equal(sim.s.phase, "pick", "skipped after the promised 10 seconds");
+  assert.equal(sim.pub.best.p2, 3, "the cleared level is kept");
+  assert.ok(sim.pub.played.includes("p2"));
+  // Wrong answer past the safe level: the safe level is banked.
+  const two = new Sim("kaun-banega-champion", mkPlayers(3));
+  two.host("hotseat", "p3");
+  two.act("p3", "level", "kids");
+  for (let rung = 0; rung < 6; rung++) {
+    const q = two.s.question;
+    two.act("p3", "answer", rung < 5 ? q.answer : (q.answer + 1) % 4);
+    two.host("reveal");
+    if (rung < 5) two.host("next");
+  }
+  two.remove("p3"); // left the room: no wait
+  two.tick();
+  assert.equal(two.s.phase, "pick");
+  assert.equal(two.pub.best.p3, 5);
+  // Back within the wait: nothing happens.
+  const back = new Sim("kaun-banega-champion", mkPlayers(3));
+  back.host("hotseat", "p2");
+  back.act("p2", "level", "kids");
+  back.act("p2", "answer", back.s.question.answer);
+  back.host("reveal");
+  back.setConnected("p2", false);
+  back.run(4_000);
+  back.setConnected("p2", true);
+  back.run(10_000);
+  assert.equal(back.s.phase, "reveal");
+  assert.equal(back.s.hotAwaySince, null);
+});
+
+check("KB-7", "KBC: the Champion is decided by hot-seat level only; audience points are a separate Best audience", () => {
+  const players = mkPlayers(4);
+  const sim = new Sim("kaun-banega-champion", players);
+  // p2 takes the hot seat and reaches Level 2; p3 and p4 only play from the audience and get every answer right.
+  sim.host("hotseat", "p2");
+  sim.act("p2", "level", "kids");
+  for (let rung = 0; rung < 3; rung++) {
+    const q = sim.s.question;
+    sim.act("p3", "audience", q.answer);
+    sim.act("p4", "audience", q.answer);
+    sim.act("p2", "answer", rung < 2 ? q.answer : (q.answer + 1) % 4);
+    sim.host("reveal");
+    if (rung < 2) sim.host("next");
+    else sim.host("finish");
+  }
+  assert.equal(sim.s.phase, "over");
+  assert.equal(sim.pub.best.p2, 0, "wrong before the safe level: Level 0");
+  assert.equal(sim.pub.bonus.p3, 3);
+  sim.host("final");
+  assert.equal(sim.s.phase, "final");
+  // Audience points never count towards the board's score.
+  assert.equal(sim.pub.scores.p3, 0);
+  assert.equal(sim.pub.scores.p2, 0);
+  const k = kbcStandings(sim.pub, players);
+  assert.deepEqual(k.seat.map((r) => r.p.id), ["p2"], "only hot-seat players are ranked for Champion");
+  assert.equal(k.champions.length, 0, "nobody got past Level 0: no Champion, even with 3 audience points");
+  assert.deepEqual(k.bestAudience?.players.map((p) => p.id), ["p3", "p4"]);
+  assert.equal(k.bestAudience?.points, 3);
+  const card = summarizeGame("kaun-banega-champion", sim.pub, players, 1)!;
+  assert.deepEqual(card.rows.map((r) => r.name), ["P2"], "audience-only players are not on the Champion card");
+  assert.equal(card.headline, "No champion this time");
+  assert.equal(card.unit, "level");
+  assert.match(card.note ?? "", /Best audience: P3, P4 · \+3/);
+
+  // With a real hot-seat level, that player is Champion even when an audience player has more points.
+  const pub = { ...sim.pub, best: { me: 0, p2: 2, p3: 0, p4: 0 }, bonus: { p3: 7 }, played: ["p2", "me"] };
+  const k2 = kbcStandings(pub, players);
+  assert.deepEqual(k2.champions.map((r) => r.p.id), ["p2"]);
+  assert.deepEqual(k2.seat.map((r) => [r.p.id, r.place]), [["p2", 1], ["me", 2]]);
+  const card2 = summarizeGame("kaun-banega-champion", pub, players, 1)!;
+  assert.deepEqual(card2.rows.map((r) => [r.name, r.score, r.place]), [["P2", 2, 1], ["Host", 0, 2]]);
+  assert.equal(card2.headline, undefined, "the usual 'P2 wins!' headline");
+  // A tie at the top shares the crown; ties stand in name order.
+  const k3 = kbcStandings({ best: { p4: 5, p2: 5, me: 1 }, bonus: {}, played: ["p4", "p2", "me"] }, players);
+  assert.deepEqual(k3.champions.map((r) => r.p.name), ["P2", "P4"]);
+  assert.deepEqual(k3.seat.map((r) => r.place), [1, 1, 3]);
 });
 
 /* ============================== known reports, checked ============================== */
@@ -1042,7 +1137,9 @@ check("RS-2", "results: zero scores, a player who left, teams and finishing orde
   assert.deepEqual(left.rows.map((r) => [r.name, r.place]), [["Host", 1], ["P2", 2]]);
   const teams = summarizeGame("charades", { teams: { A: ["me", "p2"], B: ["p3", "gone"] }, scores: { A: 2, B: 2 } }, players, 1)!;
   assert.deepEqual(teams.rows.map((r) => r.place), [1, 1]);
-  assert.equal(teams.rows[1].avatars.length, 1);
+  // Tied rows stand in name order (the one tie order every screen uses), so look the team up by name.
+  assert.equal(teams.rows.find((r) => r.name === "Team Jalebi")!.avatars.length, 1);
+  assert.deepEqual(teams.rows.map((r) => r.name), ["Team Jalebi", "Team Laddoo"]);
   const ant = summarizeGame("antakshari", { teams: [["me"], ["p2"]], scores: [1, 4] }, players, 1)!;
   assert.deepEqual(ant.rows.map((r) => [r.name, r.score, r.place]), [["Team Jalebi", 4, 1], ["Team Laddoo", 1, 2]]);
   const ludo = summarizeGame("ludo-yatra", { phase: "over", finished: ["p3", "gone", "me"] }, players, 1)!;

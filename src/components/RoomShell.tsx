@@ -162,7 +162,7 @@ export function RoomShell({
         {children}
       </div>
       {away && (
-        <div className="rise-in fixed inset-x-0 bottom-0 z-40 flex justify-center p-4" role="status">
+        <div className="rise-in fixed inset-x-0 bottom-0 z-[460] flex justify-center p-4" role="status">
           <div className="flex max-w-md items-center gap-3 rounded-soft border-[1.5px] border-edge bg-card px-4 py-3 shadow-lift-3">
             <WifiOff className="h-5 w-5 shrink-0 text-vermilion" />
             <div className="text-p-note">

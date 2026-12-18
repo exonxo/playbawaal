@@ -26,6 +26,12 @@ export const RoomAudioProvider = Ctx.Provider;
  * host phone / TV plays them, so six phones don't all ding at once.
  * mine(): feedback just for this player (your answer was right, your turn).
  */
+/** True once the page has had a tap or key press (vibration is only allowed after one). */
+export function canVibrate(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+}
+
 export function useSfx() {
   const { together, isStage, tvOn = false, isTv = false } = useContext(Ctx);
   // In one room exactly one device plays shared sounds: the TV if there is one, else the host phone.
@@ -38,7 +44,8 @@ export function useSfx() {
   );
   const mine = useCallback((s: Cue, buzz?: number | number[]) => {
     play(s);
-    if (buzz) vibrate(buzz);
+    // Browsers refuse to vibrate before the first tap and log a warning; skip the buzz until then.
+    if (buzz && canVibrate()) vibrate(buzz);
   }, []);
   return { shared, mine, together, isStage, playsShared };
 }

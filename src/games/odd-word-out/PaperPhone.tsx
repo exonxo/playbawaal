@@ -107,7 +107,7 @@ function WaitingDots({ children }: { children: ReactNode }) {
 }
 
 function ScoreList({ players, scores }: { players: Player[]; scores: Record<string, number> }) {
-  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0) || a.name.localeCompare(b.name));
   const places = sharedPlaces(rows.map((p) => scores[p.id] ?? 0));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
@@ -344,7 +344,7 @@ function RevealScreen({ view, players, me, isHost, hostAct, onScores }: { view: 
   }, []);
 
   const prev = (id: string) => (view.scores[id] ?? 0) - (gains[id] ?? 0);
-  const rows = [...parts].sort((a, b) => (sorted ? (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) : prev(b.id) - prev(a.id)));
+  const rows = [...parts].sort((a, b) => (sorted ? (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) : prev(b.id) - prev(a.id)) || a.name.localeCompare(b.name));
   const enterDelay = useMemo(() => {
     const first = [...view.participants].sort((a, b) => (view.scores[b] ?? 0) - (gains[b] ?? 0) - ((view.scores[a] ?? 0) - (gains[a] ?? 0)));
     return Object.fromEntries(first.map((id, i) => [id, staggerDelay(i, 0.6)]));

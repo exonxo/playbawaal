@@ -1,4 +1,5 @@
 "use client";
+import { ordinal, sharedPlaces } from "@/lib/results";
 import { Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { dur, ease, spring, staggerDelay } from "@/components/paper/motion";
@@ -181,12 +182,13 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
   const k = useTvScale();
   const rows = ranked(players, view.scores);
   const top = rows.slice(0, 3);
-  const tie = rows.length > 1 && rows[0].s === rows[1].s;
+  const tie = rows.length > 1 && rows[0].s > 0 && rows[0].s === rows[1].s;
+  const pl = sharedPlaces(rows.map((x) => x.s));
   const slots = [
-    { r: top[1], place: 2, h: 0.55, delay: 0.75, bg: PAGE },
-    { r: top[0], place: 1, h: 0.8, delay: 1.3, bg: COVER },
-    { r: top[2], place: 3, h: 0.38, delay: 0.2, bg: PAGE },
-  ];
+    { r: top[1], place: pl[1], h: 0.55, delay: 0.75, bg: PAGE },
+    { r: top[0], place: pl[0], h: 0.8, delay: 1.3, bg: COVER },
+    { r: top[2], place: pl[2], h: 0.38, delay: 0.2, bg: PAGE },
+  ].map((x) => ({ ...x, bg: x.place === 1 ? COVER : PAGE }));
   return (
     <div className="flex min-h-0 flex-1 gap-[clamp(1rem,3vw,3rem)]">
       <div className="flex min-h-0 flex-1 flex-col">
@@ -197,7 +199,7 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
           </motion.h2>
         </div>
         <div className="flex min-h-0 flex-1 items-end justify-center gap-[clamp(0.75rem,2vw,2rem)] border-b-[2px] border-ink px-4">
-          {slots.map(({ r, place, h, delay, bg }) =>
+          {slots.map(({ r, place, h, delay, bg }, slot) =>
             r ? (
               <motion.div
                 key={r.p.id}
@@ -214,11 +216,11 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
                   style={{ height: `${h * 72}%`, background: `repeating-linear-gradient(to bottom, ${bg} 0 22px, ${RULE} 22px 23px), ${bg}`, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
                 >
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-[clamp(2rem,6vh,4.5rem)] font-extrabold leading-none" />
-                  <span className={tv.label}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
+                  <span className={tv.label}>{ordinal(place)}</span>
                 </div>
               </motion.div>
             ) : (
-              <div key={place} className="w-[min(30%,15rem)]" />
+              <div key={`empty-${slot}`} className="w-[min(30%,15rem)]" />
             ),
           )}
         </div>

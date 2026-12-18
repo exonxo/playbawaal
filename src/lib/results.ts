@@ -1,4 +1,5 @@
 import { getGameInfo } from "@/games/catalog";
+import { kbcStandings, type KbcView } from "@/games/kaun-banega-champion/standings";
 import type { Player } from "./types";
 
 /** One line of a finished game's scorecard: a player or a team. */
@@ -18,6 +19,12 @@ export interface GameResult {
   gameName: string;
   kind: "players" | "teams";
   rows: ResultRow[];
+  /** What the number on each row means, when it isn't points (Puno: "cards left", KBC: "level"). */
+  unit?: string;
+  /** A headline that replaces the usual "X wins!" (KBC: "No champion this time"). */
+  headline?: string;
+  /** One more line under the headline (KBC: the best audience player). */
+  note?: string;
 }
 
 const TEAM_NAMES = ["Laddoo", "Jalebi"];
@@ -31,8 +38,34 @@ export function sharedPlaces(scores: readonly number[]): number[] {
   return scores.map((n) => 1 + scores.filter((m) => m > n).length);
 }
 
+/**
+ * The one tie order every screen uses: higher score first, then name (A to Z). Phones, the TV and
+ * the lobby card all sort with this, so tied players always stand in the same order everywhere.
+ */
+export function byScoreThenName(a: { score: number; name: string }, b: { score: number; name: string }): number {
+  return b.score - a.score || a.name.localeCompare(b.name);
+}
+
+/** Sorts anything by score (high first), then name, with the shared tie order above. */
+export function sortByScore<T>(items: readonly T[], score: (x: T) => number, name: (x: T) => string): T[] {
+  return [...items].sort((a, b) => byScoreThenName({ score: score(a), name: name(a) }, { score: score(b), name: name(b) }));
+}
+
+/** Shared place of one player in rows already sorted by score (0 when they aren't listed). */
+export function placeOf(rows: readonly { p: { id: string }; s: number }[], id: string): number {
+  const i = rows.findIndex((r) => r.p.id === id);
+  return i < 0 ? 0 : sharedPlaces(rows.map((r) => r.s))[i];
+}
+
+/** 1 → "1st", 2 → "2nd", 3 → "3rd", 4 → "4th", 11 → "11th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
 function rank(rows: Omit<ResultRow, "place">[]): ResultRow[] {
-  const sorted = [...rows].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  const sorted = sortByScore(rows, (r) => r.score ?? 0, (r) => r.name);
   const places = sharedPlaces(sorted.map((r) => r.score ?? 0));
   return sorted.map((r, i) => ({ ...r, place: places[i] }));
 }
@@ -48,6 +81,20 @@ export function summarizeGame(gameId: string, view: unknown, players: Player[], 
   const byId = new Map(players.map((p) => [p.id, p]));
   const gameName = getGameInfo(gameId)?.name ?? gameId;
   const base = { id: `${gameId}-${now}`, gameId, gameName };
+
+  // KBC: the Champion is decided by hot-seat level alone; audience bonus is a separate "best audience".
+  if (gameId === "kaun-banega-champion") {
+    const k = kbcStandings(v as unknown as KbcView, players);
+    if (!k.seat.length) return null;
+    return {
+      ...base,
+      kind: "players",
+      unit: "level",
+      rows: k.seat.map((r) => ({ name: r.p.name, avatars: [r.p.avatar], score: r.level, place: r.place })),
+      ...(k.champions.length ? {} : { headline: "No champion this time" }),
+      ...(k.bestAudience ? { note: `Best audience: ${k.bestAudience.players.map((p) => p.name).join(", ")} · +${k.bestAudience.points}` } : {}),
+    };
+  }
 
   // Teams: Charades uses { A: [...], B: [...] }, Antakshari uses [[...], [...]].
   if (v.teams && v.scores && typeof v.scores === "object") {
@@ -70,6 +117,7 @@ export function summarizeGame(gameId: string, view: unknown, players: Player[], 
     return {
       ...base,
       kind: "players",
+      ...(left ? { unit: "cards left" } : {}),
       rows: order.map((id, i) => ({
         name: byId.get(id)!.name,
         avatars: [byId.get(id)!.avatar],

@@ -48,6 +48,10 @@ interface HostState {
   rematch?: string[];
   /** Options the current game was started with, reused for a rematch. */
   gameOptions?: unknown;
+  /** Players who were in the current game when it started. */
+  roster?: string[];
+  /** The host's own seat on this device, so reopening the host link gets it back (see loadHostIdentity). */
+  hostMe?: { id: string; name: string; avatar: string } | null;
 }
 
 interface HostKeys {
@@ -129,6 +133,37 @@ function loadState(code: string): HostState | null {
     return { ...empty, ...(JSON.parse(raw) as HostState) };
   } catch {
     return null;
+  }
+}
+
+/**
+ * The host's own seat in a room this device is hosting, saved with the room. Reopening the host
+ * link in a new tab (demo mode keeps the player identity per tab) gets the same seat back instead
+ * of joining as a second player. It lives in this device's own storage next to the room's signing
+ * keys, so it gives nothing to another device: being the host still means holding those keys.
+ * It goes when the room does (a day old, or End party).
+ */
+export function loadHostIdentity(code: string): { id: string; name: string; avatar: string } | null {
+  try {
+    const raw = localStorage.getItem(STATE_PREFIX + code);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as Partial<HostState>;
+    if (!saved.savedAt || Date.now() - saved.savedAt > DAY || saved.phase === "closed") return null;
+    const me = saved.hostMe;
+    if (!me || typeof me.id !== "string" || !me.id || typeof me.name !== "string" || !me.name.trim() || typeof me.avatar !== "string") return null;
+    return { id: me.id, name: me.name, avatar: me.avatar };
+  } catch {
+    return null;
+  }
+}
+
+/** True when this device hosted this room and ended the party. */
+export function hostedRoomEnded(code: string): boolean {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATE_PREFIX + code) ?? "null") as Partial<HostState> | null;
+    return !!saved && saved.phase === "closed" && !!saved.savedAt && Date.now() - saved.savedAt < DAY;
+  } catch {
+    return false;
   }
 }
 
@@ -361,7 +396,10 @@ export function useHostRoom(code: string, me: Identity | null, ownerAuthId: stri
       saveTimer = null;
       if (roleRef.current !== "active") return;
       try {
-        localStorage.setItem(STATE_PREFIX + code, JSON.stringify({ ...stateRef.current, savedAt: Date.now() }));
+        const me = meRef.current;
+        // An ended party forgets the host's seat (the room itself is kept so the host link says it ended).
+        const hostMe = me && stateRef.current.phase !== "closed" ? { id: me.id, name: me.name, avatar: me.avatar } : null;
+        localStorage.setItem(STATE_PREFIX + code, JSON.stringify({ ...stateRef.current, hostMe, savedAt: Date.now() }));
       } catch {}
     };
     const save = () => {
@@ -413,6 +451,7 @@ export function useHostRoom(code: string, me: Identity | null, ownerAuthId: stri
             lastResult: s.lastResult ?? null,
             tvOn: !!s.tvOn,
             rematch: s.rematch ?? [],
+            roster: s.roster ?? [],
           };
           const d = JSON.stringify(snap);
           const msg: SignedRoom = { v: PROTOCOL, d, s: await sign(signer, d), k: keys.sign.publicKey };
@@ -749,6 +788,21 @@ export function useHostRoom(code: string, me: Identity | null, ownerAuthId: stri
     return () => clearInterval(id);
   }, [testMode, applyAction]);
 
+  /** The scorecard to keep after the current game: a finished game's own, else the previous one. */
+  const resultOf = useCallback((s: HostState): GameResult | null => {
+    let lastResult: GameResult | null = s.lastResult ?? null;
+    const mod = s.gameId ? getGameModule(s.gameId) : null;
+    const stoppedEarly = !!s.gameId && ENDS_ON_ITS_OWN.has(s.gameId) && !!mod && !!s.gameState && !isGameOver(s.gameId, mod.publicView(s.gameState));
+    if (s.phase === "playing" && s.gameId && mod && s.gameState && !stoppedEarly) {
+      try {
+        lastResult = summarizeGame(s.gameId, mod.publicView(s.gameState), s.players, Date.now()) ?? lastResult;
+      } catch {
+        /* keep the previous scorecard */
+      }
+    }
+    return lastResult;
+  }, []);
+
   const startGame = useCallback(
     (gameId: string, options: unknown) => {
       const mod = getGameModule(gameId);
@@ -760,27 +814,21 @@ export function useHostRoom(code: string, me: Identity | null, ownerAuthId: stri
       // This device's seen list goes in fresh every start (rematches too), so decks deal unseen cards first.
       const opts = withSeen(gameId, options ?? mod.defaultOptions);
       const gameState = mod.init({ players, options: opts, now: gameNow() });
-      // The last finished game's scorecard is kept until a new game really finishes (see endGame).
-      commit({ ...s, phase: "playing", gameId, gameState, rematch: [], gameOptions: options ?? mod.defaultOptions });
+      // The last finished game's scorecard is kept until a new game really finishes; a rematch
+      // starts straight from a finished game, so that game's scorecard is saved first.
+      const lastResult = s.phase === "playing" ? resultOf(s) : (s.lastResult ?? null);
+      // Who was in the game when it started: anyone else who shows up is a late joiner.
+      const roster = players.map((p) => p.id);
+      commit({ ...s, phase: "playing", gameId, gameState, rematch: [], gameOptions: options ?? mod.defaultOptions, lastResult, roster });
     },
-    [commit, gameNow],
+    [commit, gameNow, resultOf],
   );
 
   const endGame = useCallback(() => {
     const s = stateRef.current;
     // Keep the previous scorecard unless this game produces a real one.
-    let lastResult: GameResult | null = s.lastResult ?? null;
-    const mod = s.gameId ? getGameModule(s.gameId) : null;
-    const stoppedEarly = !!s.gameId && ENDS_ON_ITS_OWN.has(s.gameId) && !!mod && !!s.gameState && !isGameOver(s.gameId, mod.publicView(s.gameState));
-    if (s.phase === "playing" && s.gameId && mod && s.gameState && !stoppedEarly) {
-      try {
-        lastResult = summarizeGame(s.gameId, mod.publicView(s.gameState), s.players, Date.now()) ?? lastResult;
-      } catch {
-        /* keep the previous scorecard */
-      }
-    }
-    commit({ ...s, phase: "lobby", gameId: null, gameState: null, lastResult, rematch: [] });
-  }, [commit]);
+    commit({ ...s, phase: "lobby", gameId: null, gameState: null, lastResult: resultOf(s), rematch: [], roster: [] });
+  }, [commit, resultOf]);
 
   const finishedNow = () => {
     const s = stateRef.current;

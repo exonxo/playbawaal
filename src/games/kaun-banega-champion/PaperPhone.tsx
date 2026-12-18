@@ -9,7 +9,8 @@ import { celebrate } from "@/lib/celebrate";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Level, PhoneProps, Player } from "@/lib/types";
 import { LADDER, SAFE, type Priv, type Pub } from "./index";
-import { sharedPlaces } from "@/lib/results";
+import { ordinal, sharedPlaces } from "@/lib/results";
+import { kbcStandings } from "./standings";
 
 export const NAVY = "#23407a";
 export const NAVY_DEEP = "#182d57";
@@ -272,12 +273,12 @@ function FamilyBars({ counts, removed }: { counts: number[]; removed: number[] }
 function Standings({ view, players, me }: { view: Pub; players: Player[]; me: Player }) {
   const rows = players
     .filter((p) => p.id in view.scores || p.connected)
-    .map((p) => ({ p, best: view.best[p.id] ?? 0, bonus: view.bonus[p.id] ?? 0, total: view.scores[p.id] ?? 0, played: view.played.includes(p.id) }))
+    .map((p) => ({ p, best: view.best[p.id] ?? 0, bonus: view.bonus[p.id] ?? 0, total: view.best[p.id] ?? 0, played: view.played.includes(p.id) }))
     .sort((a, b) => b.total - a.total || a.p.name.localeCompare(b.p.name));
   const places = sharedPlaces(rows.map((r) => r.total));
   return (
     <section aria-label="Standings" className="mt-6">
-      <h3 className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Score board</h3>
+      <h3 className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Score board · hot-seat level</h3>
       <ul className="mt-2 border-t-[1.5px] border-ink">
         {rows.map(({ p, best, bonus, total, played }, i) => (
           <motion.li
@@ -615,7 +616,11 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
             </PaperButton>
           )}
           {view.phase !== "reveal" && <SkipButton hostAct={hostAct} name={hot?.name} />}
-          {hot && !hot.connected && <p className="text-p-note font-semibold text-vermilion">{hot.name}’s phone is disconnected. Auto-skip in 10 seconds.</p>}
+          {hot && !hot.connected && (
+            <p className="text-p-note font-semibold text-vermilion">
+              {view.phase === "reveal" ? `${hot.name}’s phone is disconnected. Their result is saved and the next pick comes up in 10 seconds.` : `${hot.name}’s phone is disconnected. Auto-skip in 10 seconds.`}
+            </p>
+          )}
         </HostBar>
       )}
 
@@ -703,44 +708,61 @@ function OverStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
   );
 }
 
-/** The whole game is over: a small podium (level + audience bonus), the full board, and play-again for the host. */
+/** The whole game is over: a small podium of hot-seat levels, the best audience player, the full board, and play-again for the host. */
 function FinalStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>) {
-  const rows = players
-    .filter((p) => p.id in view.scores)
-    .map((p) => ({ p, total: view.scores[p.id] ?? 0 }))
-    .sort((a, b) => b.total - a.total || a.p.name.localeCompare(b.p.name));
-  const top = rows.slice(0, 3);
+  const k = kbcStandings(view, players);
+  const top = k.seat.slice(0, 3);
   const order = [1, 0, 2].filter((i) => top[i]);
   const heights = [116, 84, 60];
   const delays = [0.9, 0.5, 0.1];
-  const winner = top[0];
-  const mine = rows.findIndex((r) => r.p.id === me.id);
+  const crowned = new Set(k.champions.map((r) => r.p.id));
+  const mine = k.seat.find((r) => r.p.id === me.id);
+  const headline = !k.champions.length
+    ? "No champion this time"
+    : k.champions.length > 1
+      ? `Joint Champions: ${k.champions.map((r) => (r.p.id === me.id ? "you" : r.p.name)).join(" & ")}!`
+      : k.champions[0].p.id === me.id
+        ? "You’re the Champion!"
+        : `${k.champions[0].p.name} is the Champion!`;
   return (
     <div>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: 1.4, duration: dur.screen, ease: ease.out } }} className="text-center">
         <p className="text-p-note font-bold uppercase tracking-[0.18em] text-muted">Game over</p>
         <h1 aria-live="polite" className="mt-1 text-p-show font-extrabold leading-none text-balance">
-          {winner ? (winner.p.id === me.id ? "You’re the Champion!" : `${winner.p.name} is the Champion!`) : "Game over!"}
+          {headline}
         </h1>
-        {mine >= 0 && <p className="mt-2 text-p-body text-muted">You came #{mine + 1} · {rows[mine].total} points</p>}
+        {mine ? (
+          <p className="mt-2 text-p-body text-muted">
+            You came {ordinal(mine.place)} · hot seat Level {mine.level}
+          </p>
+        ) : (
+          <p className="mt-2 text-p-body text-muted">You played from the audience this game.</p>
+        )}
+        {k.bestAudience && (
+          <p className="mx-auto mt-3 w-fit rounded-full border-[1.5px] border-line bg-card px-3 py-1 text-p-note font-bold">
+            Best audience: {k.bestAudience.players.map((p) => (p.id === me.id ? "you" : p.name)).join(", ")} · +{k.bestAudience.points}
+          </p>
+        )}
       </motion.div>
       <div className="mt-6 flex items-end justify-center gap-3 border-b-[1.5px] border-ink">
         {order.map((i) => {
           const r = top[i];
+          const first = crowned.has(r.p.id);
           return (
             <div key={r.p.id} className="flex w-[30%] flex-col items-center">
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: delays[i] + 0.25, ...spring.settle } }} className="flex flex-col items-center">
-                {i === 0 && <Trophy className="mb-1 h-6 w-6 text-turmeric-ink" />}
+                {first && <Trophy className="mb-1 h-6 w-6 text-turmeric-ink" />}
                 <Sticker id={r.p.avatar} size={i === 0 ? 56 : 46} tilt={i === 0 ? -5 : 4} />
                 <span className="mt-1 max-w-full truncate text-p-body font-bold">{r.p.name}</span>
               </motion.div>
               <motion.div
-                className="cut mt-1 flex w-full items-start justify-center rounded-t-cut pt-2"
-                style={{ background: i === 0 ? NAVY : "var(--paper)", color: i === 0 ? CREAM : INK }}
+                className="cut mt-1 flex w-full flex-col items-center justify-start rounded-t-cut pt-2"
+                style={{ background: first ? NAVY : "var(--paper)", color: first ? CREAM : INK }}
                 initial={{ height: 0 }}
                 animate={{ height: heights[i], transition: { delay: delays[i], duration: dur.reveal, ease: ease.expo } }}
               >
-                <span className="font-display text-p-title font-extrabold tabular-nums">{r.total}</span>
+                <span className="font-display text-p-title font-extrabold tabular-nums">{r.level}</span>
+                <span className="text-p-note font-bold uppercase tracking-wider opacity-75">{ordinal(r.place)}</span>
               </motion.div>
             </div>
           );

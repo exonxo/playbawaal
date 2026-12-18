@@ -32,7 +32,7 @@ import {
   type Stroke,
 } from "./shared";
 import { usePadStrokes } from "./usePad";
-import { sharedPlaces } from "@/lib/results";
+import { ordinal, placeOf, sharedPlaces } from "@/lib/results";
 
 const PENCIL = "#6b6258";
 const NOTE = "#fff3a8";
@@ -46,7 +46,7 @@ function ranked(players: Player[], scores: Record<string, number>) {
   return players
     .filter((p) => p.id in scores)
     .map((p) => ({ p, s: scores[p.id] ?? 0 }))
-    .sort((a, b) => b.s - a.s);
+    .sort((a, b) => b.s - a.s || a.p.name.localeCompare(b.p.name));
 }
 
 function smallConfetti(color: string) {
@@ -924,8 +924,9 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
   const rows = useMemo(() => ranked(players, view.scores), [players, view.scores]);
   const top = rows.slice(0, 3);
   const winner = rows[0];
-  const myPlace = rows.findIndex((r) => r.p.id === me.id) + 1;
+  const myPlace = placeOf(rows, me.id);
   const iWon = myPlace === 1 && (winner?.s ?? 0) > 0;
+  const tie = rows.length > 1 && rows[0].s > 0 && rows[0].s === rows[1].s;
   const [announced, setAnnounced] = useState(false);
   const winnerColor = winner ? playerColor(winner.p.avatar) : "#f2b632";
   useEffect(() => {
@@ -935,11 +936,12 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
     }, 1750);
     return () => clearTimeout(t);
   }, [winnerColor]);
+  const pl = sharedPlaces(rows.map((x) => x.s));
   const slots = [
-    { r: top[1], place: 2, h: 92, delay: 0.75, bg: "var(--paper)" },
-    { r: top[0], place: 1, h: 128, delay: 1.3, bg: "#f2b632" },
-    { r: top[2], place: 3, h: 64, delay: 0.2, bg: "var(--paper)" },
-  ];
+    { r: top[1], place: pl[1], h: 92, delay: 0.75, bg: "var(--paper)" },
+    { r: top[0], place: pl[0], h: 128, delay: 1.3, bg: "#f2b632" },
+    { r: top[2], place: pl[2], h: 64, delay: 0.2, bg: "var(--paper)" },
+  ].map((x) => ({ ...x, bg: x.place === 1 ? "#f2b632" : "var(--paper)" }));
   return (
     <div className="space-y-6">
       <div className="text-center">
@@ -948,7 +950,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
           <AnimatePresence mode="wait" initial={false}>
             {announced ? (
               <motion.div key="winner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.screen, ease: ease.out }}>
-                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "You win!" : winner ? `Winner: ${winner.p.name}!` : "Game over!"}</h2>
+                <h2 className="text-p-show font-extrabold text-balance">{tie ? "It’s a tie!" : iWon ? "You win!" : winner && winner.s > 0 ? `Winner: ${winner.p.name}!` : "Game over!"}</h2>
                 <p className="mt-1 text-p-lead text-muted">{myPlace > 0 ? `You came #${myPlace} — ${view.scores[me.id] ?? 0} points.` : "Thanks for watching."}</p>
               </motion.div>
             ) : (
@@ -960,7 +962,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
         </div>
       </div>
       <div className="flex items-end justify-center gap-2.5 border-b-[1.5px] border-ink px-1" style={{ height: 250 }}>
-        {slots.map(({ r, place, h, delay, bg }) =>
+        {slots.map(({ r, place, h, delay, bg }, slot) =>
           r ? (
             <div key={r.p.id} className="flex w-[30%] max-w-28 flex-col items-center overflow-hidden" style={{ height: "100%", justifyContent: "flex-end" }}>
               <motion.div className="flex w-full flex-col items-center" initial={{ y: h + 110, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ y: { ...spring.settle, delay }, opacity: { duration: 0.15, delay } }}>
@@ -969,12 +971,12 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
                 <div className={`mt-1 w-full truncate text-center text-p-body font-bold ${r.p.id === me.id ? "text-me-ink" : ""}`}>{r.p.id === me.id ? "You" : r.p.name}</div>
                 <div className="mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "inset -2px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-1)" }}>
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />
-                  <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
+                  <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{ordinal(place)}</span>
                 </div>
               </motion.div>
             </div>
           ) : (
-            <div key={place} className="w-[30%] max-w-28" />
+            <div key={`empty-${slot}`} className="w-[30%] max-w-28" />
           ),
         )}
       </div>

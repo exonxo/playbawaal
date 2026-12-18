@@ -21,15 +21,15 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view.dealtAt]);
   if (view.phase === "over") {
-    const rows: TvRow[] = view.ranking.flatMap((id, i) => {
+    const rows: TvRow[] = view.ranking.flatMap((id) => {
       const p = players.find((x) => x.id === id);
-      return p ? [{ p, s: view.ranking.length - i, sub: `${view.counts[id] ?? 0} cards left` }] : [];
+      return p ? [{ p, s: view.counts[id] ?? 0 }] : [];
     });
     const winner = players.find((p) => p.id === view.winner);
     return (
       <TvStage className="grid-rows-[auto_1fr]">
         <h1 className={`font-display text-center font-extrabold uppercase text-ink ${tv.title}`}>{winner ? `${winner.name} wins!` : "Game over"}</h1>
-        <TvPodium rows={rows} color="#f2b632" className="min-h-0 flex-1" />
+        <TvPodium rows={rows} order="finish" unit="cards left" color="#f2b632" className="min-h-0 flex-1" />
       </TvStage>
     );
   }

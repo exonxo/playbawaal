@@ -11,7 +11,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring, staggerDelay } from "./motion";
-import { sharedPlaces } from "@/lib/results";
+import { ordinal, sharedPlaces, sortByScore } from "@/lib/results";
 
 /** Stage on the left, a rail (timer, scores) on the right; exactly fills the screen under the TV header. */
 export function TvFrame({ stage, rail, railWidth = "clamp(17rem, 24vw, 30rem)" }: { stage: ReactNode; rail?: ReactNode; railWidth?: string }) {
@@ -123,7 +123,7 @@ export function TvBoard({
   /** Text colour on the highlighted row (use cream on dark accents). */
   accentInk?: string;
 }) {
-  const all = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
+  const all = sortByScore(rows, (r) => r.score, (r) => r.p.name);
   const places = sharedPlaces(all.map((r) => r.score));
   const sorted = all.slice(0, max);
   return (
@@ -201,15 +201,18 @@ export function TvPodium({
   note,
 }: {
   rows: { p: Player; score: number; sub?: ReactNode }[];
-  headline: (winner: Player | null) => ReactNode;
+  /** `winners` holds everyone sharing first place (more than one on a tie). */
+  headline: (winner: Player | null, winners: Player[]) => ReactNode;
   accent?: string;
   /** Text colour on the winner's block (use cream on dark accents). */
   accentInk?: string;
   note?: ReactNode;
 }) {
-  const sorted = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
+  const sorted = sortByScore(rows, (r) => r.score, (r) => r.p.name);
+  const places = sharedPlaces(sorted.map((r) => r.score));
   const top = sorted.slice(0, 3);
   const rest = sorted.slice(3);
+  const winners = sorted.filter((_, i) => places[i] === 1).map((r) => r.p);
   // Visual order 2nd, 1st, 3rd; rise order 3rd, 2nd, 1st.
   const order = [1, 0, 2].filter((i) => top[i]);
   const heights = ["58%", "42%", "30%"];
@@ -224,7 +227,7 @@ export function TvPodium({
         style={{ fontSize: "clamp(2.6rem, 8vh, 6.5rem)" }}
         aria-live="polite"
       >
-        {headline(winner)}
+        {headline(winner, winners)}
       </motion.h1>
       {note && (
         <p className="mt-[1vh] text-center font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
@@ -238,7 +241,7 @@ export function TvPodium({
             return (
               <div key={r.p.id} className="flex h-full w-[min(14rem,30%)] flex-col items-center justify-end">
                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0, transition: { delay: riseDelay[i] + 0.3, ...spring.settle } }} className="flex flex-col items-center">
-                  {i === 0 && <Crown />}
+                  {places[i] === 1 && <Crown />}
                   <Sticker id={r.p.avatar} size={i === 0 ? 96 : 76} tilt={i === 0 ? -5 : 4} />
                   <span className="font-display mt-[0.8vh] max-w-full truncate font-extrabold" style={{ fontSize: "clamp(1.1rem, 3vh, 2rem)" }}>
                     {r.p.name}
@@ -251,13 +254,13 @@ export function TvPodium({
                 </motion.div>
                 <motion.div
                   className="cut mt-[1vh] flex w-full flex-col items-center justify-start rounded-t-cut pt-[1.2vh]"
-                  style={{ background: i === 0 ? accent : "var(--paper)", color: i === 0 ? accentInk : "var(--ink)", transformOrigin: "bottom" }}
+                  style={{ background: places[i] === 1 ? accent : "var(--paper)", color: places[i] === 1 ? accentInk : "var(--ink)", transformOrigin: "bottom" }}
                   initial={{ height: 0 }}
                   animate={{ height: heights[i], transition: { delay: riseDelay[i], duration: dur.reveal, ease: ease.expo } }}
                 >
                   <CountUp from={0} to={r.score} delay={riseDelay[i] + 0.2} className="font-display font-extrabold leading-none" style={{ fontSize: "clamp(2rem, 6vh, 4.5rem)" }} />
                   <span className="mt-[0.4vh] font-bold uppercase tracking-[0.18em]" style={{ fontSize: "clamp(0.8rem, 1.8vh, 1.15rem)" }}>
-                    {["1st", "2nd", "3rd"][i]}
+                    {ordinal(places[i])}
                   </span>
                 </motion.div>
               </div>
@@ -274,7 +277,7 @@ export function TvPodium({
                 className="flex items-center gap-[1.2vh] border-b-[1.5px] border-line py-[0.6vh]"
               >
                 <span className="font-display w-[3vh] font-extrabold text-muted" style={{ fontSize: "clamp(0.9rem, 2.2vh, 1.4rem)" }}>
-                  {k + 4}
+                  {places[k + 3]}
                 </span>
                 <Sticker id={r.p.avatar} size={40} />
                 <span className="font-display min-w-0 flex-1 truncate font-extrabold" style={{ fontSize: "clamp(1rem, 2.6vh, 1.7rem)" }}>

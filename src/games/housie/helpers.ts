@@ -26,6 +26,12 @@ export function prizeProgress(ticket: Ticket, called: ReadonlySet<number>, prize
   return { have: hit(rowNumbers(ticket, row)), need: 5 };
 }
 
+/** What a screen reader hears for a called number: the number, then its call unless the call is just the number again. */
+export function callLine(n: number, call: string | null | undefined): string {
+  const plain = `Number ${n}`;
+  return call && call.trim() && call.trim() !== plain ? `${plain}. ${call.trim()}` : plain;
+}
+
 /** Reads a call out loud (the host's phone, or every phone when people are apart). */
 export function speak(text: string) {
   try {
