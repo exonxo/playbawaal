@@ -393,6 +393,108 @@ check("CH-1", "Charades content: no film is in a level's list twice", () => {
   for (const level of ["kids", "family", "adults"] as const) assert.equal(new Set(CHARADES[level].map(normalize)).size, CHARADES[level].length, level);
 });
 
+check("LU-1", "Ludo: when nobody who is still playing is left in the room, the game ends with a finishing order (finished first, then by progress)", () => {
+  const sim = new Sim("ludo-yatra", mkPlayers(3));
+  // The host has all four pieces home; p2 is further along than p3.
+  sim.s = deepFreeze({ ...sim.s, finished: ["me"], turn: 1, phase: "roll", tokens: { red: [56, 56, 56, 56], green: [10, -1, -1, -1], yellow: [30, 20, -1, -1] } });
+  sim.remove("p2");
+  sim.run(2000);
+  assert.equal(sim.s.phase, "roll", "p3 is still in the room: play goes on");
+  sim.remove("p3");
+  sim.run(2000);
+  assert.equal(sim.s.phase, "over");
+  assert.deepEqual(sim.s.finished, ["me", "p3", "p2"]);
+  assert.equal(isGameOver("ludo-yatra", sim.pub), true, "so End records the scorecard");
+  const card = summarizeGame("ludo-yatra", sim.pub, sim.players, 1)!;
+  assert.deepEqual(card.rows.map((r) => [r.name, r.place]), [["Host", 1]]);
+  // Offline is not "left": the game waits for them.
+  const off = new Sim("ludo-yatra", mkPlayers(3));
+  off.s = deepFreeze({ ...off.s, finished: ["me"], turn: 1, phase: "roll", tokens: { red: [56, 56, 56, 56], green: [10, -1, -1, -1], yellow: [30, 20, -1, -1] } });
+  off.setConnected("p2", false);
+  off.setConnected("p3", false);
+  off.run(60_000);
+  assert.equal(off.s.phase, "roll");
+});
+
+check("LU-2", "Ludo: a seat whose player is offline or has left is skipped straight away, not after a 10 second wait every round", () => {
+  const sim = new Sim("ludo-yatra", mkPlayers(4));
+  sim.setConnected("p2", false);
+  sim.remove("p3");
+  // me (seat 0) rolls a number with no move: the turn goes straight to p4 (seat 3).
+  for (let i = 0; i < 40; i++) {
+    const turn = sim.s.seats[sim.s.turn].playerId as string;
+    assert.ok(turn === "me" || turn === "p4", `turn went to ${turn}, who isn't here`);
+    sim.act(turn, sim.s.phase === "roll" ? "roll" : "move", sim.s.movable[0]);
+  }
+  // Back online: p2 gets turns again.
+  sim.setConnected("p2", true);
+  const seen = new Set<string>();
+  for (let i = 0; i < 60; i++) {
+    const turn = sim.s.seats[sim.s.turn].playerId as string;
+    seen.add(turn);
+    sim.act(turn, sim.s.phase === "roll" ? "roll" : "move", sim.s.movable[0]);
+  }
+  assert.ok(seen.has("p2"));
+  // Going offline during your own turn still gets the short wait before the skip.
+  const me = new Sim("ludo-yatra", mkPlayers(2));
+  me.setConnected("me", false);
+  me.run(3000);
+  assert.equal(me.s.seats[me.s.turn].playerId, "me");
+  me.run(9000);
+  assert.equal(me.s.seats[me.s.turn].playerId, "p2");
+});
+
+check("HS-3", "Housie: Full House ends the game (no more numbers), and after the 90th number there are 15 seconds to claim before it ends", () => {
+  const sim = new Sim("housie", mkPlayers(2), { autoCall: 0, autoMark: false });
+  const mine = (sim.priv("p2").ticket as number[][]).flat().filter(Boolean);
+  while (!mine.every((n) => (sim.s.called as number[]).includes(n))) sim.host("next");
+  const calledAtWin = sim.s.called.length as number;
+  assert.equal(sim.act("p2", "claim", "full"), true);
+  assert.equal(sim.pub.done, true);
+  if (calledAtWin < 90) assert.equal(sim.host("next"), false, "no numbers after Full House");
+  assert.equal(sim.s.called.length, calledAtWin);
+  const auto = new Sim("housie", mkPlayers(2), { autoCall: 6, autoMark: false });
+  auto.s = deepFreeze({ ...auto.s, winners: { full: { playerId: "me", name: "Host" } } });
+  auto.run(60_000);
+  assert.equal(auto.s.called.length, 0, "auto-call stops too");
+  // 90 numbers called, nobody has claimed: still open for 15 seconds.
+  const late = new Sim("housie", mkPlayers(2), { autoCall: 0, autoMark: false });
+  for (let i = 0; i < 90; i++) late.host("next");
+  assert.equal(late.pub.done, false, "not over the instant the 90th number is called");
+  late.run(10_000);
+  assert.equal(late.pub.done, false);
+  assert.equal(late.act("p2", "claim", "top"), true);
+  assert.equal(late.pub.winners.top.playerId, "p2");
+  late.run(6_000);
+  assert.equal(late.pub.done, true, "over once the claim window closes");
+  // A game saved by older code with all 90 called gets the same window instead of never ending.
+  const old = new Sim("housie", mkPlayers(2), { autoCall: 0, autoMark: false });
+  for (let i = 0; i < 90; i++) old.host("next");
+  const { claimUntil: _c, over: _o, ...legacy } = old.s;
+  void _c;
+  void _o;
+  old.s = deepFreeze(legacy);
+  assert.equal(old.pub.done, false);
+  old.run(16_000);
+  assert.equal(old.pub.done, true);
+});
+
+check("KB-5", "KBC: the audience can only answer before the hot seat locks, so nobody copies the locked answer for the bonus point", () => {
+  const sim = new Sim("kaun-banega-champion", mkPlayers(4));
+  sim.host("hotseat", "p2");
+  sim.act("p2", "level", "kids");
+  const right = sim.s.question.answer as number;
+  assert.equal(sim.act("p3", "audience", right), true, "before the lock: counted");
+  sim.act("p2", "answer", right);
+  assert.equal(sim.s.phase, "locked");
+  assert.equal(sim.pub.hotAnswer, right, "the locked answer is public now");
+  assert.equal(sim.act("p4", "audience", right), false, "after the lock: too late");
+  assert.equal(sim.act("me", "audience", right), false);
+  sim.host("reveal");
+  assert.deepEqual(sim.pub.bonus, { p3: 1 });
+  assert.deepEqual(sim.pub.answered, ["p3"]);
+});
+
 /* ============================== known reports, checked ============================== */
 
 check("KR-1", "KBC: lifelines, answers, level and quit from anyone but the hot seat are ignored", () => {
@@ -763,7 +865,7 @@ check("HS-2", "Housie: 500 tickets are valid, all 90 numbers have a call, prizes
   for (const junk of ["__proto__", "constructor", null, 3, {}, "FULL"]) assert.equal(sim.act("p2", "claim", junk), false);
   const paid: Record<string, number> = { me: 0, p2: 0, p3: 0 };
   const PTS: Record<string, number> = { early5: 10, top: 15, middle: 15, bottom: 15, full: 30 };
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 90 && !sim.pub.winners.full; i++) {
     sim.host("next");
     const called = new Set(sim.s.called as number[]);
     assert.equal(called.size, i + 1, "no number is called twice");
@@ -785,7 +887,7 @@ check("HS-2", "Housie: 500 tickets are valid, all 90 numbers have a call, prizes
   assert.deepEqual(sim.pub.scores, paid);
   assert.equal(Object.values(paid).reduce((a, b) => a + b, 0), 85);
   assert.equal(sim.pub.done, true);
-  assert.equal(sim.host("next"), false, "nothing left to call");
+  assert.equal(sim.host("next"), false, "Full House ends the calling");
 });
 
 check("TM-1", "timers: every timed phase moves on by itself, and a clock that jumps backwards changes nothing", () => {

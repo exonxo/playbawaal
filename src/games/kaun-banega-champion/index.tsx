@@ -294,7 +294,9 @@ const game: GameModule<State, Pub, Priv, Options> = {
       if (a.type === "quit") return { ...finishRun(s, s.rung, "quit"), deadline: null, pausedLeft: null };
       return s;
     }
-    if (a.type === "audience" && (s.phase === "question" || s.phase === "locked") && s.audience[a.playerId] === undefined) {
+    // Only while the hot seat is still thinking: once their answer is locked everyone can see it, so a later
+    // audience answer could just copy it for the bonus point.
+    if (a.type === "audience" && s.phase === "question" && s.hotAnswer === null && s.audience[a.playerId] === undefined) {
       const i = optionIndex(a.payload);
       if (i === null || s.removed.includes(i)) return s;
       return { ...s, audience: { ...s.audience, [a.playerId]: i } };

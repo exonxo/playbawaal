@@ -4,7 +4,7 @@ import { HOME, YARD, type Color } from "./board";
 import { AWAY_SKIP_MS, TURN_MS, type Note, type Pub, type State } from "./helpers";
 import { Phone } from "./PaperPhone";
 import { Screen } from "./TvScreen";
-import { applyMove, applyRoll, newGame, nextTurn } from "./rules";
+import { applyMove, applyRoll, endAbandoned, newGame, nextTurn } from "./rules";
 
 export type { Pub, State } from "./helpers";
 
@@ -94,12 +94,16 @@ const game: GameModule<State, Pub, undefined, Record<string, never>> = {
     }
     const seat = s.seats[s.turn];
     if (!seat || seat.playerId !== a.playerId) return s;
-    if (a.type === "roll") return describe(s, applyRoll(s, rollDie(), now, name) as State, now, players);
-    if (a.type === "move") return typeof a.payload === "number" ? describe(s, applyMove(s, a.payload, now, name) as State, now, players) : s;
+    // Seats whose player is offline or gone are passed over when the turn moves on.
+    if (a.type === "roll") return describe(s, applyRoll(s, rollDie(), now, name, present) as State, now, players);
+    if (a.type === "move") return typeof a.payload === "number" ? describe(s, applyMove(s, a.payload, now, name, present) as State, now, players) : s;
     return s;
   },
   tick(s, { now, players }) {
     if (s.phase === "over") return s;
+    // Everyone still playing has left the room (offline players may come back, so they don't count as gone).
+    const ended = endAbandoned(s, (id) => players.some((x) => x.id === id)) as State;
+    if (ended !== s) return ended;
     const seat = s.seats[s.turn];
     if (!seat) return s;
     const p = players.find((x) => x.id === seat.playerId);
@@ -114,8 +118,8 @@ const game: GameModule<State, Pub, undefined, Record<string, never>> = {
     // Time's up for a player who is here: the game plays their turn for them.
     if (now - (s.phaseStartedAt ?? s.turnStartedAt) >= TURN_MS) {
       const name = (id: string) => nameOf(players, id);
-      let next = s.phase === "roll" ? (applyRoll(s, rollDie(), now, name) as State) : s;
-      if (next.phase === "move" && next.turn === s.turn && next.movable.length) next = applyMove(next, next.movable[0], now, name) as State;
+      let next = s.phase === "roll" ? (applyRoll(s, rollDie(), now, name, present) as State) : s;
+      if (next.phase === "move" && next.turn === s.turn && next.movable.length) next = applyMove(next, next.movable[0], now, name, present) as State;
       return describe(s, next, now, players, true);
     }
     return s;

@@ -24,6 +24,10 @@ export interface State {
   scores: Record<string, number>;
   lastEvent: { text: string; at: number; kind: "win" | "bogey"; playerId: string } | null;
   bogey: Record<string, number>;
+  /** All 90 numbers are out: claims stay open until this time (game clock). Missing in games saved by older code. */
+  claimUntil?: number | null;
+  /** The claim window after the last number has closed. */
+  over?: boolean;
 }
 
 export interface Pub {
@@ -38,6 +42,8 @@ export interface Pub {
   scores: Record<string, number>;
   lastEvent: State["lastEvent"];
   done: boolean;
+  /** Set after the 90th number: the game ends at this time (game clock) unless Full House is claimed first. */
+  claimUntil: number | null;
 }
 
 export interface Priv {
@@ -105,13 +111,20 @@ function isValidClaim(ticket: Ticket, called: number[], prize: Prize): boolean {
   return prizeNumbers(ticket, prize).every((n) => set.has(n));
 }
 
+/** After the last number, how long players still have to claim. */
+export const CLAIM_MS = 15_000;
+
 function callNext(s: State, now: number): State {
+  // Full House ends the game: no more numbers.
+  if (s.winners.full) return s;
   const n = s.order[s.called.length];
   if (n === undefined) return s;
+  const last = s.called.length + 1 >= s.order.length;
   return {
     ...s,
     called: [...s.called, n],
-    nextCallAt: s.options.autoCall && !s.paused ? now + s.options.autoCall * 1000 : null,
+    nextCallAt: !last && s.options.autoCall && !s.paused ? now + s.options.autoCall * 1000 : null,
+    ...(last ? { claimUntil: now + CLAIM_MS } : {}),
   };
 }
 
@@ -174,6 +187,7 @@ export const housie: GameModule<State, Pub, Priv, Options> = {
     if (a.playerId === HOST_ID) {
       if (a.type === "next") return callNext(s, now);
       if (a.type === "pause") {
+        if (s.winners.full || s.called.length >= 90) return s;
         const paused = !s.paused;
         return { ...s, paused, nextCallAt: paused ? null : now + s.options.autoCall * 1000 };
       }
@@ -209,7 +223,13 @@ export const housie: GameModule<State, Pub, Priv, Options> = {
     return s;
   },
   tick(s, { now }) {
-    if (!s.options.autoCall || s.paused || s.winners.full) return s;
+    if (s.winners.full || s.over) return s;
+    if (s.called.length >= 90) {
+      // Every number is out: a short window to claim, then the game is over.
+      if (s.claimUntil == null) return { ...s, claimUntil: now + CLAIM_MS, nextCallAt: null };
+      return now >= s.claimUntil ? { ...s, over: true } : s;
+    }
+    if (!s.options.autoCall || s.paused) return s;
     if (s.nextCallAt === null) return { ...s, nextCallAt: now + s.options.autoCall * 1000 };
     if (now >= s.nextCallAt) return callNext(s, now);
     return s;
@@ -227,7 +247,8 @@ export const housie: GameModule<State, Pub, Priv, Options> = {
       winners: s.winners,
       scores: s.scores,
       lastEvent: s.lastEvent,
-      done: !!s.winners.full || s.called.length >= 90,
+      done: !!s.winners.full || !!s.over,
+      claimUntil: s.called.length >= 90 && !s.winners.full && !s.over ? (s.claimUntil ?? null) : null,
     };
   },
   privateView(s, id) {

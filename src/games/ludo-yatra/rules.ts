@@ -1,5 +1,8 @@
 import { COLORS, HOME, SAFE, YARD, loopIndex, type Color } from "./board";
 
+type Present = (id: string) => boolean;
+const everyone: Present = () => true;
+
 export interface Seat {
   playerId: string;
   color: Color;
@@ -49,13 +52,36 @@ const event = (text: string, now: number) => ({ text, at: now });
 export function nextTurn(s: LudoState, now: number, isPresent: (id: string) => boolean = () => true): LudoState {
   if (s.phase === "over") return s;
   const n = s.seats.length;
-  let t = s.turn;
-  for (let k = 0; k < n; k++) {
-    t = (t + 1) % n;
-    const seat = s.seats[t];
-    if (!s.finished.includes(seat.playerId) && isPresent(seat.playerId)) break;
-  }
+  // The next unfinished seat whose player is here; if nobody is here, the next unfinished seat (the game waits for them).
+  const pick = (ok: (id: string) => boolean) => {
+    for (let k = 1; k <= n; k++) {
+      const t = (s.turn + k) % n;
+      const id = s.seats[t].playerId;
+      if (!s.finished.includes(id) && ok(id)) return t;
+    }
+    return -1;
+  };
+  let t = pick(isPresent);
+  if (t < 0) t = pick(() => true);
+  if (t < 0) t = s.turn;
   return { ...s, turn: t, phase: "roll", sixes: 0, movable: [], turnStartedAt: now };
+}
+
+/** How far a seat has come: every step of every piece (a piece in the yard counts as none). */
+function progressOf(s: LudoState, color: Color): number {
+  return (s.tokens[color] ?? []).reduce((sum, p) => sum + Math.max(0, p), 0);
+}
+
+/**
+ * Nobody who is still playing is left in the room: the game ends here.
+ * Finishing order = those who finished, then the rest by how far they got.
+ */
+export function endAbandoned(s: LudoState, inRoom: (id: string) => boolean): LudoState {
+  if (s.phase === "over" || s.seats.length < 2) return s;
+  const left = s.seats.filter((x) => !s.finished.includes(x.playerId));
+  if (left.some((x) => inRoom(x.playerId))) return s;
+  const rest = [...left].sort((a, b) => progressOf(s, b.color) - progressOf(s, a.color)).map((x) => x.playerId);
+  return { ...s, phase: "over", finished: [...s.finished, ...rest], movable: [] };
 }
 
 function finishIfDone(s: LudoState): LudoState {
@@ -66,7 +92,7 @@ function finishIfDone(s: LudoState): LudoState {
   return s;
 }
 
-export function applyMove(s: LudoState, tokenIdx: number, now: number, nameOf: (id: string) => string = (id) => id): LudoState {
+export function applyMove(s: LudoState, tokenIdx: number, now: number, nameOf: (id: string) => string = (id) => id, isPresent: Present = everyone): LudoState {
   const seat = s.seats[s.turn];
   const roll = s.dice;
   if (!seat || roll === null || s.phase !== "move" || !s.movable.includes(tokenIdx)) return s;
@@ -104,25 +130,25 @@ export function applyMove(s: LudoState, tokenIdx: number, now: number, nameOf: (
     next = { ...next, finished: [...next.finished, seat.playerId] };
     text = `🎉 ${name} finished #${next.finished.length}!`;
     next = finishIfDone({ ...next, event: event(text, now) });
-    return next.phase === "over" ? next : nextTurn(next, now);
+    return next.phase === "over" ? next : nextTurn(next, now, isPresent);
   }
   const extra = roll === 6 || captured > 0 || to === HOME;
   next = { ...next, event: event(extra ? `${text} — roll again!` : text, now) };
   if (extra) return { ...next, phase: "roll", sixes: roll === 6 ? next.sixes : 0, turnStartedAt: now };
-  return nextTurn(next, now);
+  return nextTurn(next, now, isPresent);
 }
 
-export function applyRoll(s: LudoState, roll: number, now: number, nameOf: (id: string) => string = (id) => id): LudoState {
+export function applyRoll(s: LudoState, roll: number, now: number, nameOf: (id: string) => string = (id) => id, isPresent: Present = everyone): LudoState {
   if (s.phase !== "roll") return s;
   const seat = s.seats[s.turn];
   const name = nameOf(seat.playerId);
   const sixes = roll === 6 ? s.sixes + 1 : 0;
   const rolled: LudoState = { ...s, dice: roll, rollId: s.rollId + 1, sixes };
-  if (sixes >= 3) return nextTurn({ ...rolled, event: event(`😬 ${name} rolled three 6s — turn lost!`, now) }, now);
+  if (sixes >= 3) return nextTurn({ ...rolled, event: event(`😬 ${name} rolled three 6s — turn lost!`, now) }, now, isPresent);
   const movable = legalMoves(s.tokens[seat.color]!, roll);
-  if (movable.length === 0) return nextTurn({ ...rolled, event: event(`${name} rolled ${roll} — no moves`, now) }, now);
+  if (movable.length === 0) return nextTurn({ ...rolled, event: event(`${name} rolled ${roll} — no moves`, now) }, now, isPresent);
   const withMoves: LudoState = { ...rolled, phase: "move", movable };
   const distinct = new Set(movable.map((i) => s.tokens[seat.color]![i]));
-  if (distinct.size === 1) return applyMove(withMoves, movable[0], now, nameOf);
+  if (distinct.size === 1) return applyMove(withMoves, movable[0], now, nameOf, isPresent);
   return withMoves;
 }
