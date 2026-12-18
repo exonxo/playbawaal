@@ -155,9 +155,9 @@ async function party(browser) {
     const p = await ctx.newPage(); watch(p, label);
     await p.goto(`${BASE}/join?code=${code}`);
     await p.getByPlaceholder("e.g. Chintu").fill(name);
-    await p.getByRole("button", { name: /Chalo, join karo/ }).click();
+    await p.getByRole("button", { name: /^Join party$/ }).click();
     await p.waitForURL(/\/play/, { timeout: 15_000 });
-    await p.getByText(/Aa gaye/).first().waitFor({ timeout: 15_000 }).catch(() => {});
+    await p.getByText(/You’re in/).first().waitFor({ timeout: 15_000 }).catch(() => {});
     return p;
   };
 
@@ -167,7 +167,7 @@ async function party(browser) {
   const code = host.url().match(/room\/([A-Z]{4})/)[1];
   await host.getByPlaceholder("e.g. Chintu").fill("Chintu");
   await host.getByRole("button", { name: "Open the lobby" }).click();
-  await host.getByText("Aaj kya khelein?").waitFor();
+  await host.getByText("What are we playing?").waitFor();
   pass("host opens a room", code);
 
   // A long name, an emoji name, a Hindi name, and the host's own name again.
@@ -189,7 +189,7 @@ async function party(browser) {
   // Emoji Picture, shortest settings, played to its real end.
   await host.getByRole("button", { name: /Emoji Picture/ }).first().click(); await sleep(400);
   await tap(host, "5"); await tap(host, "30s");
-  await host.getByRole("button", { name: /Shuru karo/ }).click(); await sleep(2500);
+  await host.getByRole("button", { name: /^Start ·/ }).click(); await sleep(2500);
   st = await state(host, code);
   check(st?.phase === "playing" && st.gameState?.puzzles?.length > 0, "Emoji Picture starts", `${st?.gameState?.puzzles?.length} cards`);
   const total = st.gameState.puzzles.length;
@@ -210,7 +210,7 @@ async function party(browser) {
         check(!/has already started/.test(t), "a seated player who refreshes is not told they joined late", t.slice(0, 120));
         // A real late joiner is told what is going on.
         late = await join(code, "LateLatif", "late"); await sleep(1500);
-        check(/has already started|Aa gaye/.test(await bodyText(late)), "a late joiner sees the late-join banner");
+        check(/has already started|You’re in/.test(await bodyText(late)), "a late joiner sees the late-join banner");
       }
       // Each player answers once per card; player 0 answers one card fewer so scores differ.
       for (const [i, p] of all.entries()) {
@@ -220,7 +220,7 @@ async function party(browser) {
         try { if (await input.isVisible() && await input.isEnabled()) { await input.fill(s.puzzles[s.idx].answer, { timeout: 2000 }); await input.press("Enter"); answered.add(k); } } catch { /* next loop */ }
       }
       await sleep(1200);
-      await tap(host, /Jawab dikhao/);
+      await tap(host, /Show answer/);
     } else {
       await tap(host, /Agla|Next|Result/);
     }
@@ -270,7 +270,7 @@ async function party(browser) {
   const again = await ctx.newPage(); watch(again, "rejoin");
   await again.goto(`${BASE}/join?code=${code}`);
   await again.getByPlaceholder("e.g. Chintu").fill("Naya");
-  await again.getByRole("button", { name: /Chalo, join karo/ }).click(); await sleep(3000);
+  await again.getByRole("button", { name: /^Join party$/ }).click(); await sleep(3000);
   check(/ended/i.test(await bodyText(again)) && !/\/play/.test(again.url()), "an ended code cannot be joined", (await bodyText(again)).slice(-90));
   await players[0].reload(); await sleep(2500);
   check(/ended|khatam/i.test(await bodyText(players[0])), "refreshing an ended screen stays ended");
