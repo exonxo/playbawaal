@@ -49,6 +49,11 @@ export interface Priv {
 }
 
 export function startsWithLetter(answer: string, letter: string) {
+  const l = letter.toLowerCase();
+  // normalize() drops a leading A / An / The, so "The Lion King" counts under L…
   const n = normalize(answer);
-  return n.length > 0 && n[0] === letter.toLowerCase();
+  if (n.length > 0 && n[0] === l) return true;
+  // …and it still counts under its own first letter ("A Wednesday" for A, "The Kashmir Files" for T).
+  const first = answer.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\u0900-\u097f]/g, "")[0];
+  return first === l;
 }

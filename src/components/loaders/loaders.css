@@ -115,7 +115,7 @@
   width: 210px;
   height: 128px;
   z-index: 1;
-  filter: drop-shadow(2px 2px 0 #1e1a17);
+  filter: drop-shadow(0 1px 0 rgb(30 26 23 / 0.75)) drop-shadow(0 5px 6px rgb(52 36 16 / 0.22));
 }
 .party-post-flap {
   position: absolute;
@@ -175,7 +175,7 @@
   height: 44px;
   z-index: 7;
   transform-origin: 50% 50%;
-  filter: drop-shadow(1px 1px 0 #1e1a17);
+  filter: drop-shadow(0 1px 0 rgb(30 26 23 / 0.75)) drop-shadow(0 2px 3px rgb(52 36 16 / 0.2));
   animation: party-post-seal 4.5s ease-in-out infinite;
   pointer-events: none;
 }

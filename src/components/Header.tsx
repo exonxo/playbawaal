@@ -19,7 +19,7 @@ export const navLinkClass =
 export function BrandHeader({ right }: { right?: React.ReactNode }) {
   const base = "min-h-11 items-center whitespace-nowrap px-1 font-bw-accent text-base font-bold text-bw-ink underline decoration-transparent decoration-[3px] underline-offset-4 hover:decoration-bw-red";
   return (
-    <header className="sticky top-0 z-30 border-b-[3px] border-bw-ink bg-white">
+    <header className="sticky top-0 z-30 border-b-2 border-bw-ink bg-white shadow-[0_6px_16px_-10px_rgb(20_17_43/0.45)]">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-1.5">
         <Logo />
         <nav className="flex items-center gap-3 sm:gap-5" aria-label="Main">
@@ -28,7 +28,7 @@ export function BrandHeader({ right }: { right?: React.ReactNode }) {
           {right}
           <Link
             href="/host"
-            className="bw-pop-sm bw-btn hidden min-h-11 items-center rounded-xl bg-bw-red px-4 font-bw-display text-2xl uppercase tracking-wide text-white md:inline-flex"
+            className="bw-pop-sm bw-btn hidden min-h-11 items-center rounded-2xl bg-bw-red px-4 font-bw-display text-2xl uppercase tracking-wide text-white md:inline-flex"
           >
             Start a BAWAAL
           </Link>
@@ -40,7 +40,7 @@ export function BrandHeader({ right }: { right?: React.ReactNode }) {
 
 export function Header({ right }: { right?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b-[1.5px] border-line bg-bg">
+    <header className="sticky top-0 z-30 border-b-[1.5px] border-line bg-bg shadow-[0_6px_14px_-12px_rgb(var(--shadow-rgb)/0.5)]">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-1.5">
         <Logo />
         <nav className="flex items-center gap-5 text-p-body text-ink">

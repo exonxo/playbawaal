@@ -2,8 +2,9 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GameIcon } from "@/components/GameIcon";
+import { GameArt } from "@/components/illustrations/GameArt";
 import { Header } from "@/components/Header";
+import { TILE_LIGHT } from "@/components/paper/GameTile";
 import { gameLook } from "@/components/paper/gameLook";
 import { paperButtonClass } from "@/components/paper/classes";
 import { GAMES, getGameInfo } from "@/games/catalog";
@@ -30,35 +31,40 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
       <Header />
       <article className="mx-auto max-w-3xl px-4">
         <Link href="/games" className="-ml-2 mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-cut px-2 text-p-body font-semibold text-muted hover:text-ink">
-          <ArrowLeft className="h-4 w-4" /> Saare games
+          <ArrowLeft className="h-4 w-4" /> All games
         </Link>
 
-        <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="cut flex h-20 w-20 shrink-0 -rotate-3 items-center justify-center rounded-soft" style={{ background: look.color, color: look.on }}>
-            <GameIcon id={game.id} className="h-10 w-10" strokeWidth={2.2} />
+        <div
+          className="cut relative mt-2 flex flex-col overflow-hidden rounded-[24px] sm:flex-row-reverse sm:items-stretch"
+          style={{ backgroundColor: look.color, backgroundImage: TILE_LIGHT, color: look.on }}
+        >
+          <div className="relative h-36 shrink-0 sm:h-auto sm:min-h-44 sm:w-[42%]">
+            <span aria-hidden className="absolute left-1/2 top-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/15" />
+            <GameArt id={game.id} className="absolute inset-0 h-full w-full p-3" />
           </div>
-          <div>
-            <h1 className="text-p-show font-extrabold text-balance">{game.name}</h1>
-            <p className="mt-1 text-p-lead text-muted">{game.tagline}</p>
+          <div className="flex flex-1 flex-col justify-center px-5 pb-5 sm:py-7 sm:pl-7 sm:pr-0">
+            <p className="text-p-note font-bold uppercase tracking-[0.18em] opacity-80">{game.category}</p>
+            <h1 className="mt-1 text-p-show font-extrabold text-balance">{game.name}</h1>
+            <p className="mt-2 text-p-lead opacity-90">{game.tagline}</p>
           </div>
         </div>
 
-        <dl className="mt-6 grid grid-cols-3 border-y-[1.5px] border-ink text-center">
+        <dl className="mt-4 grid grid-cols-3 gap-2.5 text-center sm:gap-3">
           {[
             ["Ages", game.ages],
             ["Players", game.players],
             ["Time", game.duration],
-          ].map(([k, v], i) => (
-            <div key={k} className={`px-2 py-3 ${i ? "border-l-[1.5px] border-line" : ""}`}>
+          ].map(([k, v]) => (
+            <div key={k} className="surface px-2 py-3">
               <dt className="text-p-note font-bold uppercase tracking-[0.14em] text-muted">{k}</dt>
-              <dd className="font-display text-p-body font-extrabold leading-tight">{v}</dd>
+              <dd className="font-display mt-0.5 text-p-body font-extrabold leading-tight">{v}</dd>
             </div>
           ))}
         </dl>
 
         {game.inShort && (
-          <div className="cut mt-7 rotate-[0.6deg] rounded-cut bg-[#fff3a8] p-4 text-[#1e1a17]">
-            <div className="text-p-note font-bold uppercase tracking-[0.18em]">Short mein</div>
+          <div className="cut mt-7 rounded-soft bg-[#fff3a8] p-5 text-[#1e1a17]">
+            <div className="text-p-note font-bold uppercase tracking-[0.18em]">In short</div>
             <ul className="mt-1.5 space-y-1 text-p-lead font-medium">
               {game.inShort.map((line) => (
                 <li key={line}>{line}</li>
@@ -68,13 +74,13 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
         )}
 
         <p className="mt-7 text-p-lead">{game.description}</p>
-        <p className="mt-3 text-p-body text-muted">TV zaroori nahi — phones alone are fine. The host runs the game from their phone.</p>
+        <p className="mt-3 text-p-body text-muted">No TV needed — phones alone are fine. The host runs the game from their phone.</p>
 
-        <h2 className="mt-9 scroll-mt-20 text-p-title font-extrabold">Kaise khelein</h2>
-        <ol className="mt-3">
+        <h2 className="mt-10 scroll-mt-20 text-p-title font-extrabold">How to play</h2>
+        <ol className="surface mt-3 divide-y-[1.5px] divide-line px-4 sm:px-5">
           {game.howToPlay.map((step, i) => (
-            <li key={i} className="flex gap-4 border-t-[1.5px] border-line py-3 text-p-lead">
-              <span className="font-display w-7 shrink-0 text-p-title font-extrabold leading-none text-turmeric-ink">{i + 1}</span>
+            <li key={i} className="flex gap-3.5 py-3.5 text-p-lead">
+              <span className="font-display mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-turmeric text-p-body font-extrabold leading-none text-[#1e1a17] shadow-lift-1">{i + 1}</span>
               <span>{step}</span>
             </li>
           ))}
@@ -83,7 +89,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
         <h2 className="mt-9 scroll-mt-20 text-p-title font-extrabold">Points</h2>
         <p className="mt-2 text-p-lead">{game.scoring}</p>
 
-        <div className="mt-8 border-l-4 border-leaf pl-4 text-p-lead">
+        <div className="mt-8 rounded-soft border-[1.5px] border-leaf/30 bg-leaf/10 p-4 text-p-lead sm:p-5">
           <span className="font-bold text-leaf">Family tip: </span>
           {game.familyTip}
         </div>
@@ -92,14 +98,14 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
           {playable ? (
             <>
               <Link href="/host" className={paperButtonClass("turmeric", "lg")}>
-                Party shuru karo
+                Start a party
               </Link>
               <Link href="/join" className={paperButtonClass("paper", "lg")}>
-                Code hai? Join karo
+                Have a code? Join
               </Link>
             </>
           ) : (
-            <span className="rounded-cut bg-tint px-5 py-3.5 text-p-lead font-bold text-muted">Coming soon</span>
+            <span className="rounded-[var(--radius-btn)] bg-tint px-5 py-3.5 text-p-lead font-bold text-muted">Coming soon</span>
           )}
         </div>
       </article>

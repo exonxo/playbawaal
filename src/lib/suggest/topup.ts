@@ -20,7 +20,7 @@ import { buildPrompt } from "./prompts";
 import { tmdbConfigured } from "./tmdb";
 import { screenEmojiPuzzles, validateGeminiPayload } from "./validate";
 import { makeNewsQuestions, saveNews, type NewsStats } from "./news";
-import { BOTTLE_TONES } from "@/content/spin-bottle";
+import { BOTTLE_TONES, type BottleTone } from "@/content/spin-bottle";
 
 export const TOPUP_EVERY_DAYS = 7;
 export const TOPUP_MOVIES = 40;
@@ -66,6 +66,11 @@ export interface TopupResult {
 }
 
 /** Due when no finished top-up is recorded in the last 7 days. */
+/** Spin the Bottle mood for a week's top-up: kids, family, adults, in turn. */
+export function bottleToneForWeek(n: number): BottleTone {
+  return BOTTLE_TONES[((n % BOTTLE_TONES.length) + BOTTLE_TONES.length) % BOTTLE_TONES.length];
+}
+
 export async function topupDue(now = Date.now()): Promise<boolean> {
   const db = getServiceClient();
   if (!db) return false;
@@ -171,7 +176,7 @@ export async function runTopup(trigger: "cron" | "admin", budgetMs = 45_000): Pr
   // 2b. Spin the Bottle: one batch (about 28 prompts) for this week's mood. Skipped when time is short,
   // so the emoji step keeps most of the budget.
   if (left() > 25_000) {
-    const tone = BOTTLE_TONES[week(start) % BOTTLE_TONES.length];
+    const tone = bottleToneForWeek(week(start));
     const context = { tone, theme: BOTTLE_THEMES[week(start) % BOTTLE_THEMES.length], avoid: [] as string[] };
     res.bottle.tone = tone;
     stats.made++;

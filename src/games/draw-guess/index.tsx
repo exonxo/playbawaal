@@ -3,7 +3,7 @@ import { freshFirst } from "@/lib/builtinMemory";
 import { LevelPicker, NumberPicker } from "@/components/ui";
 import { DRAW_WORDS } from "@/content/draw-guess";
 import { HOST_ID, type ControllerProps, type GameModule, type Level } from "@/lib/types";
-import { answerMatches, shuffle } from "@/lib/util";
+import { answerMatches, normalize, shuffle } from "@/lib/util";
 import { itemsOf, reduceDrawing } from "./host";
 import { Phone } from "./PaperPhone";
 import { TvScreen } from "./Tv";
@@ -59,6 +59,8 @@ const REVEAL_FOR = 7_000;
 export const display = (entry: string) => entry.split("|")[0];
 const accepted = (entry: string) => entry.split("|");
 const maskOf = (word: string) => word.replace(/[A-Za-z0-9]/g, "_");
+/** Every word in the deck (and its accepted spellings): a guess that is one of these is that word, not a typo of another. */
+const DECK_WORDS: ReadonlySet<string> = new Set(Object.values(DRAW_WORDS).flatMap((list) => list.flatMap(accepted)).map(normalize));
 
 function deckFor(level: Level): string[] {
   const lists = level === "kids" ? [DRAW_WORDS.kids] : level === "family" ? [DRAW_WORDS.kids, DRAW_WORDS.family] : [DRAW_WORDS.family, DRAW_WORDS.adults];
@@ -188,7 +190,7 @@ const drawGuess: GameModule<State, Pub, Priv, Options> = {
         if (!(a.playerId in s.scores)) return s;
         const text = String(a.payload ?? "").slice(0, 40).trim();
         if (!text) return s;
-        if (answerMatches(text, accepted(s.word))) {
+        if (answerMatches(text, accepted(s.word), DECK_WORDS)) {
           const total = s.seconds * 1000;
           const left = Math.max(0, s.deadline - now);
           const pts = Math.max(2, Math.round((10 * left) / total));

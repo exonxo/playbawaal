@@ -36,7 +36,7 @@ export function GameOverBar({
       <div aria-hidden className="h-44 shrink-0" />
       <motion.div
         role="region"
-        aria-label="Game khatam"
+        aria-label="Game over"
         initial={reduce ? { opacity: 0 } : { y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         className="fixed inset-x-0 bottom-0 z-[450] border-t-[1.5px] border-ink bg-bg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3"
@@ -46,9 +46,9 @@ export function GameOverBar({
             <span className="text-p-note font-bold text-muted">
               {mine
                 ? waitingOn.length
-                  ? `Wait — ${waitingOn.map((p) => (p.id === meId ? "aap" : p.name)).slice(0, 3).join(", ")}${waitingOn.length > 3 ? ` +${waitingOn.length - 3}` : ""} ka intezaar`
-                  : "Sab ready — shuru ho raha hai…"
-                : "Ek aur baar? Sab Rematch dabayein toh game phir shuru."}
+                  ? `Waiting for ${waitingOn.map((p) => (p.id === meId ? "you" : p.name)).slice(0, 3).join(", ")}${waitingOn.length > 3 ? ` +${waitingOn.length - 3}` : ""}`
+                  : "Everyone’s ready — starting…"
+                : "One more? When everyone taps Rematch, it starts again."}
             </span>
             <span className="flex shrink-0 items-center gap-1">
               <span className="flex -space-x-2">
@@ -62,8 +62,8 @@ export function GameOverBar({
             </span>
           </div>
           <div className={onLobby ? "grid grid-cols-[1fr_auto] gap-3" : "grid gap-3"}>
-            <PaperButton size="lg" tone={mine ? "paper" : "turmeric"} className="whitespace-nowrap" onClick={onRematch} aria-pressed={mine} aria-label={mine ? "Rematch: haan. Tap to undo" : "Rematch"}>
-              {mine ? <Check className="h-5 w-5" /> : <RotateCcw className="h-5 w-5" />} {mine ? "Haan ✓ (undo)" : "Rematch"}
+            <PaperButton size="lg" tone={mine ? "paper" : "turmeric"} className="whitespace-nowrap" onClick={onRematch} aria-pressed={mine} aria-label={mine ? "Rematch: yes. Tap to undo" : "Rematch"}>
+              {mine ? <Check className="h-5 w-5" /> : <RotateCcw className="h-5 w-5" />} {mine ? "Yes ✓ (undo)" : "Rematch"}
             </PaperButton>
             {onLobby && (
               <PaperButton size="lg" tone="paper" className="whitespace-nowrap" onClick={onLobby}>

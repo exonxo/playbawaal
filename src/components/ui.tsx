@@ -2,6 +2,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Level, Player } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { sharedPlaces } from "@/lib/results";
 
 type Tone = "saffron" | "pink" | "teal" | "gold" | "green" | "red" | "blue" | "ghost";
 
@@ -14,7 +15,7 @@ const toneClass: Record<Tone | "me", string> = {
   red: "bg-red text-white",
   blue: "bg-blue text-white",
   me: "bg-me text-[#1e1a17]",
-  ghost: "bg-tint text-ink border border-line hover:bg-tint-2",
+  ghost: "cut bg-card text-ink",
 };
 
 export function Button({
@@ -27,13 +28,13 @@ export function Button({
   return (
     <button
       {...rest}
-      className={`${toneClass[tone]} ${sizes[size]} font-display rounded-xl font-bold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none ${className}`}
+      className={`${toneClass[tone]} ${sizes[size]} ${tone === "ghost" ? "" : "lit"} font-display min-h-11 rounded-[var(--radius-btn)] font-bold transition active:translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
     />
   );
 }
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-card p-4 sm:p-5 ${className}`}>{children}</div>;
+  return <div className={`rounded-soft border border-edge bg-card p-4 shadow-card sm:p-5 ${className}`}>{children}</div>;
 }
 
 export function Title({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -69,6 +70,7 @@ export function Scoreboard({
     .filter((p) => p.id in scores)
     .map((p) => ({ p, s: scores[p.id] ?? 0 }))
     .sort((a, b) => b.s - a.s);
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <Panel>
       <div className="mb-3 text-sm font-bold uppercase tracking-widest text-muted">{title}</div>
@@ -76,7 +78,7 @@ export function Scoreboard({
         {rows.map(({ p, s }, i) => (
           <li key={p.id} className={`flex items-center justify-between gap-3 ${big ? "text-2xl" : "text-lg"}`}>
             <span className="flex min-w-0 items-center gap-2">
-              <span className="w-6 text-muted">{i + 1}.</span>
+              <span className="w-6 text-muted">{places[i]}.</span>
               <Avatar id={p.avatar} />
               <span className="truncate font-semibold">{p.name}</span>
             </span>
@@ -230,12 +232,12 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <button aria-label="Close" className="fade-in absolute left-0 top-0 h-full w-full bg-ink/45 backdrop-blur-sm" onClick={onClose} />
-      <div className="rise-in relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-bg-2 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
+      <button aria-label="Close" className="fade-in absolute left-0 top-0 h-full w-full bg-black/55" onClick={onClose} />
+      <div className="rise-in relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-edge bg-bg-2 p-5 shadow-lift-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-tint-2 sm:hidden" />
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <div className="font-display text-xl font-bold">{title}</div>}
-          <button onClick={onClose} className="ml-auto rounded-full bg-tint px-3 py-1 text-sm font-semibold text-muted">
+          <button onClick={onClose} className="cut press ml-auto min-h-11 rounded-full bg-card px-4 text-sm font-semibold text-ink">
             Close
           </button>
         </div>

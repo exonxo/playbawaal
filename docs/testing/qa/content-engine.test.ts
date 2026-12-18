@@ -114,8 +114,9 @@ function toCard(s: State, kind: "truth" | "dare", now: number): State {
     const p = cleanPolicy({ kids: { phone: true, physical: false }, college: { social: false }, office: "nope", bogus: { phone: false } });
     assert.ok(offFor(p, "kids").includes("phone"), "kids phone stays off even if set on");
     assert.ok(offFor(p, "kids").includes("physical"));
-    assert.deepEqual(offFor(p, "college"), ["social"]);
-    assert.deepEqual(offFor(p, "office"), []);
+    // Settings saved under the old College Gang mood count for Adults.
+    assert.deepEqual(offFor(p, "adults"), ["social"]);
+    assert.deepEqual(offFor(cleanPolicy({}), "adults"), []);
     assert.ok(!MOOD_ALLOWS.family.includes("dating"));
   });
   await check("POL-3", "a batch loses switched-off kinds; too little left means null", () => {
@@ -132,7 +133,7 @@ function toCard(s: State, kind: "truth" | "dare", now: number): State {
     assert.equal(applyBottlePolicy(batch, []), batch);
   });
   await check("POL-4", "the AI is told only about kinds the mood could have had", () => {
-    assert.match(policyGuidance(["social", "phone"], "college"), /Social dares/);
+    assert.match(policyGuidance(["social", "phone"], "adults"), /Social dares/);
     assert.equal(policyGuidance(["phone", "dating"], "kids"), "", "kids never had those, nothing to say");
   });
 
@@ -175,7 +176,7 @@ function toCard(s: State, kind: "truth" | "dare", now: number): State {
 
   /* ---------------- Game: signal log and strictness ---------------- */
   await check("GAME-1", "a card logs shown, then flipped + shown for the other side, then done", () => {
-    let s = toCard(initState("college", players), "truth", 0);
+    let s = toCard(initState("adults", players), "truth", 0);
     const [a, b] = s.turn.card!;
     s = reduce(s, act("flip", s.turn.target!), players, 5000);
     s = reduce(s, act("flip", s.turn.target!), players, 5100);
@@ -198,8 +199,8 @@ function toCard(s: State, kind: "truth" | "dare", now: number): State {
     assert.deepEqual(events, ["shown", "loved", "reported", "shown", "passed"]);
   });
   await check("GAME-3", "strictness from the server removes switched-off kinds from the built-in deck", () => {
-    let s = initState("college", players);
-    s = reduce(s, act("policy", HOST_ID, { tone: "college", off: ["phone", "dating", "social", "made-up"] }), players, 0);
+    let s = initState("adults", players);
+    s = reduce(s, act("policy", HOST_ID, { tone: "adults", off: ["phone", "dating", "social", "made-up"] }), players, 0);
     assert.deepEqual(s.off, ["phone", "dating", "social"]);
     for (const k of ["truth", "dare"] as const) assert.ok(s.queue[k].every((p) => allowedByPolicy(p.text, !!p.social, s.off)), `${k} pile is clean`);
     // Many cards later, still nothing switched off is dealt.
@@ -212,8 +213,8 @@ function toCard(s: State, kind: "truth" | "dare", now: number): State {
     }
   });
   await check("GAME-4", "strictness from a player, or for another mood, is ignored", () => {
-    const s = initState("office", players);
-    assert.equal(reduce(s, act("policy", "a", { tone: "office", off: ["phone"] }), players, 0), s);
+    const s = initState("adults", players);
+    assert.equal(reduce(s, act("policy", "a", { tone: "adults", off: ["phone"] }), players, 0), s);
     assert.equal(reduce(s, act("policy", HOST_ID, { tone: "kids", off: ["phone"] }), players, 0), s);
   });
   await check("GAME-5", "a mood with everything switched off still deals cards (never runs dry)", () => {

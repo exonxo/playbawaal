@@ -10,7 +10,7 @@ import { PICK_MS, ROLE_INFO, type Pub } from "./index";
 import { FoldedChitArt, MAT, ROLE_PAPER, RoleGlyph, SCATTER } from "./PaperPhone";
 
 const findP = (players: Player[], id: string | null | undefined) => players.find((p) => p.id === id);
-const nameOf = (players: Player[], id: string | null | undefined) => findP(players, id)?.name ?? "Koi";
+const nameOf = (players: Player[], id: string | null | undefined) => findP(players, id)?.name ?? "Someone";
 
 /** The cloth with four chits; taken chits carry the picker's sticker. Never shows a role. */
 function TvChitTable({ view, players }: { view: Pub; players: Player[] }) {
@@ -40,13 +40,13 @@ function TvChitTable({ view, players }: { view: Pub; players: Player[] }) {
               <AnimatePresence>
                 {owner && (
                   <motion.span
-                    className="absolute -bottom-[22%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper py-1 pl-1 pr-3 text-ink shadow-[2px_2px_0_0_var(--ink)]"
+                    className="absolute -bottom-[22%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper py-1 pl-1 pr-3 text-ink shadow-card"
                     initial={{ scale: 0.4, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1, transition: spring.select }}
                     exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}
                   >
                     <Sticker id={ownerP?.avatar} size={Math.round(48 * k)} />
-                    <span className="max-w-[8ch] truncate text-[clamp(1rem,2.4vh,1.6rem)] font-bold">{ownerP?.name ?? "Koi"}</span>
+                    <span className="max-w-[8ch] truncate text-[clamp(1rem,2.4vh,1.6rem)] font-bold">{ownerP?.name ?? "Someone"}</span>
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -109,11 +109,11 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
         <div className="flex items-end justify-between gap-6">
           <div className="min-w-0">
             <div className={tv.label}>Round {view.round}</div>
-            <h2 className={tv.headline}>Ek chit uthao!</h2>
-            <p className={`${tv.lead} text-muted`}>Raja, Mantri, Chor ya Sipahi — andar likha hai. {picked}/4 ne utha li.</p>
+            <h2 className={tv.headline}>Pick a chit!</h2>
+            <p className={`${tv.lead} text-muted`}>Raja, Mantri, Chor or Sipahi — it’s written inside. {picked}/4 picked.</p>
           </div>
           <div className="w-[clamp(14rem,24vw,22rem)] shrink-0">
-            <TvTimer deadline={view.pickDeadline} total={PICK_MS} now={now} label="Chit uthane ka time" compact />
+            <TvTimer deadline={view.pickDeadline} total={PICK_MS} now={now} label="Time to pick" compact />
           </div>
         </div>
         <div className="min-h-0 flex-1">
@@ -126,13 +126,13 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
       <div className="flex min-h-0 flex-1 flex-col justify-center gap-[clamp(1rem,5vh,3.5rem)] text-center">
         <div>
           <div className={tv.label}>Round {view.round}</div>
-          <h2 className={tv.headline}>Raja kaun hai?</h2>
-          <p className={`${tv.lead} mt-2 text-muted`}>Sabne chit utha li. Raja, phone pe bolo: “Main Raja hoon!”</p>
+          <h2 className={tv.headline}>Who’s the Raja?</h2>
+          <p className={`${tv.lead} mt-2 text-muted`}>Everyone has a chit. Raja, tap “I’m the Raja!” on your phone.</p>
         </div>
         <TvPeople className="!flex-nowrap">
           {view.seats.map((id) => {
             const p = findP(players, id);
-            return <TvPerson key={id} player={p} size="md" status="chit li ✓" dim={p?.connected === false} />;
+            return <TvPerson key={id} player={p} size="md" status="has a chit ✓" dim={p?.connected === false} />;
           })}
         </TvPeople>
       </div>
@@ -145,20 +145,20 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
             <RoleGlyph role="raja" size={44} />
             <div>
               <div className="text-[clamp(0.85rem,1.9vh,1.3rem)] font-bold uppercase tracking-[0.18em] opacity-70">Raja</div>
-              <div className="font-display text-[clamp(1.6rem,4.4vh,3rem)] font-extrabold leading-none">{raja?.name ?? "Koi"}</div>
+              <div className="font-display text-[clamp(1.6rem,4.4vh,3rem)] font-extrabold leading-none">{raja?.name ?? "Someone"}</div>
             </div>
           </TvCard>
           <TvCard className="flex items-center gap-4 px-6 py-3" style={{ background: ROLE_PAPER.mantri.bg, color: ROLE_PAPER.mantri.fg }} tilt={1.2}>
             <RoleGlyph role="mantri" size={44} />
             <div>
               <div className="text-[clamp(0.85rem,1.9vh,1.3rem)] font-bold uppercase tracking-[0.18em] opacity-80">Mantri</div>
-              <div className="font-display text-[clamp(1.6rem,4.4vh,3rem)] font-extrabold leading-none">{mantri?.name ?? "Koi"}</div>
+              <div className="font-display text-[clamp(1.6rem,4.4vh,3rem)] font-extrabold leading-none">{mantri?.name ?? "Someone"}</div>
             </div>
           </TvCard>
         </div>
         <div className="text-center">
-          <h2 className={tv.headline}>“Chor kaun hai?”</h2>
-          <p className={`${tv.lead} mt-1 text-muted`}>{mantri?.name ?? "Mantri"} soch rahe hain — in dono mein se ek Chor hai.</p>
+          <h2 className={tv.headline}>“Who’s the Chor?”</h2>
+          <p className={`${tv.lead} mt-1 text-muted`}>{mantri?.name ?? "Mantri"} is thinking — one of these two is the Chor.</p>
         </div>
         <TvPeople className="!flex-nowrap !gap-[clamp(3rem,8vw,8rem)]">
           {view.suspects.map((id) => (
@@ -174,11 +174,11 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
         <div className="flex items-center justify-between gap-6">
           <div className="min-w-0">
             <div className={tv.label}>Round {view.round} · result</div>
-            <h2 className={tv.title}>{caught ? `${mantri?.name ?? "Mantri"} ne Chor ko pakad liya!` : `Chor bach nikle! ${mantri?.name ?? "Mantri"} ke 800 Chor ko.`}</h2>
+            <h2 className={tv.title}>{caught ? `${mantri?.name ?? "Mantri"} caught the Chor!` : `The Chor got away! ${mantri?.name ?? "Mantri"}’s 800 goes to the Chor.`}</h2>
           </div>
           <motion.div className="shrink-0 pt-3" initial={{ scale: 1.7, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: -5, transition: { ...spring.settle, delay: 0.9 } }}>
             <VerdictSlip tone={caught ? "leaf" : "vermilion"} seed={view.round * 7}>
-              {caught ? "Pakde gaye!" : "Bach nikle!"}
+              {caught ? "Pakde gaye!" : "Got away!"}
             </VerdictSlip>
           </motion.div>
         </div>
@@ -191,9 +191,9 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
     <MotionConfig reducedMotion="user">
       <InkDefs />
       <div className="sr-only" aria-live="polite">
-        {view.phase === "result" ? (view.correct ? "Chor pakde gaye" : "Chor bach nikle") : view.phase === "mantri" ? `${raja?.name ?? "Raja"} Raja hain. ${mantri?.name ?? "Mantri"} Chor dhoondh rahe hain.` : ""}
+        {view.phase === "result" ? (view.correct ? "The Chor was caught" : "The Chor got away") : view.phase === "mantri" ? `${raja?.name ?? "Raja"} is the Raja. ${mantri?.name ?? "Mantri"} is hunting for the Chor.` : ""}
       </div>
-      <TvFrame side={<TvLeaderboard players={players} scores={view.scores} ids={view.seats} gains={view.phase === "result" ? view.lastPoints : undefined} title="Kul points" />}>
+      <TvFrame side={<TvLeaderboard players={players} scores={view.scores} ids={view.seats} gains={view.phase === "result" ? view.lastPoints : undefined} title="Total points" />}>
         <AnimatePresence mode="wait">
           <motion.div
             key={`${view.round}-${view.phase}`}

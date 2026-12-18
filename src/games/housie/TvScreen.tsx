@@ -20,12 +20,15 @@ function BigToken({ n, size }: { n: number | null; size: string }) {
   return (
     <span
       className="font-display inline-flex shrink-0 items-center justify-center rounded-full border-[2px] border-ink bg-paper font-extrabold tabular-nums text-ink"
-      style={{ width: size, height: size, fontSize: `calc(${size} * 0.46)`, boxShadow: `inset 0 0 0 calc(${size} * 0.05) ${CREAM}, inset 0 0 0 calc(${size} * 0.075) ${JAMUN}, 4px 4px 0 0 var(--ink)` }}
+      style={{ width: size, height: size, fontSize: `calc(${size} * 0.46)`, boxShadow: `inset 0 0 0 calc(${size} * 0.05) ${CREAM}, inset 0 0 0 calc(${size} * 0.075) ${JAMUN}, var(--lift-3)` }}
     >
       {n ?? "?"}
     </span>
   );
 }
+
+/** Same length as the claim window in index.tsx; only used to draw the bar. */
+const CLAIM_WINDOW_MS = 15_000;
 
 function CallColumn({ view, now }: { view: Pub; now: number }) {
   const earlier = view.called.slice(-6, -1).reverse();
@@ -33,7 +36,7 @@ function CallColumn({ view, now }: { view: Pub; now: number }) {
   return (
     <TvCard className="flex flex-col !p-0" style={{ background: JAMUN, color: CREAM }}>
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[2.2vh] px-[2vw] py-[2.4vh] text-center">
-        <div className={`${tv.label} opacity-80`}>{view.called.length ? `Number ${view.called.length} of 90` : "Taiyaar ho jao"}</div>
+        <div className={`${tv.label} opacity-80`}>{view.called.length ? `Number ${view.called.length} of 90` : "Get ready"}</div>
         <div className="relative flex h-[30vh] w-[30vh] items-center justify-center">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
@@ -54,11 +57,11 @@ function CallColumn({ view, now }: { view: Pub; now: number }) {
           transition={{ duration: dur.screen, ease: ease.out }}
           className={`font-display font-extrabold text-balance ${tv.lead}`}
         >
-          {view.call ?? (auto ? "Pehla number aa raha hai…" : "Host pehla number bulayenge")}
+          {view.call ?? (auto ? "First number coming…" : "The host will call the first number")}
         </motion.div>
         {earlier.length > 0 && (
           <div className="flex items-center gap-[0.7vw]">
-            <span className={`${tv.label} opacity-75`}>Pehle</span>
+            <span className={`${tv.label} opacity-75`}>Before</span>
             {earlier.map((n, i) => (
               <motion.span key={n} layout transition={spring.select} style={{ opacity: 1 - i * 0.13 }}>
                 <BigToken n={n} size="5.2vh" />
@@ -67,13 +70,26 @@ function CallColumn({ view, now }: { view: Pub; now: number }) {
           </div>
         )}
       </div>
-      {auto && !view.done && (
+      {view.claimUntil != null && !view.done && (
+        <div className="px-[2vw] py-[2vh]" style={{ background: JAMUN_DEEP }}>
+          <TvTimer
+            deadline={view.claimUntil}
+            total={CLAIM_WINDOW_MS}
+            now={now}
+            label="Last call to claim"
+            urgentAt={5}
+            color="#f2b632"
+            onDark
+          />
+        </div>
+      )}
+      {auto && !view.done && view.claimUntil == null && (
         <div className="px-[2vw] py-[2vh]" style={{ background: JAMUN_DEEP }}>
           <TvTimer
             deadline={view.nextCallAt}
             total={view.autoCall * 1000}
             now={now}
-            label={view.called.length ? "Agla number" : "Pehla number"}
+            label={view.called.length ? "Next number" : "First number"}
             urgentAt={3}
             paused={view.paused}
             color="#f2b632"
@@ -91,7 +107,7 @@ function NumberBoard({ view }: { view: Pub }) {
   return (
     <TvCard className="flex min-h-0 flex-col !p-[1.6vh]" style={{ background: "var(--paper)" }}>
       <div className="mb-[1vh] flex items-baseline justify-between">
-        <TvLabel>Sab numbers</TvLabel>
+        <TvLabel>All numbers</TvLabel>
         <span className={`font-display font-extrabold tabular-nums ${tv.lead}`}>{view.called.length}/90</span>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center">
@@ -108,7 +124,7 @@ function NumberBoard({ view }: { view: Pub }) {
                 className={`font-display flex items-center justify-center rounded-[6px] border-[1.5px] font-extrabold tabular-nums ${
                   isCur ? "border-ink bg-turmeric text-ink" : isCalled ? "border-ink text-[#fffdf8]" : "border-ink/15 text-ink/30"
                 }`}
-                style={{ background: isCalled && !isCur ? JAMUN : undefined, fontSize: "clamp(0.8rem, 2.6vh, 2.1rem)", boxShadow: isCur ? "2px 2px 0 0 var(--ink)" : undefined }}
+                style={{ background: isCalled && !isCur ? JAMUN : undefined, fontSize: "clamp(0.8rem, 2.6vh, 2.1rem)", boxShadow: isCur ? "var(--hi), var(--lift-2)" : undefined }}
               >
                 {n}
               </motion.div>
@@ -123,7 +139,7 @@ function NumberBoard({ view }: { view: Pub }) {
 function Prizes({ view, players }: { view: Pub; players: Player[] }) {
   return (
     <div className="flex min-h-0 flex-col">
-      <TvLabel className="mb-[1vh]">Inaam</TvLabel>
+      <TvLabel className="mb-[1vh]">Prizes</TvLabel>
       <ul className="grid gap-[1vh]">
         {PRIZES.map((p) => {
           const w = view.winners[p.id];
@@ -143,12 +159,12 @@ function Prizes({ view, players }: { view: Pub; players: Player[] }) {
                     <Sticker id={wp?.avatar} size={28} /> {w.name}
                   </span>
                 ) : (
-                  <span className="block text-[clamp(0.75rem,1.6vh,1.1rem)] font-semibold text-ink/50">khula hai · {p.hint}</span>
+                  <span className="block text-[clamp(0.75rem,1.6vh,1.1rem)] font-semibold text-ink/50">open · {p.hint}</span>
                 )}
               </span>
               {w && (
                 <motion.span initial={{ scale: 1.8, opacity: 0, rotate: -20 }} animate={{ scale: 0.7, opacity: 1, rotate: -8 }} transition={spring.settle} className="-mr-[0.6vw]">
-                  <Stamp tone="leaf">Jeet</Stamp>
+                  <Stamp tone="leaf">Won</Stamp>
                 </motion.span>
               )}
             </motion.li>
@@ -175,7 +191,7 @@ function EventBanner({ view, now }: { view: Pub; now: number }) {
         >
           {ev.kind === "win" ? (
             <VerdictSlip tone="leaf" seed={ev.at % 97} tilt={-3}>
-              <span className="text-[clamp(1.6rem,5vh,3.8rem)] normal-case">{ev.text.replace(/^(.*) wins (.*)!$/, "$1 ne $2 jeet liya!")}</span>
+              <span className="text-[clamp(1.6rem,5vh,3.8rem)] normal-case">{ev.text}</span>
             </VerdictSlip>
           ) : (
             <span className={`cut rounded-cut bg-paper px-[2vw] py-[1.4vh] font-bold ${tv.lead}`}>{ev.text}</span>
@@ -193,8 +209,8 @@ function GameOver({ view, players }: { view: Pub; players: Player[] }) {
     <div className="grid min-h-0 grid-cols-[1.35fr_1fr] gap-[2.4vw]">
       <div className="grid min-h-0 grid-rows-[auto_1fr] gap-[2vh]">
         <div>
-          <TvLabel>Khel khatam</TvLabel>
-          <h2 className={`font-display font-extrabold ${tv.title}`}>{top && top.s > 0 ? `${top.p.name} jeet gaye!` : "Sab numbers ho gaye!"}</h2>
+          <TvLabel>Game over</TvLabel>
+          <h2 className={`font-display font-extrabold ${tv.title}`}>{top && top.s > 0 ? `${top.p.name} wins!` : "All numbers called!"}</h2>
         </div>
         <TvPodium rows={rows} color="color-mix(in srgb, #5b2a6e 30%, var(--paper))" className="h-[88%] min-h-0 self-end" />
       </div>
@@ -232,14 +248,14 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
           <EventBanner view={view} now={now} />
         </div>
       )}
-      {!spectator && !view.done && (
+      {!spectator && !view.done && view.claimUntil == null && (
         <div className="flex justify-end gap-3">
           <PaperButton onClick={() => act("next")}>
-            <SkipForward className="h-4 w-4" /> {view.autoCall > 0 ? "Abhi bulao" : "Call a number"}
+            <SkipForward className="h-4 w-4" /> {view.autoCall > 0 ? "Call now" : "Call a number"}
           </PaperButton>
           {view.autoCall > 0 && (
             <PaperButton tone="paper" onClick={() => act("pause")}>
-              {view.paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />} {view.paused ? "Chalu" : "Roko"}
+              {view.paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />} {view.paused ? "Resume" : "Pause"}
             </PaperButton>
           )}
         </div>

@@ -3,7 +3,7 @@ import { GAMES } from "@/games/catalog";
 import type { EmojiPuzzle } from "@/content/emoji-picture";
 import type { KbcNews, KbcQuestion } from "@/content/kbc";
 import type { Level } from "@/lib/types";
-import { isBottleTone } from "@/content/spin-bottle";
+import { normalizeTone } from "@/content/spin-bottle";
 import { validateBottleBatch } from "./bottle";
 import { randomId } from "@/lib/util";
 import { fallbackEmojiPuzzles } from "./fallbacks";
@@ -249,7 +249,7 @@ export function validateGeminiPayload(
     case "dare":
       return validateDare(raw);
     case "bottle-prompts":
-      return validateBottleBatch(raw, isBottleTone(tone) ? tone : "family");
+      return validateBottleBatch(raw, normalizeTone(tone) ?? "family");
     case "kbc-question":
       return validateKbcQuestions(raw, contextCount ?? 10);
     default:

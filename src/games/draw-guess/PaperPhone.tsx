@@ -13,7 +13,6 @@ import type { PhoneProps, Player } from "@/lib/types";
 import { PadCanvas, PadDrawing, type LiveInk } from "./pad";
 import {
   COLORS,
-  COLOR_NAMES,
   DRAWER_AWAY_SKIP,
   MAX_BATCH,
   MAX_STROKE_POINTS,
@@ -33,11 +32,15 @@ import {
   type Stroke,
 } from "./shared";
 import { usePadStrokes } from "./usePad";
+import { sharedPlaces } from "@/lib/results";
 
 const PENCIL = "#6b6258";
 const NOTE = "#fff3a8";
 
-const nameOf = (players: Player[], id: string | null) => players.find((p) => p.id === id)?.name ?? "Koi";
+/** Palette colour names as shown to players (same order as COLORS). */
+const COLOUR_LABELS = ["Black", "White", "Red", "Orange", "Yellow", "Green", "Blue", "Sky blue", "Purple", "Pink", "Brown", "Skin"];
+
+const nameOf = (players: Player[], id: string | null) => players.find((p) => p.id === id)?.name ?? "Someone";
 
 function ranked(players: Player[], scores: Record<string, number>) {
   return players
@@ -73,9 +76,9 @@ function TopBar({ view, players, me, onScores }: { view: Pub; players: Player[];
       <div className="flex min-w-0 items-center gap-2.5">
         {drawer && <Sticker id={drawer.avatar} size={36} tilt={-4} />}
         <div className="min-w-0">
-          <div className="font-display truncate text-p-lead font-extrabold leading-tight">{iDraw ? "Aapki baari!" : `${drawer?.name ?? "Koi"} ki baari`}</div>
+          <div className="font-display truncate text-p-lead font-extrabold leading-tight">{iDraw ? "Your turn!" : `${drawer?.name ?? "Someone"}’s turn`}</div>
           <div className="text-p-note font-semibold text-muted">
-            Baari {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
+            Turn {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
           </div>
         </div>
       </div>
@@ -185,7 +188,7 @@ function ViewerPage({ view, label }: { view: Pub; label: string }) {
   return (
     <>
       <PadDrawing items={items} label={label} className="h-full" />
-      {stale && <span className="absolute bottom-2 right-2 rounded-cut bg-paper/90 px-2 py-0.5 text-p-note font-semibold text-muted">Drawing aa rahi hai…</span>}
+      {stale && <span className="absolute bottom-2 right-2 rounded-cut bg-paper/90 px-2 py-0.5 text-p-note font-semibold text-muted">Drawing is coming…</span>}
       {mismatch && <VersionNote />}
     </>
   );
@@ -195,7 +198,7 @@ function ViewerPage({ view, label }: { view: Pub; label: string }) {
 function VersionNote() {
   return (
     <div role="status" className="absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-cut border-[1.5px] border-ink bg-paper px-3 py-2 text-center text-p-body font-semibold">
-      Game ka naya version aaya hai. Drawing dekhne ke liye page refresh karein.
+      A new version of the game is out. Refresh the page to see the drawing.
     </div>
   );
 }
@@ -235,7 +238,7 @@ function ToolButton({
       disabled={disabled}
       onClick={onClick}
       className={`press relative flex h-12 min-w-0 items-center justify-center rounded-cut border-[1.5px] disabled:opacity-35 ${
-        on ? "border-ink bg-turmeric shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/25 bg-paper"
+        on ? "border-ink bg-turmeric shadow-btn" : "border-ink/25 bg-paper"
       } ${danger ? "text-vermilion" : ""}`}
     >
       {children}
@@ -497,7 +500,7 @@ function DrawerPad({
           <button
             key={c}
             type="button"
-            aria-label={COLOR_NAMES[i]}
+            aria-label={COLOUR_LABELS[i]}
             aria-pressed={color === i}
             onClick={() => {
               setColor(i);
@@ -509,7 +512,7 @@ function DrawerPad({
             <span className="block h-9 w-9 rounded-full border-[1.5px] border-ink" style={{ background: c }} />
           </button>
         ))}
-        <div className="col-span-6 -mb-1 text-p-note font-semibold text-muted">{COLOR_NAMES[color]}</div>
+        <div className="col-span-6 -mb-1 text-p-note font-semibold text-muted">{COLOUR_LABELS[color]}</div>
       </div>
     ) : popup === "size" ? (
       <div role="group" aria-label="Line thickness" className="grid grid-cols-4 gap-2">
@@ -532,14 +535,14 @@ function DrawerPad({
       </div>
     ) : popup === "clear" ? (
       <div className="space-y-2">
-        <p className="font-display text-p-lead font-extrabold">Pakka saaf karein?</p>
-        <p className="-mt-1 text-p-body text-muted">Poora page mit jayega. Undo se wapas nahi aayega.</p>
+        <p className="font-display text-p-lead font-extrabold">Clear the whole page?</p>
+        <p className="-mt-1 text-p-body text-muted">Everything will be erased. Undo can’t bring it back.</p>
         <div className="grid grid-cols-2 gap-2">
           <PaperButton tone="paper" onClick={() => setPopup(null)}>
-            Rehne do
+            Keep it
           </PaperButton>
           <PaperButton tone="vermilion" onClick={clear}>
-            <Trash2 className="h-4 w-4" strokeWidth={2.4} /> Saaf karo
+            <Trash2 className="h-4 w-4" strokeWidth={2.4} /> Clear
           </PaperButton>
         </div>
       </div>
@@ -564,11 +567,11 @@ function DrawerPad({
             onPointerUp={up}
           >
             {!items.length && !touched && (
-              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-p-lead font-semibold text-ink/30">Yahan banao…</span>
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-p-lead font-semibold text-ink/30">Draw here…</span>
             )}
             {pageFull && (
               <div role="status" className="pointer-events-none absolute inset-x-2 top-3 rounded-cut border-[1.5px] border-vermilion bg-paper/95 px-2 py-1 text-center text-p-note font-bold">
-                Page bhar gaya! Undo karo ya page saaf karo.
+                Page is full! Undo or clear the page.
               </div>
             )}
           </PadCanvas>
@@ -605,7 +608,7 @@ function DrawerPad({
               <SizeDot w={width} color={ink} max={14} />
             </span>
           </ToolButton>
-          <ToolButton label={`Colour: ${COLOR_NAMES[color]}`} expanded={popup === "color"} onClick={() => setPopup(popup === "color" ? null : "color")}>
+          <ToolButton label={`Colour: ${COLOUR_LABELS[color]}`} expanded={popup === "color"} onClick={() => setPopup(popup === "color" ? null : "color")}>
             <span className="block h-7 w-7 rounded-full border-[1.5px] border-ink" style={{ background: ink }} />
           </ToolButton>
           <ToolButton
@@ -700,7 +703,7 @@ function MaskTiles({ mask, first }: { mask: string; first: string }) {
                 key={i}
                 aria-hidden
                 className={`font-display flex h-9 items-center justify-center text-p-title font-extrabold uppercase leading-none ${
-                  box ? `w-7 rounded-[6px] border-2 border-ink ${shown ? "bg-turmeric" : "bg-paper"} shadow-[1.5px_1.5px_0_0_var(--ink)]` : "w-3"
+                  box ? `w-7 rounded-[6px] border-2 border-ink ${shown ? "bg-turmeric" : "bg-paper"} shadow-btn` : "w-3"
                 }`}
               >
                 {shown}
@@ -709,7 +712,7 @@ function MaskTiles({ mask, first }: { mask: string; first: string }) {
           })}
         </div>
       ))}
-      <span className="rounded-full bg-ink px-2 py-0.5 text-p-note font-bold text-paper">{letters} akshar</span>
+      <span className="rounded-full bg-ink px-2 py-0.5 text-p-note font-bold text-paper">{letters} letters</span>
     </div>
   );
 }
@@ -726,12 +729,12 @@ function GuessTicker({ feed, players, correct }: { feed: FeedEntry[]; players: P
           return (
             <span key={feed.length - i} className={`flex min-w-0 shrink items-center gap-1 truncate ${i ? "opacity-60" : ""}`}>
               <b className="truncate">{p?.name ?? "?"}</b>
-              <span className="truncate">{f.text === null ? "bujh gaye!" : f.text}</span>
+              <span className="truncate">{f.text === null ? "got it!" : f.text}</span>
             </span>
           );
         })
       ) : (
-        <span className="truncate text-muted">Guesses yahan dikhenge…</span>
+        <span className="truncate text-muted">Guesses will show here…</span>
       )}
     </div>
   );
@@ -765,7 +768,7 @@ function GuessStrip({ tries, onSubmit }: { tries: number; onSubmit: (t: string) 
           id={id}
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, 40))}
-          placeholder="Kya hai yeh?"
+          placeholder="What is it?"
           autoComplete="off"
           autoCorrect="off"
           enterKeyHint="send"
@@ -790,7 +793,7 @@ const NOTE_TILT = [-3, 2, -1.5, 3, -2.5, 1.5];
 function GuessNotes({ view, players, me }: { view: Pub; players: Player[]; me: Player }) {
   const items = view.feed.slice(-6);
   if (!items.length) {
-    return <p className="text-p-body text-muted">{view.drawerId === me.id ? "Sabke guesses yahan dikhenge." : "Pehla guess aap karo!"}</p>;
+    return <p className="text-p-body text-muted">{view.drawerId === me.id ? "Everyone’s guesses will show here." : "Be the first to guess!"}</p>;
   }
   const base = view.feed.length - items.length;
   return (
@@ -811,7 +814,7 @@ function GuessNotes({ view, players, me }: { view: Pub; players: Player[]; me: P
             >
               <Sticker id={p?.avatar} size={22} />
               <span className="min-w-0 truncate">
-                <b>{p?.id === me.id ? "Aap" : (p?.name ?? "?")}</b> {ok ? "· Bujh liya!" : `· ${f.text}`}
+                <b>{p?.id === me.id ? "You" : (p?.name ?? "?")}</b> {ok ? "· Got it!" : `· ${f.text}`}
               </span>
               {ok && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={3} />}
             </motion.li>
@@ -862,22 +865,22 @@ function TurnResult({ view, players, me }: { view: Pub; players: Player[]; me: P
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Jawab tha</div>
+          <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">The word was</div>
           <div className="font-display text-p-title font-extrabold">{view.answer}</div>
         </div>
         <Stamp tone={view.correct.length ? "leaf" : "vermilion"} className="!text-p-lead -rotate-6">
-          {view.correct.length ? "Bujh gaye!" : "Koi nahi!"}
+          {view.correct.length ? "Guessed!" : "Nobody got it!"}
         </Stamp>
       </div>
       <p className={`text-p-body font-semibold ${myGain ? "text-leaf" : "text-muted"}`}>
-        {myGain ? `Shabash! +${myGain} points.` : iDrew ? "Kisi ne nahi bujha — agli baar thoda bada banao!" : "Is baar nahi. Agli baari aapki!"}
+        {myGain ? `Nice! +${myGain} points.` : iDrew ? "Nobody got it — draw a bit bigger next time!" : "Not this time. Get the next one!"}
       </p>
       {winners.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Points this turn">
           {winners.map((p) => (
             <li key={p.id} className="flex items-center gap-1.5 rounded-full border-[1.5px] border-line bg-card py-0.5 pl-0.5 pr-2.5 text-p-body font-bold">
               <Sticker id={p.avatar} size={28} />
-              {p.id === me.id ? "Aap" : p.name}
+              {p.id === me.id ? "You" : p.name}
               <span className="text-leaf">
                 +<CountUp from={0} to={view.gains[p.id] ?? 0} />
               </span>
@@ -898,11 +901,13 @@ function Crown() {
 }
 
 function ScoreList({ rows, meId, from = 0 }: { rows: { p: Player; s: number }[]; meId: string; from?: number }) {
+  // Places are worked out over the whole list, so a tie across the podium cut still shares a place.
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <ol className="divide-y-[1.5px] divide-line border-y-[1.5px] border-ink">
-      {rows.map(({ p, s }, i) => (
+      {rows.slice(from).map(({ p, s }, i) => (
         <li key={p.id} className="flex min-h-12 items-center gap-3 py-1.5">
-          <span className="w-6 text-right text-p-body font-bold text-muted tabular-nums">{from + i + 1}</span>
+          <span className="w-6 text-right text-p-body font-bold text-muted tabular-nums">{places[from + i]}</span>
           <Sticker id={p.avatar} size={32} />
           <span className={`min-w-0 flex-1 truncate text-p-lead font-bold ${p.id === meId ? "text-me-ink" : ""}`}>
             {p.name}
@@ -938,17 +943,17 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <div className="text-p-note font-bold uppercase tracking-[0.2em] text-muted">Saare page bhar gaye</div>
+        <div className="text-p-note font-bold uppercase tracking-[0.2em] text-muted">All pages done</div>
         <div className="relative mt-1 min-h-[5.75rem]">
           <AnimatePresence mode="wait" initial={false}>
             {announced ? (
               <motion.div key="winner" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.screen, ease: ease.out }}>
-                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "Aap jeet gaye!" : winner ? `Jeet: ${winner.p.name}!` : "Khel khatam!"}</h2>
-                <p className="mt-1 text-p-lead text-muted">{myPlace > 0 ? `Aap #${myPlace} — ${view.scores[me.id] ?? 0} points.` : "Thanks for watching."}</p>
+                <h2 className="text-p-show font-extrabold text-balance">{iWon ? "You win!" : winner ? `Winner: ${winner.p.name}!` : "Game over!"}</h2>
+                <p className="mt-1 text-p-lead text-muted">{myPlace > 0 ? `You came #${myPlace} — ${view.scores[me.id] ?? 0} points.` : "Thanks for watching."}</p>
               </motion.div>
             ) : (
               <motion.h2 key="wait" className="text-p-show font-extrabold" exit={{ opacity: 0, y: -8, transition: { duration: dur.screenExit, ease: ease.in } }}>
-                Sabse achha artist…?
+                And the best artist is…?
               </motion.h2>
             )}
           </AnimatePresence>
@@ -962,7 +967,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
                 {place === 1 && <Crown />}
                 <Sticker id={r.p.avatar} size={place === 1 ? 56 : 46} tilt={place === 1 ? -5 : place === 2 ? 4 : -3} />
                 <div className={`mt-1 w-full truncate text-center text-p-body font-bold ${r.p.id === me.id ? "text-me-ink" : ""}`}>{r.p.id === me.id ? "You" : r.p.name}</div>
-                <div className="mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "2px 0 0 0 var(--ink)" }}>
+                <div className="mt-1.5 flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-1.5" style={{ height: h, background: bg, boxShadow: "inset -2px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-1)" }}>
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />
                   <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
                 </div>
@@ -973,8 +978,8 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
           ),
         )}
       </div>
-      {rows.length > 3 && <ScoreList rows={rows.slice(3)} meId={me.id} from={3} />}
-      <p className="text-center text-p-body text-muted">{isHost ? "Agla game? Tap the home button at the top." : "Host agla game chun rahe hain…"}</p>
+      {rows.length > 3 && <ScoreList rows={rows} meId={me.id} from={3} />}
+      <p className="text-center text-p-body text-muted">{isHost ? "Next game? Tap the home button at the top." : "The host is picking the next game…"}</p>
     </div>
   );
 }
@@ -1049,12 +1054,12 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
   const timer =
     view.phase === "choosing" ? (
-      <TimeStrip deadline={view.deadline} total={20_000} now={now} label={iDraw ? "Chuno" : "Soch rahe"} />
+      <TimeStrip deadline={view.deadline} total={20_000} now={now} label={iDraw ? "Pick" : "Choosing"} />
     ) : view.phase === "drawing" ? (
-      <TimeStrip deadline={view.deadline} total={view.seconds * 1000} now={now} label={iDraw ? "Samay" : "Bana rahe"} />
+      <TimeStrip deadline={view.deadline} total={view.seconds * 1000} now={now} label={iDraw ? "Time" : "Drawing"} />
     ) : view.phase === "reveal" && view.revealUntil ? (
       <p className="flex h-7 items-center justify-end text-p-body font-semibold text-muted tabular-nums">
-        {view.turn + 1 >= view.totalTurns ? "Result" : "Agla page"} · {Math.max(0, Math.ceil((view.revealUntil - now) / 1000))}s
+        {view.turn + 1 >= view.totalTurns ? "Result" : "Next page"} · {Math.max(0, Math.ceil((view.revealUntil - now) / 1000))}s
       </p>
     ) : null;
 
@@ -1081,18 +1086,18 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
             {awayLeft !== null && (
               <div role="status" className="flex items-center gap-2 rounded-cut border-[1.5px] border-vermilion bg-card px-3 py-2 text-p-body font-semibold">
                 <WifiOff className="h-4 w-4 shrink-0 text-vermilion" />
-                {iDraw ? "Aapka phone offline tha." : `${drawerName} ka phone offline hai — ${awayLeft}s mein agli baari.`}
+                {iDraw ? "Your phone was offline." : `${drawerName}’s phone is offline — next turn in ${awayLeft}s.`}
               </div>
             )}
 
             {/* ---------- drawer: choose a word ---------- */}
             {view.phase === "choosing" && iDraw && (
               <section className="space-y-3" aria-label="Choose a word">
-                <h2 className="text-p-title font-extrabold">Kya banaoge?</h2>
-                <p className="-mt-2 text-p-body text-muted">Chupke se ek chit chuno. Drawing mein letters ya numbers nahi!</p>
+                <h2 className="text-p-title font-extrabold">What will you draw?</h2>
+                <p className="-mt-2 text-p-body text-muted">Secretly pick a chit. No letters or numbers in the drawing!</p>
                 <WordChits choices={priv?.choices ?? []} onPick={(i) => send("choose", i)} />
                 <div className="cut-soft mt-2 rounded-cut bg-card p-3">
-                  <div className="text-p-note font-bold uppercase tracking-[0.14em] text-muted">Yeh log guess karenge</div>
+                  <div className="text-p-note font-bold uppercase tracking-[0.14em] text-muted">These players will guess</div>
                   <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-2">
                     {players
                       .filter((p) => p.id !== me.id && p.id in view.scores)
@@ -1103,9 +1108,9 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                       ))}
                   </ul>
                   <ul className="mt-3 space-y-1 text-p-body text-ink/80">
-                    <li>· Bada aur simple banao — chhoti details baad mein.</li>
-                    <li>· Pehle shape, phir rang.</li>
-                    <li>· Jitna jaldi koi bujhe, utne zyada points dono ko.</li>
+                    <li>· Draw big and simple — small details later.</li>
+                    <li>· Shape first, then colour.</li>
+                    <li>· The sooner someone guesses, the more points you both get.</li>
                   </ul>
                 </div>
               </section>
@@ -1121,7 +1126,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                 header={
                   <div className="flex items-center gap-2">
                     <div className="cut min-w-0 flex-1 -rotate-1 rounded-cut bg-turmeric px-2.5 py-1">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em]">Banao</span>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.14em]">Draw</span>
                       <div className="font-display truncate text-p-title font-extrabold leading-tight">{priv?.word ?? "…"}</div>
                     </div>
                     <DrawClock deadline={view.deadline} total={view.seconds * 1000} now={now} />
@@ -1148,8 +1153,8 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                       <motion.span animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
                         <Pencil className="h-10 w-10 text-muted" strokeWidth={2} />
                       </motion.span>
-                      <p className="font-display text-p-lead font-extrabold">{drawerName} chit chun rahe hain…</p>
-                      <p className="text-p-body text-muted">Taiyaar raho — jaldi guess karne pe zyada points!</p>
+                      <p className="font-display text-p-lead font-extrabold">{drawerName} is picking a chit…</p>
+                      <p className="text-p-body text-muted">Get ready — faster guesses score more!</p>
                     </div>
                   ) : (
                     <ViewerPage view={view} label={view.phase === "reveal" ? `${drawerName}'s drawing of ${view.answer}` : `${drawerName}'s drawing`} />
@@ -1166,7 +1171,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                   ) : (
                     <GuessStrip tries={myWrong} onSubmit={(t) => send("guess", t)} />
                   ))}
-                {view.phase === "drawing" && got && <p className="-mt-1 text-p-body font-semibold text-muted">Shh… baaki log abhi soch rahe hain.</p>}
+                {view.phase === "drawing" && got && <p className="-mt-1 text-p-body font-semibold text-muted">Shh… others are still thinking.</p>}
                 {view.phase === "reveal" && <TurnResult view={view} players={players} me={me} />}
               </section>
             )}
@@ -1174,7 +1179,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
             {view.phase === "drawing" && !iDraw && (
               <section aria-label="Guesses" className="space-y-2">
                 <h3 className="text-p-note font-bold uppercase tracking-[0.14em] text-muted">
-                  Guesses · {view.correct.length} bujh gaye
+                  Guesses · {view.correct.length} got it
                 </h3>
                 <GuessNotes view={view} players={players} me={me} />
               </section>
@@ -1182,15 +1187,15 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
             {isHost && (
               <section aria-label="Host controls" className="mt-2 border-t-[1.5px] border-dashed border-ink/40 pt-3">
-                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</h3>
+                <h3 className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</h3>
                 {view.phase === "reveal" ? (
                   <PaperButton className="w-full" onClick={() => hostAct("next")}>
-                    <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {view.turn + 1 >= view.totalTurns ? "Result dikhao" : "Agli baari"}
+                    <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {view.turn + 1 >= view.totalTurns ? "Show result" : "Next turn"}
                   </PaperButton>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
                     <PaperButton tone="paper" disabled={view.phase !== "drawing"} onClick={() => hostAct("reveal")}>
-                      <Eye className="h-4 w-4" strokeWidth={2.4} /> Jawab dikhao
+                      <Eye className="h-4 w-4" strokeWidth={2.4} /> Reveal
                     </PaperButton>
                     <PaperButton
                       tone={confirmSkip ? "vermilion" : "paper"}
@@ -1199,7 +1204,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                         else setConfirmSkip(true);
                       }}
                     >
-                      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {confirmSkip ? "Pakka skip?" : "Baari skip karo"}
+                      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {confirmSkip ? "Sure, skip?" : "Skip turn"}
                     </PaperButton>
                   </div>
                 )}
@@ -1209,7 +1214,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         )}
       </AnimatePresence>
 
-      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Ab tak ke points">
+      <PaperSheet open={showScores} onClose={() => setShowScores(false)} title="Scores so far">
         <ScoreList rows={ranked(players, view.scores)} meId={me.id} />
       </PaperSheet>
     </MotionConfig>

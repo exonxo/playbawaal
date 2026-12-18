@@ -3,6 +3,8 @@ import { HOST_ID, type ControllerProps, type GameModule, type Player } from "@/l
 import { Phone } from "./PaperPhone";
 import { TvScreen } from "./TvScreen";
 import {
+  addPlayer,
+  isPunoColor,
   newGame,
   privForPlayer,
   reduceDraw,
@@ -14,7 +16,7 @@ import {
   reduceTimeout,
   type PunoState,
 } from "./rules";
-import type { Priv, Pub, PunoColor } from "./shared";
+import type { Priv, Pub } from "./shared";
 import { TURN_MS } from "./shared";
 
 export type { Pub, Priv } from "./shared";
@@ -69,21 +71,20 @@ const puno: GameModule<PunoState, Pub, Priv, Record<string, never>> = {
     );
   },
   onPlayerJoin(s, p) {
-    if (s.phase !== "playing" || p.id in s.hands) return s;
-    return { ...s, seats: [...s.seats, { playerId: p.id }], hands: { ...s.hands, [p.id]: [] } };
+    return addPlayer(s, p.id);
   },
   reduce(s, a, { now, players }) {
     const names = (id: string) => nameOf(players, id);
     if (a.playerId === HOST_ID) return s;
     if (a.type === "play") {
-      const payload = a.payload as { cardId: string; wildColor?: PunoColor } | undefined;
-      if (!payload?.cardId) return s;
-      return reducePlay(s, a.playerId, payload.cardId, payload.wildColor ?? null, now, names);
+      const payload = a.payload as { cardId?: unknown; wildColor?: unknown } | undefined;
+      if (!payload || typeof payload.cardId !== "string" || !payload.cardId) return s;
+      return reducePlay(s, a.playerId, payload.cardId, isPunoColor(payload.wildColor) ? payload.wildColor : null, now, names);
     }
     if (a.type === "jump") {
-      const payload = a.payload as { cardId: string; wildColor?: PunoColor } | undefined;
-      if (!payload?.cardId) return s;
-      return reduceJump(s, a.playerId, payload.cardId, payload.wildColor ?? null, now, names);
+      const payload = a.payload as { cardId?: unknown; wildColor?: unknown } | undefined;
+      if (!payload || typeof payload.cardId !== "string" || !payload.cardId) return s;
+      return reduceJump(s, a.playerId, payload.cardId, isPunoColor(payload.wildColor) ? payload.wildColor : null, now, names);
     }
     if (a.type === "draw") return reduceDraw(s, a.playerId, now, names);
     if (a.type === "pass") return reducePass(s, a.playerId, now);
@@ -99,8 +100,8 @@ const puno: GameModule<PunoState, Pub, Priv, Record<string, never>> = {
     if (s.phase !== "playing") return s;
     const pid = s.seats[s.turn]?.playerId;
     if (!pid) return s;
-    const p = players.find((x) => x.id === pid);
-    if (p && !p.connected) return s;
+    // A player whose phone is offline is played for when their time runs out, like anyone who doesn't move:
+    // otherwise one dead phone stops the whole table.
     return reduceTimeout(s, now, (id) => nameOf(players, id));
   },
   publicView(s) {

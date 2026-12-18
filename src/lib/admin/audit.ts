@@ -46,6 +46,7 @@ export const ACTIONS = [
   "user.delete",
   "rule.add",
   "rule.set_active",
+  "rule.set_scope",
   "rule.delete",
   "policy.set",
   "report.resolve",

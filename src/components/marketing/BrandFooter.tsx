@@ -26,7 +26,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
   {
     title: "How it works",
     links: [
-      { href: "/#how", label: "Teen steps" },
+      { href: "/#how", label: "Three steps" },
       { href: "/host", label: "Start a BAWAAL" },
       { href: "/join", label: "Join a party" },
     ],

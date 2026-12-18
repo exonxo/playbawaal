@@ -163,7 +163,7 @@ const antakshari: GameModule<State, Pub, undefined, Options> = {
           return s.phase === "judging" || s.phase === "challenged" ? accept(s, now) : s;
         case "reject":
           return s.phase === "judging" || s.phase === "challenged"
-            ? startTurn({ ...s, lastEvent: { text: "Nahi chalega — try another song!", at: now, kind: "reject", team: s.turn } }, now)
+            ? startTurn({ ...s, lastEvent: { text: "Doesn’t count — try another song!", at: now, kind: "reject", team: s.turn } }, now)
             : s;
         case "letter": {
           const l = String(a.payload ?? "").toUpperCase();
@@ -192,7 +192,7 @@ const antakshari: GameModule<State, Pub, undefined, Options> = {
               ...s,
               turn: other(s.turn),
               letter: pick(START_LETTERS.filter((l) => l !== s.letter)),
-              lastEvent: { text: `Turn skipped — ${TEAM_NAMES[other(s.turn)]} ki baari`, at: now, kind: "skip", team: other(s.turn) },
+              lastEvent: { text: `Turn skipped — ${TEAM_NAMES[other(s.turn)]}’s turn`, at: now, kind: "skip", team: other(s.turn) },
             },
             now,
           );
@@ -247,7 +247,7 @@ const antakshari: GameModule<State, Pub, undefined, Options> = {
           ...s,
           turn: other(s.turn),
           letter: s.phase === "next-letter" ? pick(START_LETTERS) : s.letter,
-          lastEvent: { text: `${TEAM_NAMES[s.turn]} offline — ${TEAM_NAMES[other(s.turn)]} ki baari`, at: now, kind: "skip", team: other(s.turn) },
+          lastEvent: { text: `${TEAM_NAMES[s.turn]} offline — ${TEAM_NAMES[other(s.turn)]}’s turn`, at: now, kind: "skip", team: other(s.turn) },
         };
         return startTurn(next, now);
       }

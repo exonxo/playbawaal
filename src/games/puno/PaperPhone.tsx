@@ -28,7 +28,7 @@ import { fanSpring, pileSpring, slapSpring, snapSpring } from "./springs";
 import type { Priv, Pub, PunoColor } from "./shared";
 import { TURN_MS } from "./shared";
 
-const nameOf = (players: Player[], id: string) => players.find((p) => p.id === id)?.name ?? "Khiladi";
+const nameOf = (players: Player[], id: string) => players.find((p) => p.id === id)?.name ?? "Player";
 
 const TABLE_GRID: CSSProperties = {
   backgroundColor: "var(--bg-2)",
@@ -122,7 +122,7 @@ function DiscardSpread({
       {drop !== "none" && (
         <div
           aria-hidden
-          className={`absolute -inset-3 z-0 rounded-[26px] border-[3px] border-dashed ${drop === "hot" ? "border-ink bg-turmeric/45" : "border-ink/45 bg-turmeric/15"}`}
+          className={`absolute -inset-3 z-0 rounded-[26px] border-2 border-dashed shadow-well ${drop === "hot" ? "border-ink/70 bg-turmeric/40" : "border-ink/30 bg-turmeric/12"}`}
         />
       )}
       {layers.map((c, i) => {
@@ -152,8 +152,8 @@ function DiscardSpread({
       </motion.div>
       {slap && <Dust key={`dust-${top.id}`} />}
       {drop === "hot" && (
-        <span className="absolute -top-9 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap border-[2px] border-ink bg-paper px-2 py-0.5 font-display text-[11px] font-extrabold uppercase">
-          Yahan chhodo
+        <span className="cut absolute -top-9 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper px-2.5 py-0.5 font-display text-[11px] font-extrabold uppercase">
+          Drop here
         </span>
       )}
     </motion.div>
@@ -169,9 +169,9 @@ function TurnSticker({ myTurn }: { myTurn: boolean }) {
       initial={reduce ? { opacity: 0 } : { rotate: -18, scale: 0.7, opacity: 0 }}
       animate={reduce ? { opacity: 1 } : { rotate: -7, scale: 1, opacity: 1 }}
       transition={slapSpring}
-      className="absolute right-2 top-2 z-30 border-[3px] border-ink bg-vermilion px-3 py-1.5 font-display text-xs font-extrabold uppercase tracking-wide text-ink shadow-[5px_5px_0_0_var(--ink)]"
+      className="lit absolute right-2 top-2 z-30 rounded-btn border-[1.5px] border-edge-strong bg-vermilion px-3 py-1.5 font-display text-xs font-extrabold uppercase tracking-wide text-paper"
     >
-      Aapki baari!
+      Your turn!
     </motion.div>
   );
 }
@@ -184,7 +184,7 @@ function StackBadge({ total }: { total: number }) {
       initial={reduce ? undefined : { scale: 0.5, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={slapSpring}
-      className="absolute bottom-2 right-[18%] z-30 border-[3px] border-ink bg-vermilion px-2.5 py-1 font-display text-xs font-extrabold uppercase text-paper shadow-[4px_4px_0_0_var(--ink)]"
+      className="lit absolute bottom-2 right-[18%] z-30 rounded-full border-[1.5px] border-edge-strong bg-vermilion px-3 py-1 font-display text-xs font-extrabold uppercase text-paper"
     >
       +{total}
     </motion.div>
@@ -224,12 +224,12 @@ function PlayTable({
       <Sparkle className="absolute right-[38%] top-1 z-20 text-ink opacity-80" />
       <TurnSticker myTurn={myTurn} />
       {!myTurn && (
-        <div className="absolute right-2 top-2 z-20 max-w-[44%] border-[3px] border-ink bg-paper px-2 py-1 text-right font-display text-[11px] font-extrabold uppercase leading-tight shadow-[4px_4px_0_0_var(--ink)]">
-          {turnName} ki baari
+        <div className="cut absolute right-2 top-2 z-20 max-w-[44%] rounded-cut bg-paper px-2.5 py-1 text-right font-display text-[11px] font-extrabold uppercase leading-tight">
+          {turnName}’s turn
         </div>
       )}
       <div
-        className={`absolute left-2 top-9 z-20 flex min-h-[26px] items-center border-[3px] border-ink px-2 py-0.5 font-display text-[11px] font-extrabold tabular-nums shadow-[3px_3px_0_0_var(--ink)] ${
+        className={`cut absolute left-2 top-9 z-20 flex min-h-[26px] items-center rounded-full px-2.5 py-0.5 font-display text-[11px] font-extrabold tabular-nums ${
           left <= 5 ? "bg-vermilion text-paper" : "bg-paper text-ink"
         }`}
         role="timer"
@@ -239,12 +239,12 @@ function PlayTable({
       <div
         className="absolute left-2 top-[4.25rem] z-20 flex items-center gap-1 rounded-full bg-ink/10 py-1 pl-1.5 pr-2.5 font-display text-[11px] font-extrabold uppercase tracking-wider text-ink/75"
         role="img"
-        aria-label={view.direction === 1 ? "Chaal seedhi" : "Chaal ulti"}
+        aria-label={view.direction === 1 ? "Play goes forward" : "Play is reversed"}
       >
         <motion.span animate={{ scaleX: view.direction === 1 ? 1 : -1 }} transition={snapSpring} className="flex">
           <RotateCw className="h-3.5 w-3.5" strokeWidth={3} />
         </motion.span>
-        {view.direction === 1 ? "Seedha" : "Ulta"}
+        {view.direction === 1 ? "Forward" : "Reversed"}
       </div>
       <AnimatePresence mode="wait">
         {noteVisible && noteText && (
@@ -253,7 +253,7 @@ function PlayTable({
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            className="pointer-events-none absolute left-1/2 top-[34%] z-40 max-w-[90%] -translate-x-1/2 border-[3px] border-ink bg-card px-2 py-1 text-center font-display text-[11px] font-extrabold uppercase shadow-[3px_3px_0_0_var(--ink)]"
+            className="surface pointer-events-none absolute left-1/2 top-[34%] z-40 max-w-[90%] -translate-x-1/2 !rounded-cut px-2.5 py-1 text-center font-display text-[11px] font-extrabold uppercase"
           >
             {noteText}
           </motion.div>
@@ -288,7 +288,7 @@ function PlayerFooter({
   countPulse: string | null;
 }) {
   return (
-    <footer data-testid="puno-footer" className="relative z-[400] mt-auto shrink-0 border-t-[3px] border-ink bg-ink px-1.5 py-1.5">
+    <footer data-testid="puno-footer" className="relative z-[400] mt-auto shrink-0 border-t-[1.5px] border-edge bg-bg-2 px-1.5 py-1.5 shadow-[0_-6px_14px_-10px_rgb(var(--shadow-rgb)/0.4)]">
       <div
         className="grid gap-1"
         style={{ gridTemplateColumns: `repeat(${Math.max(1, seats.length)}, minmax(0, 1fr))` }}
@@ -302,8 +302,8 @@ function PlayerFooter({
             <div
               key={s.playerId}
               ref={(el) => setChipRef(s.playerId, el)}
-              className={`relative flex min-w-0 items-center gap-1 rounded-md border-[2px] bg-paper px-1 py-1 ${
-                s.playerId === meId ? "border-ink ring-1 ring-ink/20" : on ? "border-turmeric shadow-[0_0_0_1px_var(--turmeric)]" : "border-paper"
+              className={`relative flex min-w-0 items-center gap-1 rounded-cut border-[1.5px] bg-paper px-1 py-1 shadow-card ${
+                s.playerId === meId ? "border-edge-strong" : on ? "border-turmeric ring-2 ring-turmeric/60" : "border-edge"
               }`}
             >
               <MiniCardBack className="!h-7 !w-5" />
@@ -319,7 +319,7 @@ function PlayerFooter({
                 </motion.div>
               </div>
               {(oneLeft || catchMe) && (
-                <span className="absolute -top-2 right-0 border border-ink bg-turmeric px-1 text-[7px] font-extrabold uppercase text-ink">Ek!</span>
+                <span className="lit absolute -top-2 right-0 rounded-full border border-edge-strong bg-turmeric px-1.5 text-[7px] font-extrabold uppercase text-[#1e1a17]">Ek!</span>
               )}
             </div>
           );
@@ -333,7 +333,7 @@ function ColorPicker({ open, onPick, onClose }: { open: boolean; onPick: (c: Pun
   const colors: PunoColor[] = ["haldi", "sindoor", "mehndi", "neel"];
   const reduce = useReducedMotion();
   return (
-    <PaperSheet open={open} onClose={onClose} title="RANG CHUNO">
+    <PaperSheet open={open} onClose={onClose} title="PICK A COLOUR">
       <motion.div
         initial={reduce ? undefined : { y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -625,8 +625,8 @@ export function Phone({ view, priv, me, players, send, now }: PhoneProps<Pub, Pr
   useOnChange(view.lastPlay?.id ?? 0, () => {
     const lp = view.lastPlay;
     if (!lp?.swapWith) return;
-    if (lp.playerId === me.id) setHint({ text: `Patte badle! Ab ${nameOf(players, lp.swapWith)} ke patte tere paas`, at: now });
-    else if (lp.swapWith === me.id) setHint({ text: `${nameOf(players, lp.playerId)} ne Rishtedaar khela — tere patte badal gaye!`, at: now });
+    if (lp.playerId === me.id) setHint({ text: `Hands swapped! You now have ${nameOf(players, lp.swapWith)}’s cards`, at: now });
+    else if (lp.swapWith === me.id) setHint({ text: `${nameOf(players, lp.playerId)} played Rishtedaar — your hand was swapped!`, at: now });
     if (lp.playerId === me.id || lp.swapWith === me.id) vibrate([40, 60, 40]);
   });
 
@@ -902,11 +902,11 @@ export function Phone({ view, priv, me, players, send, now }: PhoneProps<Pub, Pr
   const rejectCard = (cardId: string) => {
     const text = !myTurn
       ? jumpable.size
-        ? "Jump sirf bilkul same patte se"
-        : `Abhi ${turnName} ki baari hai`
+        ? "You can only jump in with the exact same card"
+        : `It’s ${turnName}’s turn`
       : view.stackPending
-        ? `+${view.stackTotal} chal raha hai — Do Le / Chaar Le daalo ya deck se lo`
-        : "Ye nahi chalega — rang ya number milao";
+        ? `+${view.stackTotal} stacked — play Do Le / Chaar Le or draw from the deck`
+        : "That won’t work — match the colour or number";
     setShake({ id: cardId, at: now });
     setHint({ text, at: now });
     vibrate(40);
@@ -955,7 +955,7 @@ export function Phone({ view, priv, me, players, send, now }: PhoneProps<Pub, Pr
                 variant="turmeric"
                 onClick={() => playCard(pickedCard.id, cardEls.current.get(pickedCard.id) ?? null)}
               >
-                Phenko ↑ {cardLabel(pickedCard)}
+                Throw ↑ {cardLabel(pickedCard)}
               </NeoButton>
             )}
             {canPass && (
@@ -980,7 +980,7 @@ export function Phone({ view, priv, me, players, send, now }: PhoneProps<Pub, Pr
             )}
             {!drag && !pickedCard && !canPass && !ekGlow && !catchTarget && !hintVisible && (myTurn || jumpReady) && (
               <p className="w-full text-center font-display text-xs font-extrabold text-ink/70">
-                {myTurn ? "Patta kheench ke dher pe chhodo · ya deck se lo" : "Same patta hai? Kheench ke dher pe daalo — jump!"}
+                {myTurn ? "Drag a card onto the pile · or draw from the deck" : "Same card? Drag it onto the pile — jump in!"}
               </p>
             )}
           </div>
@@ -1019,7 +1019,7 @@ export function Phone({ view, priv, me, players, send, now }: PhoneProps<Pub, Pr
                     hidden={hiddenCards.has(card.id)}
                     shaking={shake?.id === card.id && now - shake.at < 600}
                     shellRef={shellRef}
-                    label={`${cardLabel(card)}${can ? "" : ", abhi nahi chalega"}`}
+                    label={`${cardLabel(card)}${can ? "" : ", can’t play now"}`}
                     onTap={() => {
                       if (picked === card.id) playCard(card.id, cardEls.current.get(card.id) ?? null);
                       else setPicked(card.id);

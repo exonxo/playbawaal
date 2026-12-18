@@ -8,8 +8,19 @@ import { PaperButton, Sticker } from "@/components/paper/Paper";
 import { celebrate } from "@/lib/celebrate";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
-import { COLORS, HOME, LANES, LOOP, SAFE, START, YARD, YARD_SPOTS, tokenXY, type Color } from "./board";
-import { COLOR_NAME, INK_OF, ON_INK, TURN_MS, landing, placeLabel, type Pub } from "./helpers";
+import { COLORS, HOME, LANES, LAST_LOOP, LOOP, SAFE, START, YARD, YARD_SPOTS, tokenXY, type Color } from "./board";
+import { INK_OF, ON_INK, TURN_MS, landing, type Pub } from "./helpers";
+
+/** Colour names as shown to players. */
+export const COLOUR_LABEL: Record<Color, string> = { red: "Red", green: "Green", yellow: "Yellow", blue: "Blue" };
+
+/** Where a piece is, in words. */
+function placeLabel(p: number): string {
+  if (p === YARD) return "the yard";
+  if (p >= HOME) return "home";
+  if (p > LAST_LOOP) return `home lane ${p - LAST_LOOP}/5`;
+  return `square ${p + 1}`;
+}
 
 const INK = "#1e1a17";
 const PAPER = "#fffdf8";
@@ -17,7 +28,7 @@ const BOARD = "#fbf3e1";
 
 type Tokens = Pub["tokens"];
 
-const nameOf = (players: Player[], id: string | undefined) => players.find((p) => p.id === id)?.name ?? "Koi";
+const nameOf = (players: Player[], id: string | undefined) => players.find((p) => p.id === id)?.name ?? "Someone";
 
 /* ------------------------------------------------------------------ */
 /* Pieces hop square by square                                          */
@@ -153,7 +164,7 @@ export function PaperBoard({
               {turn && <rect x={ox + 1.05} y={oy + 1.05} width={3.9} height={3.9} rx={0.3} fill="none" stroke={INK} strokeWidth={0.08} strokeDasharray="0.28 0.16" className="ludo-pulse" />}
               {seat && (
                 <text x={ox + 3} y={oy + 5.62} textAnchor="middle" fontSize={0.52} fontWeight={800} fill={ON_INK[c]} style={{ fontFamily: "var(--font-display)" }}>
-                  {mine ? "Aap" : nameOf(players, seat.playerId).slice(0, 10)}
+                  {mine ? "You" : nameOf(players, seat.playerId).slice(0, 10)}
                 </text>
               )}
             </g>
@@ -225,7 +236,7 @@ export function PaperBoard({
               fill="transparent"
               role="button"
               tabIndex={0}
-              aria-label={`Goti ${t.idx + 1} chalao, ${placeLabel(view.tokens[t.color]![t.idx])} se`}
+              aria-label={`Move piece ${t.idx + 1} from ${placeLabel(view.tokens[t.color]![t.idx])}`}
               className="cursor-pointer focus:outline-none"
               onClick={() => onPick(t.idx)}
               onKeyDown={(e) => {
@@ -278,7 +289,7 @@ export function PaperDice({ value, rollId, size = 76 }: { value: number | null; 
       height={size}
       className="block shrink-0"
       role="img"
-      aria-label={value ? `Dice: ${value}` : "Dice abhi ghooma nahi"}
+      aria-label={value ? `Dice: ${value}` : "Dice not rolled yet"}
       initial={rollId ? { rotate: -220, scale: 0.55, y: -18 } : false}
       animate={{ rotate: rollId % 2 ? 6 : -5, scale: 1, y: 0, transition: spring.settle }}
     >
@@ -322,14 +333,14 @@ export function TurnBanner({ view, players, meId, now }: { view: Pub; players: P
         <div className="min-w-0 flex-1">
           {mine ? (
             <>
-              <div className="font-display text-p-title font-extrabold leading-none">Aapki baari!</div>
-              <div className="mt-1 text-p-body font-semibold opacity-90">{view.phase === "roll" ? "Dice ghumao" : `${view.dice} aaya — goti chuno`}</div>
+              <div className="font-display text-p-title font-extrabold leading-none">Your turn!</div>
+              <div className="mt-1 text-p-body font-semibold opacity-90">{view.phase === "roll" ? "Roll the dice" : `You rolled ${view.dice} — pick a piece`}</div>
             </>
           ) : (
             <>
-              <div className="font-display text-p-lead font-extrabold leading-tight">{who} ki baari</div>
+              <div className="font-display text-p-lead font-extrabold leading-tight">{who}’s turn</div>
               <div className="text-p-body text-muted">
-                {offline ? "Phone offline hai — thodi der mein skip hoga" : view.phase === "roll" ? "Dice ghoom raha hai…" : `${view.dice} aaya — goti chun rahe hain…`}
+                {offline ? "Phone offline — skipping soon" : view.phase === "roll" ? "Rolling…" : `Rolled ${view.dice} — picking a piece…`}
               </div>
             </>
           )}
@@ -343,7 +354,7 @@ export function TurnBanner({ view, players, meId, now }: { view: Pub; players: P
       </div>
       <div
         role="timer"
-        aria-label={mine ? `Aapke paas ${secs} second` : `${who} ke paas ${secs} second`}
+        aria-label={mine ? `You have ${secs} seconds` : `${who} has ${secs} seconds`}
         className="mt-2.5 h-2 overflow-hidden rounded-full border-[1.5px]"
         style={{ borderColor: mine ? ON_INK[seat.color] : INK }}
       >
@@ -366,7 +377,7 @@ export function TurnBanner({ view, players, meId, now }: { view: Pub; players: P
 
 export function Seats({ view, players, meId }: { view: Pub; players: Player[]; meId: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-2" aria-label="Khiladi">
+    <ul className="grid grid-cols-2 gap-2" aria-label="Players">
       {view.seats.map((s, i) => {
         const p = players.find((x) => x.id === s.playerId);
         const home = view.tokens[s.color]!.filter((t) => t >= HOME).length;
@@ -375,13 +386,13 @@ export function Seats({ view, players, meId }: { view: Pub; players: Player[]; m
         return (
           <li
             key={s.color}
-            className={`flex min-h-12 items-center gap-2 rounded-cut border-[1.5px] bg-paper px-2 py-1.5 ${turn ? "border-ink shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15"} ${p?.connected === false ? "opacity-45" : ""}`}
+            className={`flex min-h-12 items-center gap-2 rounded-cut border-[1.5px] bg-paper px-2 py-1.5 ${turn ? "border-ink shadow-card" : "border-ink/15"} ${p?.connected === false ? "opacity-45" : ""}`}
           >
-            <span className="h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOR_NAME[s.color]} />
+            <span className="h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOUR_LABEL[s.color]} />
             <Sticker id={p?.avatar} size={26} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-p-body font-bold leading-tight">{s.playerId === meId ? "Aap" : nameOf(players, s.playerId)}</span>
-              <span className="flex items-center gap-0.5" aria-label={`${home} of 4 ghar`}>
+              <span className="block truncate text-p-body font-bold leading-tight">{s.playerId === meId ? "You" : nameOf(players, s.playerId)}</span>
+              <span className="flex items-center gap-0.5" aria-label={`${home} of 4 home`}>
                 {[0, 1, 2, 3].map((k) => (
                   <span key={k} className="h-1.5 w-3 rounded-full border border-ink/40" style={{ background: k < home ? INK_OF[s.color] : "transparent" }} />
                 ))}
@@ -407,8 +418,8 @@ export function Podium({ view, players, meId }: { view: Pub; players: Player[]; 
   const iWon = order[0] === meId;
   return (
     <motion.section {...screenIn} aria-label="Game over" className="cut rounded-soft bg-paper p-4 text-center">
-      <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Yatra poori</div>
-      <h2 className="mt-0.5 text-p-title font-extrabold">{iWon ? "Wah! Aap jeet gaye!" : `${nameOf(players, order[0])} jeet gaye!`}</h2>
+      <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Journey complete</div>
+      <h2 className="mt-0.5 text-p-title font-extrabold">{iWon ? "You win!" : `${nameOf(players, order[0])} wins!`}</h2>
       <div className="mt-5 flex items-end justify-center gap-2">
         {top.map((id, i) => {
           if (!id) return <div key={i} className="w-24" />;
@@ -423,7 +434,7 @@ export function Podium({ view, players, meId }: { view: Pub; players: Player[]; 
             >
               {i === 1 && <Crown className="mb-1 h-6 w-6" style={{ color: "var(--turmeric-ink)" }} />}
               <Sticker id={p?.avatar} size={i === 1 ? 52 : 42} />
-              <div className="mt-1 max-w-full truncate text-p-body font-bold">{id === meId ? "Aap" : nameOf(players, id)}</div>
+              <div className="mt-1 max-w-full truncate text-p-body font-bold">{id === meId ? "You" : nameOf(players, id)}</div>
               <div
                 className="cut mt-1 flex w-full items-start justify-center rounded-t-cut pt-1.5 font-display text-p-title font-extrabold"
                 style={{ height: heights[i], background: seat ? INK_OF[seat.color] : PAPER, color: seat ? ON_INK[seat.color] : INK }}
@@ -440,7 +451,7 @@ export function Podium({ view, players, meId }: { view: Pub; players: Player[]; 
             <li key={id} className="flex min-h-11 items-center gap-2 text-p-body">
               <span className="font-display w-6 font-extrabold text-muted">{k + 4}</span>
               <Sticker id={players.find((x) => x.id === id)?.avatar} size={26} />
-              <span className="font-semibold">{id === meId ? "Aap" : nameOf(players, id)}</span>
+              <span className="font-semibold">{id === meId ? "You" : nameOf(players, id)}</span>
             </li>
           ))}
         </ul>
@@ -471,7 +482,7 @@ function SkipButton({ onSkip }: { onSkip: () => void }) {
         } else setArmed(true);
       }}
     >
-      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {armed ? "Pakka? Dobara tap karo" : "Baari skip karo"}
+      <SkipForward className="h-4 w-4" strokeWidth={2.4} /> {armed ? "Sure? Tap again" : "Skip turn"}
     </PaperButton>
   );
 }
@@ -529,37 +540,37 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
   const note = view.note && now - view.note.at < 5000 ? view.note : null;
 
   const moveSection = (
-          <section aria-label="Aapki chaal" className="cut rounded-soft bg-paper p-3">
+          <section aria-label="Your move" className="cut rounded-soft bg-paper p-3">
             {view.phase === "roll" ? (
               <div className="flex items-center gap-4">
-                <button type="button" onClick={() => send("roll")} aria-label="Dice ghumao" className="press rounded-soft">
+                <button type="button" onClick={() => send("roll")} aria-label="Roll the dice" className="press rounded-soft">
                   <PaperDice value={view.dice} rollId={view.rollId} />
                 </button>
                 <div className="min-w-0 flex-1">
                   <PaperButton size="lg" className="w-full" onClick={() => send("roll")}>
-                    <Dices className="h-5 w-5" strokeWidth={2.4} /> Dice ghumao
+                    <Dices className="h-5 w-5" strokeWidth={2.4} /> Roll the dice
                   </PaperButton>
-                  <p className="mt-1.5 text-p-note text-muted">6 aaye to goti bahar nikalti hai.</p>
+                  <p className="mt-1.5 text-p-note text-muted">Roll a 6 to bring a piece out.</p>
                 </div>
               </div>
             ) : (
               <div className="flex items-start gap-3">
                 <PaperDice value={view.dice} rollId={view.rollId} size={64} />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-p-body font-semibold">Kaunsi goti chalaoge?</p>
+                  <p className="text-p-body font-semibold">Which piece will you move?</p>
                   {choices.map((i) => (
                     <PaperButton key={i} tone="turmeric" size="lg" className="w-full !justify-start !gap-3 !px-3 text-left" onClick={() => send("move", i)}>
                       <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-p-lead font-extrabold shadow-[1.5px_1.5px_0_0_var(--ink)]"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-p-lead font-extrabold shadow-btn"
                         style={{ background: INK_OF[seat!.color], color: ON_INK[seat!.color] }}
                         aria-hidden
                       >
                         {i + 1}
                       </span>
                       <span className="min-w-0 flex-1 leading-tight">
-                        <span className="block">Goti {i + 1}</span>
+                        <span className="block">Piece {i + 1}</span>
                         <span className="block text-p-note font-semibold opacity-80">
-                          {myTokens[i] === YARD ? "Yard se bahar nikalo" : `${placeLabel(myTokens[i])} → ${placeLabel(landing(myTokens[i], view.dice ?? 0))}`}
+                          {myTokens[i] === YARD ? "Bring out of the yard" : `${placeLabel(myTokens[i])} → ${placeLabel(landing(myTokens[i], view.dice ?? 0))}`}
                         </span>
                       </span>
                     </PaperButton>
@@ -582,11 +593,11 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
 
         {!seat && (
           <p className="rounded-cut border-[1.5px] border-ink/15 bg-paper px-3 py-2 text-p-body text-muted">
-            Ludo 2–4 khiladiyon ke liye hai. Aap dekh rahe ho — agla game aapka!
+            Ludo is for 2–4 players. You’re watching — you’re in the next game!
           </p>
         )}
         {seat && myPlace >= 0 && view.phase !== "over" && (
-          <p className="cut rounded-cut bg-leaf px-3 py-2 text-p-body font-bold text-paper">Shabash! Aap #{myPlace + 1} pe finish — baaki ko cheer karo.</p>
+          <p className="cut rounded-cut bg-leaf px-3 py-2 text-p-body font-bold text-paper">Nice! You finished #{myPlace + 1} — cheer the rest on.</p>
         )}
 
         {myTurn && view.phase === "move" && moveSection}
@@ -604,12 +615,12 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
                 animate={{ opacity: 1, y: 0, transition: spring.select }}
                 exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}
                 className={`rounded-cut border-[1.5px] px-3 py-2 text-p-body font-semibold ${
-                  note.kind === "capture" || note.kind === "finish" || note.kind === "home" ? "border-ink bg-paper shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15 text-muted"
+                  note.kind === "capture" || note.kind === "finish" || note.kind === "home" ? "border-ink bg-paper shadow-card" : "border-ink/15 text-muted"
                 }`}
               >
                 {note.auto && <b className="text-vermilion">Time up! </b>}
                 {note.text}
-                {note.again && <span className="font-bold text-ink"> · phir se dice!</span>}
+                {note.again && <span className="font-bold text-ink"> · roll again!</span>}
               </motion.div>
             )}
           </AnimatePresence>
@@ -623,7 +634,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
           <div className="flex items-center gap-3 rounded-cut border-[1.5px] border-ink/15 bg-paper px-3 py-2">
             <PaperDice value={view.dice} rollId={view.rollId} size={48} />
             <p className="text-p-body text-muted">
-              {seat ? (myPlace >= 0 ? "Aap finish kar chuke ho." : "Apni baari ka intezaar karo — baari aate hi phone bajega.") : "Dekhte raho!"}
+              {seat ? (myPlace >= 0 ? "You’ve finished." : "Wait for your turn — your phone will buzz when it’s time.") : "Enjoy the game!"}
             </p>
           </div>
         )}
@@ -632,7 +643,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
 
         {isHost && view.phase !== "over" && (
           <section className="border-t-[1.5px] border-dashed border-ink/25 pt-3">
-            <div className="mb-2 text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host ke controls</div>
+            <div className="mb-2 text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host controls</div>
             <SkipButton onSkip={() => hostAct("skip")} />
           </section>
         )}

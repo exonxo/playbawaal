@@ -10,6 +10,7 @@ import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring } from "./motion";
 import { InkDefs } from "./objects";
+import { sharedPlaces } from "@/lib/results";
 
 /** Height left for the game under the TV page's header and title. */
 const STAGE_H = "h-[calc(100dvh-11rem)] min-h-[30rem]";
@@ -107,7 +108,7 @@ export function TvTimer({
   return (
     <div role="timer" aria-label={paused ? `${label}: paused` : `${label}: ${secs} seconds`} className={`flex items-center gap-[1.6vw] ${className}`}>
       <div className="min-w-0 flex-1">
-        <TvLabel className={onDark ? "!text-[#fffdf8]/80" : ""}>{paused ? "Ruka hua hai" : label}</TvLabel>
+        <TvLabel className={onDark ? "!text-[#fffdf8]/80" : ""}>{paused ? "Paused" : label}</TvLabel>
         <div className={`mt-[1vh] h-[1.4vh] min-h-2 overflow-hidden rounded-full border-[1.5px] ${onDark ? "border-[#fffdf8]/70 bg-black/25" : "border-ink bg-paper"}`}>
           <div
             className="h-full"
@@ -157,7 +158,7 @@ export function TvBoard({
   size?: "md" | "lg";
 }) {
   const lg = size === "lg";
-  // Only the rows that really fit are shown (a 720p TV fits fewer), and "+N aur" counts the rest.
+  // Only the rows that really fit are shown (a 720p TV fits fewer), and "+N more" counts the rest.
   const olRef = useRef<HTMLOListElement>(null);
   const [fit, setFit] = useState(max);
   useEffect(() => {
@@ -175,6 +176,7 @@ export function TvBoard({
     return () => ro.disconnect();
   }, [rows.length]);
   const limit = Math.min(max, fit);
+  const places = sharedPlaces(rows.map((r) => r.s));
   const shown = rows.length > limit ? rows.slice(0, Math.max(1, limit - 1)) : rows;
   return (
     <div className={`flex min-h-0 flex-col ${className}`}>
@@ -187,7 +189,7 @@ export function TvBoard({
             transition={spring.select}
             className={`flex items-center gap-[0.9vw] border-t-[1.5px] border-line ${lg ? "py-[1.5vh]" : "py-[0.9vh]"} ${r.highlight ? "font-extrabold" : ""} ${r.p.connected ? "" : "opacity-50"}`}
           >
-            <span className={`font-display w-[1.8em] shrink-0 text-right font-extrabold tabular-nums text-ink/50 ${tv.body}`}>{i + 1}</span>
+            <span className={`font-display w-[1.8em] shrink-0 text-right font-extrabold tabular-nums text-ink/50 ${tv.body}`}>{places[i]}</span>
             <Sticker id={r.p.avatar} size={lg ? 54 : 36} />
             <span className={`min-w-0 flex-1 truncate font-bold ${lg ? tv.lead : tv.body}`}>
               {r.p.name}
@@ -207,7 +209,7 @@ export function TvBoard({
           </motion.li>
         ))}
       </ol>
-      {rows.length > shown.length && <div className={`pt-[0.6vh] font-bold text-ink/55 ${tv.body}`}>+{rows.length - shown.length} aur</div>}
+      {rows.length > shown.length && <div className={`pt-[0.6vh] font-bold text-ink/55 ${tv.body}`}>+{rows.length - shown.length} more</div>}
     </div>
   );
 }
@@ -227,7 +229,7 @@ export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { 
   const top = rows.filter((r) => r.s > 0).slice(0, 3);
   if (!top.length)
     return (
-      <div className={`flex min-h-0 items-center justify-center text-ink/60 ${tv.lead} ${className}`}>Is baar kisi ke points nahi bane.</div>
+      <div className={`flex min-h-0 items-center justify-center text-ink/60 ${tv.lead} ${className}`}>No one scored this time.</div>
     );
   const slots = [
     { r: top[1], place: 2, h: "50%", delay: 0.75, bg: "var(--paper)" },
@@ -250,7 +252,7 @@ export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { 
               <div className={`mt-[0.6vh] w-full truncate text-center font-bold ${tv.lead}`}>{r.p.name}</div>
               <div
                 className="paper-rule mt-[0.8vh] flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-[1vh]"
-                style={{ height: h, background: bg, boxShadow: "3px 0 0 0 var(--ink)" }}
+                style={{ height: h, background: bg, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
               >
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className={`font-display font-extrabold ${tv.title}`} />
                 <span className={`${tv.label} text-ink/60`}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>

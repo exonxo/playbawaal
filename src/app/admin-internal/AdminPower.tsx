@@ -412,7 +412,7 @@ export function LibraryPanel() {
         {kind === "bottle-prompts" && (
           <label className="text-sm">Mood<select className={input} value={tone} onChange={(e) => setTone(e.target.value)}>
             <option value="kids">Bacche (kids)</option><option value="family">Parivaar (family)</option>
-            <option value="college">College Gang</option><option value="office">Office Party</option>
+            <option value="adults">Adults (18+)</option>
           </select></label>
         )}
         <button className={button} onClick={generate} disabled={busy || !cleanTheme(theme)}>Generate more</button>

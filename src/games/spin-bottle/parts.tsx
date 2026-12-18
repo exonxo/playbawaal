@@ -13,7 +13,7 @@ export const KIND_PAPER = {
 } as const;
 
 export const findP = (players: Player[], id: string | null | undefined) => players.find((p) => p.id === id);
-export const nameOf = (players: Player[], id: string | null | undefined) => findP(players, id)?.name ?? "Koi";
+export const nameOf = (players: Player[], id: string | null | undefined) => findP(players, id)?.name ?? "Someone";
 
 /** The bottle, drawn in the paper style. Points up at rotation 0. */
 export function BottleArt({ className = "" }: { className?: string }) {
@@ -78,7 +78,7 @@ export function BottleCircle({
               <Sticker id={p?.avatar} size={sticker} />
             </span>
             <span className="mt-0.5 line-clamp-2 max-w-[9ch] break-words rounded-lg bg-paper px-1.5 text-center text-[clamp(0.8rem,2vh,1.5rem)] font-bold leading-tight text-ink">
-              {id === me ? "Aap" : (p?.name ?? "?")}
+              {id === me ? "You" : (p?.name ?? "?")}
             </span>
           </motion.div>
         );
@@ -90,7 +90,7 @@ export function BottleCircle({
         animate={{ rotate: view.rotation }}
         transition={spinning ? { duration, ease: [0.12, 0.6, 0.2, 1] } : { duration: 0 }}
       >
-        <BottleArt className="h-full w-full drop-shadow-[2px_3px_0_rgba(30,26,23,0.35)]" />
+        <BottleArt className="h-full w-full drop-shadow-[0_4px_5px_rgb(30_26_23/0.3)]" />
       </motion.div>
     </div>
   );
@@ -177,7 +177,7 @@ export function ReportButton({ onReport }: { onReport: () => void }) {
       }}
     >
       {armed ? <RefreshCw className="h-4 w-4" /> : <Flag className="h-4 w-4" />}
-      {armed ? "Tap again: hata do, naya card do" : "Not okay? Report this card"}
+      {armed ? "Tap again: remove it, new card" : "Not okay? Report this card"}
     </button>
   );
 }

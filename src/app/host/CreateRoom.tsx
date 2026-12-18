@@ -34,7 +34,7 @@ export function CreateRoom() {
         <PhoneMessage title="Couldn’t create a room">{error}</PhoneMessage>
       ) : (
         <span className="sr-only" role="status">
-          Party room ban raha hai…
+          Setting up your party room…
         </span>
       )}
     </main>

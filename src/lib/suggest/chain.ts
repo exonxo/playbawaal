@@ -177,11 +177,13 @@ export interface RunOptions {
 export async function runChain(kind: SuggestKind, prompt: string, accept: (raw: unknown) => unknown | null, opts?: RunOptions): Promise<ChainResult | null> {
   const rules = await loadRules();
   const off = kind === "bottle-prompts" && opts?.tone ? offFor(await loadBottlePolicy(), opts.tone) : [];
-  const extra = [ruleGuidance(kind, rules), opts?.tone ? policyGuidance(off, opts.tone) : ""].filter(Boolean).join("\n");
+  // Spin the Bottle rules can be limited to some moods (e.g. "Bacche + Parivaar").
+  const mood = kind === "bottle-prompts" ? opts?.tone : undefined;
+  const extra = [ruleGuidance(kind, rules, mood), opts?.tone ? policyGuidance(off, opts.tone) : ""].filter(Boolean).join("\n");
   const screened = (raw: unknown) => {
     const v = accept(raw);
     if (v == null) return null;
-    const ruled = applyRules(kind, v, rules);
+    const ruled = applyRules(kind, v, rules, undefined, mood);
     if (ruled == null || !off.length) return ruled;
     return applyBottlePolicy(ruled as BottleBatch, off);
   };

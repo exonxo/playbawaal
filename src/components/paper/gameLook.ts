@@ -1,4 +1,4 @@
-/** Each game's paper colour and the kind of object it is drawn as. */
+/** Each game's paper colour. `shape` is the old motif name, kept for callers; drawings now live in illustrations/GameArt. */
 export type TileShape = "envelope" | "ticket" | "card" | "chit" | "cassette" | "megaphone" | "pad" | "chits" | "sleeve" | "ladder" | "board" | "notebook";
 
 export interface GameLook {
@@ -26,6 +26,7 @@ export const GAME_LOOK: Record<string, GameLook> = {
   "ludo-yatra": { color: "#f6e7c1", on: INK, shape: "board" },
   "jaldi-bolo": { color: "#cfe0f5", on: INK, shape: "notebook" },
   "spin-bottle": { color: "#2f6f5e", on: CREAM, shape: "card" },
+  puno: { color: "#2b2550", on: CREAM, shape: "card" },
 };
 
 export function gameLook(id: string): GameLook {

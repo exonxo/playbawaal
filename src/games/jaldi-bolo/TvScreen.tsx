@@ -22,17 +22,17 @@ function Writing({ view, players, now }: { view: Pub; players: Player[]; now: nu
       <div className="flex min-h-0 flex-1 items-stretch gap-[clamp(1rem,2.5vw,2.5rem)]">
         <div className="flex w-[clamp(11rem,22vw,22rem)] shrink-0 flex-col items-center justify-center gap-[clamp(0.5rem,1.5vh,1rem)]">
           <div className={tv.label}>
-            Akshar {view.round} / {view.rounds}
+            Letter {view.round} / {view.rounds}
           </div>
           <LetterStamp letter={view.letter} shuffling={shuffling} now={now} size={Math.round(300 * k)} />
-          <div className={`${tv.lead} text-center font-semibold`}>{shuffling ? "Agla akshar aa raha hai…" : `Sab “${view.letter}” se shuru!`}</div>
+          <div className={`${tv.lead} text-center font-semibold`}>{shuffling ? "Next letter coming…" : `Everything starts with “${view.letter}”!`}</div>
         </div>
         <NotebookPage className="flex min-h-0 flex-1 flex-col justify-center py-[clamp(0.5rem,1.5vh,1rem)] pl-[3.4rem] pr-[clamp(1rem,2vw,2rem)]">
           {CATEGORIES.map((c, i) => (
             <div key={c.id} className="flex min-h-0 flex-1 items-end gap-4 pb-[clamp(0.25rem,0.8vh,0.6rem)]" style={{ borderBottom: `1.5px solid ${RULE}` }}>
               <span className="font-display w-[1.4ch] shrink-0 text-[clamp(1.1rem,2.8vh,2rem)] font-extrabold text-ink/35">{i + 1}</span>
-              <span className="font-display text-[clamp(1.5rem,4.4vh,3.25rem)] font-extrabold leading-none">{c.desi}</span>
-              <span className="text-[clamp(1rem,2.4vh,1.6rem)] text-muted">{c.label}</span>
+              <span className="font-display text-[clamp(1.5rem,4.4vh,3.25rem)] font-extrabold leading-none">{c.label}</span>
+              {c.desi !== c.label && <span className="text-[clamp(1rem,2.4vh,1.6rem)] text-muted">{c.desi}</span>}
               <span className="ml-auto font-display text-[clamp(1.5rem,4.4vh,3.25rem)] font-extrabold leading-none" style={{ color: BLUE_INK, opacity: shuffling ? 0.15 : 0.55 }}>
                 {shuffling ? "…" : `${view.letter}…`}
               </span>
@@ -41,12 +41,12 @@ function Writing({ view, players, now }: { view: Pub; players: Player[]; now: nu
         </NotebookPage>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[clamp(1rem,2vw,2rem)]">
-        <TvTimer deadline={shuffling ? view.revealAt + view.seconds * 1000 : view.deadline} total={view.seconds * 1000} now={Math.max(now, view.revealAt)} label="Likhne ka time" compact />
+        <TvTimer deadline={shuffling ? view.revealAt + view.seconds * 1000 : view.deadline} total={view.seconds * 1000} now={Math.max(now, view.revealAt)} label="Writing time" compact />
         <div className="flex items-center gap-3">
           <span className="font-display text-[clamp(1.4rem,3.6vh,2.5rem)] font-extrabold">
             {doneCount}/{online.length}
           </span>
-          <span className={`${tv.lead} text-muted`}>ne likh liya</span>
+          <span className={`${tv.lead} text-muted`}>done</span>
         </div>
       </div>
       <ul className="flex flex-wrap items-center gap-x-[clamp(0.6rem,1.2vw,1.2rem)] gap-y-2">
@@ -62,7 +62,7 @@ function Writing({ view, players, now }: { view: Pub; players: Player[]; now: nu
             >
               <Sticker id={p.avatar} size={Math.round(40 * k)} />
               <span className="text-[clamp(0.95rem,2.2vh,1.45rem)] font-bold">{p.name}</span>
-              {done ? <Check className="h-[1.2em] w-[1.2em] text-leaf" strokeWidth={3} /> : <span className="text-muted">likh rahe hain…</span>}
+              {done ? <Check className="h-[1.2em] w-[1.2em] text-leaf" strokeWidth={3} /> : <span className="text-muted">writing…</span>}
             </motion.li>
           );
         })}
@@ -88,26 +88,26 @@ function Review({ view, players }: { view: Pub; players: Player[] }) {
           <LetterStamp letter={view.letter} shuffling={false} now={0} size={Math.round(110 * k)} />
           <div>
             <div className={tv.label}>
-              Akshar {view.round} / {view.rounds} · copy check
+              Letter {view.round} / {view.rounds} · checking
             </div>
-            <h2 className={tv.title}>Kisne kya likha?</h2>
+            <h2 className={tv.title}>Who wrote what?</h2>
           </div>
         </div>
         <p className="max-w-[26rem] text-right text-[clamp(0.9rem,2vh,1.3rem)] text-muted">
-          <b style={{ color: RED_PEN }}>10</b> anokha · <b style={{ color: RED_PEN }}>5</b> kisi aur ne bhi · <b>0</b> galat ya kaata gaya
+          <b style={{ color: RED_PEN }}>10</b> unique · <b style={{ color: RED_PEN }}>5</b> shared · <b>0</b> wrong or struck out
         </p>
       </div>
       <NotebookPage className="min-h-0 flex-1 overflow-hidden">
         <table className="h-full w-full table-fixed border-collapse">
           <thead>
             <tr className="text-left">
-              <th className={`${tv.label} w-[18%] py-[clamp(0.3rem,1vh,0.6rem)] pl-[3.4rem]`}>Kaun</th>
+              <th className={`${tv.label} w-[18%] py-[clamp(0.3rem,1vh,0.6rem)] pl-[3.4rem]`}>Player</th>
               {CATEGORIES.map((c) => (
                 <th key={c.id} className={`${tv.label} px-2`}>
-                  {c.desi}
+                  {c.label}
                 </th>
               ))}
-              <th className={`${tv.label} w-[11%] pr-4 text-right`}>Kul</th>
+              <th className={`${tv.label} w-[11%] pr-4 text-right`}>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -171,7 +171,7 @@ function Review({ view, players }: { view: Pub; players: Player[] }) {
           </tbody>
         </table>
       </NotebookPage>
-      {rows.length > shown.length && <div className="text-[clamp(0.9rem,2vh,1.2rem)] text-muted">+{rows.length - shown.length} aur — sabke points phone pe</div>}
+      {rows.length > shown.length && <div className="text-[clamp(0.9rem,2vh,1.2rem)] text-muted">+{rows.length - shown.length} more — all scores on phones</div>}
     </div>
   );
 }
@@ -191,9 +191,9 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
     <div className="flex min-h-0 flex-1 gap-[clamp(1rem,3vw,3rem)]">
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="text-center">
-          <div className={tv.label}>Saare akshar khatam</div>
+          <div className={tv.label}>All letters done</div>
           <motion.h2 className={tv.headline} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 1.6, duration: dur.screen } }}>
-            {tie ? "Barabar ki takkar!" : `${top[0]?.p.name ?? "Koi"} topper!`}
+            {tie ? "It’s a tie!" : `${top[0]?.p.name ?? "Someone"} tops the class!`}
           </motion.h2>
         </div>
         <div className="flex min-h-0 flex-1 items-end justify-center gap-[clamp(0.75rem,2vw,2rem)] border-b-[2px] border-ink px-4">
@@ -211,7 +211,7 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
                 <div className="mt-1 w-full truncate text-center text-[clamp(1.1rem,2.8vh,2rem)] font-bold">{r.p.name}</div>
                 <div
                   className="mt-2 flex w-full flex-col items-center rounded-t-cut border-[2px] border-b-0 border-ink pt-2"
-                  style={{ height: `${h * 72}%`, background: `repeating-linear-gradient(to bottom, ${bg} 0 22px, ${RULE} 22px 23px), ${bg}`, boxShadow: "3px 0 0 0 var(--ink)" }}
+                  style={{ height: `${h * 72}%`, background: `repeating-linear-gradient(to bottom, ${bg} 0 22px, ${RULE} 22px 23px), ${bg}`, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
                 >
                   <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-[clamp(2rem,6vh,4.5rem)] font-extrabold leading-none" />
                   <span className={tv.label}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
@@ -225,7 +225,7 @@ function Final({ view, players }: { view: Pub; players: Player[] }) {
       </div>
       {rows.length > 3 && (
         <div className="flex w-[clamp(16rem,24vw,26rem)] min-h-0 flex-col">
-          <TvLeaderboard players={players} scores={view.scores} ids={rows.slice(3).map((r) => r.p.id)} title="Baaki sab" maxRows={9} />
+          <TvLeaderboard players={players} scores={view.scores} ids={rows.slice(3).map((r) => r.p.id)} title="Everyone else" maxRows={9} />
         </div>
       )}
     </div>
@@ -241,7 +241,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
   });
   const main =
     view.phase === "answering" ? (
-      <TvFrame side={<TvLeaderboard players={players} scores={view.scores} ids={view.participants} title="Ab tak ke points" maxRows={9} />}>
+      <TvFrame side={<TvLeaderboard players={players} scores={view.scores} ids={view.participants} title="Scores so far" maxRows={9} />}>
         <Writing view={view} players={players} now={now} />
       </TvFrame>
     ) : view.phase === "review" ? (
@@ -257,7 +257,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
     <MotionConfig reducedMotion="user">
       <InkDefs />
       <div className="sr-only" aria-live="polite">
-        {view.phase === "answering" ? `Akshar ${view.letter}` : view.phase === "review" ? "Copy check" : "Final result"}
+        {view.phase === "answering" ? `Letter ${view.letter}` : view.phase === "review" ? "Checking answers" : "Final result"}
       </div>
       <AnimatePresence mode="wait">
         <motion.div

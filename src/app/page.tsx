@@ -14,14 +14,14 @@ const REASSURE = ["No app to install.", "Players don\u2019t need an account.", "
 const STEPS = [
   { t: "Host creates a room", d: "One person signs in with Google on the TV, laptop or phone and gets a 4-letter room code.", doodle: "unboxing", tone: "bg-bw-yellow" },
   { t: "Friends join with the code", d: "Share the link on WhatsApp or just say the code. Players type a name on their phone. That\u2019s it.", doodle: "selfie", tone: "bg-bw-blue" },
-  { t: "Sab milke khelo!", d: "The host picks a game and everyone plays together. Same room or different cities, add a video call for acting and singing games.", doodle: "moshing", tone: "bg-bw-red" },
+  { t: "Everyone plays together", d: "The host picks a game and everyone plays together. Same room or different cities, add a video call for acting and singing games.", doodle: "moshing", tone: "bg-bw-red" },
 ];
 
 const SCREEN_POINTS = [
   { icon: Tv, t: "The big screen", d: "Open TV mode from the host lobby on a TV or laptop. It shows the board, the timer and the scores for everyone." },
   { icon: Gamepad2, t: "The host", d: "Starts the room, picks the game and runs the show from their phone." },
   { icon: Smartphone, t: "Everyone\u2019s phone", d: "Each player gets their own secret cards, buttons and answers. Just the browser, nothing to install." },
-  { icon: MonitorSmartphone, t: "No TV? No tension", d: "Phones alone work fine too." },
+  { icon: MonitorSmartphone, t: "No TV? No problem", d: "Phones alone work fine too." },
 ];
 
 const WHY = [
@@ -67,7 +67,7 @@ export default async function Home() {
       />
 
       {/* ── Hero ── */}
-      <section className="bw-rays relative isolate overflow-hidden border-b-[3px] border-bw-ink" aria-labelledby="hero-title">
+      <section className="bw-rays relative isolate overflow-hidden border-b-2 border-bw-ink" aria-labelledby="hero-title">
         <div className="pointer-events-none absolute inset-0 -z-10 text-bw-orange opacity-25 bw-halftone [mask-image:linear-gradient(to_bottom,transparent,black)]" aria-hidden />
         <Splash className="pointer-events-none absolute -left-3 top-6 -z-10 hidden size-20 -rotate-12 sm:block" />
         <Splash className="pointer-events-none absolute -right-2 bottom-10 -z-10 size-16 rotate-[160deg] sm:size-24" color="var(--bw-red)" />
@@ -105,7 +105,7 @@ export default async function Home() {
               <RoomCodeJump />
             </div>
             {!isSupabaseConfigured && (
-              <p className="mt-4 max-w-xl rounded-xl border-2 border-bw-ink bg-white px-3 py-2 text-sm">
+              <p className="mt-4 max-w-xl rounded-2xl border-[1.5px] border-bw-ink/25 bg-white px-4 py-2.5 text-sm shadow-[0_6px_14px_-8px_rgb(20_17_43/0.35)]">
                 Demo mode: Supabase isn’t configured, so login is skipped and rooms only sync between tabs of this browser.
               </p>
             )}
@@ -113,7 +113,7 @@ export default async function Home() {
 
           <div className="relative hidden min-h-[30rem] place-items-center lg:grid" aria-hidden>
             <Burst className="absolute inset-0 -z-10 m-auto size-[min(34rem,100%)] rotate-6" />
-            <Image src="/brand/bawaal-logo.webp" alt="" width={800} height={267} priority className="bw-wiggle relative w-[108%] max-w-none drop-shadow-[6px_6px_0_var(--bw-ink)]" />
+            <Image src="/brand/bawaal-logo.webp" alt="" width={800} height={267} priority className="bw-wiggle relative w-[108%] max-w-none drop-shadow-[0_10px_14px_rgb(20_17_43/0.35)]" />
           </div>
         </div>
       </section>
@@ -121,10 +121,10 @@ export default async function Home() {
       {/* ── How it works ── */}
       <section id="how" className="scroll-mt-16 bg-bw-cream px-4 py-16 sm:py-20" aria-labelledby="how-title">
         <div className="mx-auto max-w-6xl">
-          <SectionTitle id="how-title" kicker="How it works" title="Teen steps. Full BAWAAL." />
+          <SectionTitle id="how-title" kicker="How it works" title="Three steps. Full BAWAAL." />
           <ol className="grid gap-6 md:grid-cols-3">
             {STEPS.map(({ t, d, doodle, tone }, i) => (
-              <li key={t} className="bw-pop relative flex flex-col rounded-2xl bg-white p-5 pt-8">
+              <li key={t} className="bw-pop relative flex flex-col rounded-3xl bg-white p-6 pt-9">
                 <span className={`bw-pop-sm absolute -top-5 left-5 grid size-12 place-items-center rounded-full font-bw-display text-3xl ${tone} ${tone === "bg-bw-yellow" ? "text-bw-ink" : "text-white"}`}>
                   {i + 1}
                 </span>
@@ -138,10 +138,10 @@ export default async function Home() {
       </section>
 
       {/* ── Games ── */}
-      <section id="games" className="relative isolate scroll-mt-16 border-y-[3px] border-bw-ink bg-bw-ink px-4 py-16 sm:py-20" aria-labelledby="games-title">
+      <section id="games" className="relative isolate scroll-mt-16 border-y-2 border-bw-ink bg-bw-ink px-4 py-16 sm:py-20" aria-labelledby="games-title">
         <div className="pointer-events-none absolute inset-0 -z-10 text-white opacity-[0.07] bw-halftone" aria-hidden />
         <div className="mx-auto max-w-6xl">
-          <SectionTitle id="games-title" kicker="Game time" title="Aaj kya khelein?" light />
+          <SectionTitle id="games-title" kicker="Game time" title="What are we playing?" light />
           <HomeGamesSection />
         </div>
       </section>
@@ -152,7 +152,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
           <div>
             <p className="font-bw-accent text-sm font-extrabold uppercase tracking-[0.2em] text-bw-yellow-soft">Big screen + phones</p>
-            <h2 id="screen-title" className="bw-title-drop mt-1 font-bw-display text-[2.75rem] leading-[0.95] sm:text-6xl">Ek screen. Sabka game.</h2>
+            <h2 id="screen-title" className="bw-title-drop mt-1 font-bw-display text-[2.75rem] leading-[0.95] sm:text-6xl">One screen. Everyone plays.</h2>
             <ul className="mt-6 space-y-4">
               {SCREEN_POINTS.map(({ icon: Icon, t, d }) => (
                 <li key={t} className="flex gap-3">
@@ -196,10 +196,10 @@ export default async function Home() {
       {/* ── Why BAWAAL ── */}
       <section className="bg-bw-yellow-soft px-4 py-16 sm:py-20" aria-labelledby="why-title">
         <div className="mx-auto max-w-6xl">
-          <SectionTitle id="why-title" kicker="Why BAWAAL" title="Seedha, simple, full masti." />
+          <SectionTitle id="why-title" kicker="Why BAWAAL" title="Simple, quick, full masti." />
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {WHY.map(({ icon: Icon, t, d }, i) => (
-              <li key={t} className="bw-pop rounded-2xl bg-white p-5">
+              <li key={t} className="bw-pop rounded-3xl bg-white p-5">
                 <span className={`bw-pop-sm grid size-12 place-items-center rounded-full ${["bg-bw-red text-white", "bg-bw-blue text-white", "bg-bw-yellow text-bw-ink"][i % 3]}`} aria-hidden>
                   <Icon className="size-6" strokeWidth={2.5} />
                 </span>
@@ -212,21 +212,21 @@ export default async function Home() {
       </section>
 
       {/* ── Final CTA ── */}
-      <section className="relative isolate overflow-hidden border-y-[3px] border-bw-ink bg-bw-red px-4 py-16 text-white sm:py-20" aria-labelledby="final-title">
+      <section className="relative isolate overflow-hidden border-y-2 border-bw-ink bg-bw-red px-4 py-16 text-white sm:py-20" aria-labelledby="final-title">
         <div className="pointer-events-none absolute inset-0 -z-10 text-bw-ink opacity-15 bw-halftone" aria-hidden />
         <Burst className="pointer-events-none absolute -left-24 -top-24 -z-10 size-72 opacity-90" fill="var(--bw-yellow)" />
         <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1fr_auto]">
           <div className="relative">
             <h2 id="final-title" className="bw-title-drop font-bw-display text-[3rem] leading-[0.92] sm:text-7xl">
-              Dost aa gaye?
-              <span className="block text-bw-yellow">BAWAAL shuru karo!</span>
+              Friends are here?
+              <span className="block text-bw-yellow">Start the BAWAAL!</span>
             </h2>
             <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
               <Link href="/host" className={bwButtonClass("yellow", "lg")}>
                 Start a BAWAAL
               </Link>
             </div>
-            <div className="bw-pop mt-8 max-w-lg rounded-2xl bg-bw-ink p-4">
+            <div className="bw-pop mt-8 max-w-lg rounded-3xl bg-bw-ink p-5">
               <RoomCodeJump id="final-code" dark />
             </div>
           </div>

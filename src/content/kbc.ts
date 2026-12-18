@@ -155,7 +155,7 @@ const adults: KbcQuestion[] = [
   { q: "Which Mughal emperor started the 'Din-i-Ilahi'?", a: "Akbar", w: ["Jahangir", "Humayun", "Shah Jahan"], step: 4 },
   { q: "In which year was the Battle of Plassey fought?", a: "1757", w: ["1764", "1857", "1707"], step: 4 },
   { q: "Hampi was the capital of which empire?", a: "Vijayanagara", w: ["Chola", "Maratha", "Bahmani"], step: 4 },
-  { q: "Which is the highest mountain peak in India?", a: "Kangchenjunga", w: ["Nanda Devi", "K2", "Kamet"], step: 4 },
+  { q: "Which is the highest mountain peak in India?", a: "Kangchenjunga", w: ["Nanda Devi", "Trisul", "Kamet"], step: 4 },
   { q: "Who is regarded as the father of the Indian space programme?", a: "Vikram Sarabhai", w: ["A.P.J. Abdul Kalam", "Satish Dhawan", "Homi Bhabha"], step: 4 },
   { q: "Who is known as the father of the White Revolution in India?", a: "Verghese Kurien", w: ["M.S. Swaminathan", "Norman Borlaug", "C. Subramaniam"], step: 4 },
   { q: "Which Sikh Guru founded the Khalsa?", a: "Guru Gobind Singh", w: ["Guru Nanak", "Guru Arjan Dev", "Guru Tegh Bahadur"], step: 4 },

@@ -1,12 +1,11 @@
 "use client";
 import { GameTable } from "@/components/paper/GameTile";
 
-function SkeletonCard({ tilt }: { tilt: number }) {
+function SkeletonCard() {
   return (
     <div
-      className="relative flex min-h-[13.5rem] flex-col overflow-hidden rounded-soft border-[1.5px] border-[#bdb3a6] bg-[#f8f3eb] p-3 pt-16 shadow-[2px_2px_0_#bdb3a6]"
-      style={{ rotate: `${tilt}deg` }}
-      aria-hidden
+      className="relative flex min-h-[13.5rem] flex-col overflow-hidden rounded-soft border-[1.5px] border-[#d9cfc0] bg-[#f8f3eb] p-3 pt-16 shadow-lift-1"
+            aria-hidden
     >
       <span className="loader-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#fffdf8]/70 to-transparent [animation:loader-shimmer_2.4s_ease-in-out_infinite]" />
       <span className="relative mb-3.5 block h-10 w-[70px] rotate-[-4deg] rounded-[3px] border border-[#d9cfc0] bg-[#e5ded3]" />
@@ -24,13 +23,12 @@ function SkeletonCard({ tilt }: { tilt: number }) {
 
 /** Placeholder game grid with paper shimmer (spec §03). */
 export function GamesSkeleton({ count = 6 }: { count?: number }) {
-  const tilts = [-1.2, 0.8, -0.6, 1.4, -1, 0.5];
   return (
     <div role="status" aria-live="polite" aria-busy="true" className="w-full">
       <p className="sr-only">Loading games…</p>
       <GameTable>
         {Array.from({ length: count }, (_, i) => (
-          <SkeletonCard key={i} tilt={tilts[i % tilts.length]} />
+          <SkeletonCard key={i} />
         ))}
       </GameTable>
     </div>

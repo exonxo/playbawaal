@@ -1,9 +1,9 @@
-import { BOTTLE_TONES } from "@/content/spin-bottle";
+import { BOTTLE_PROMPTS, BOTTLE_TONES, toneCategories } from "@/content/spin-bottle";
 import { getServiceClient } from "../supabase/service";
 import { LIBRARY_KINDS } from "../suggest/library";
 import { BOTTLE_CATEGORIES, CATEGORY_INFO, MOOD_ALLOWS, cleanPolicy } from "../suggest/policy-core";
 import { BOTTLE_POLICY_KEY, invalidatePolicy, loadBottlePolicy } from "../suggest/policy";
-import { MATCH_TYPES, RULE_TYPES, ruleProblem, type MatchType, type RuleType } from "../suggest/rules-core";
+import { BOTTLE_KIND, MATCH_TYPES, MOOD_SCOPES, RULE_TYPES, countBlocked, ruleClashes, ruleProblem, type ContentRule, type MatchType, type RuleType } from "../suggest/rules-core";
 import { invalidateRules } from "../suggest/rules";
 import { MIN_SHOWN, REPORT_ROOMS, RETIRE_RATE } from "../suggest/signals";
 import { auditOrThrow } from "./audit";
@@ -24,7 +24,9 @@ function db() {
   return client;
 }
 
-export const RULE_SCOPES = ["all", ...LIBRARY_KINDS] as const;
+/** "all", one content kind, or a Spin the Bottle mood scope (no migration: the 0014 scope check
+ *  `^(all|[a-z0-9-]{1,40})$` already allows these). */
+export const RULE_SCOPES = ["all", ...LIBRARY_KINDS, ...MOOD_SCOPES] as const;
 const NORM = /^[\p{L}\p{N} ]{1,200}$/u;
 
 /* ---------------- Actions ---------------- */
@@ -49,6 +51,20 @@ export async function ruleAdd(body: Record<string, unknown>, ctx: ActionContext)
   if (error) return fail(500, "rule_write_failed");
   invalidateRules();
   return ok({ id: data.id });
+}
+
+/** Changes where a rule applies, e.g. "Limit to Bacche + Parivaar" (family-safe) from the clash list. */
+export async function ruleSetScope(body: Record<string, unknown>, ctx: ActionContext): Promise<ActionResult> {
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return fail(400, "bad_id");
+  const scope = typeof body.scope === "string" ? body.scope : "";
+  if (!(RULE_SCOPES as readonly string[]).includes(scope)) return fail(400, "bad_scope");
+  await auditOrThrow({ actor: ctx.actor, action: "rule.set_scope", target: `rule:${id}`, details: { scope }, ip: ctx.ip });
+  const { data, error } = await db().from("content_rules").update({ scope, updated_at: new Date().toISOString() }).eq("id", id).select("id");
+  if (error) return fail(500, "rule_write_failed");
+  if (!data?.length) return fail(404, "not_found");
+  invalidateRules();
+  return ok({ id, scope });
 }
 
 export async function ruleSetActive(body: Record<string, unknown>, ctx: ActionContext): Promise<ActionResult> {
@@ -145,9 +161,30 @@ export async function signalRestore(body: Record<string, unknown>, ctx: ActionCo
 /* ---------------- Views ---------------- */
 
 export async function rulesView() {
-  const { data, error } = await db().from("content_rules").select("id, rule_type, match_type, pattern, scope, note, active, created_by, created_at").order("created_at", { ascending: false }).limit(500);
+  const d = db();
+  const { data, error } = await d.from("content_rules").select("id, rule_type, match_type, pattern, scope, note, active, created_by, created_at").order("created_at", { ascending: false }).limit(500);
   if (error) throw new Error("engine_not_ready");
-  return { rules: data ?? [], scopes: RULE_SCOPES };
+  const rules = (data ?? []) as ContentRule[];
+  // Rules that drop built-in Adults prompts: probably meant for kids and family only.
+  const builtin = BOTTLE_PROMPTS.adults.map((p) => p.text);
+  const clashes = ruleClashes(rules, builtin).map((c) => ({ id: c.rule.id, pattern: c.rule.pattern, rule_type: c.rule.rule_type, scope: c.rule.scope, count: c.count, examples: c.examples }));
+  // Adults items in the library (including ones saved under the old moods) that the rules drop.
+  let library: { checked: number; blocked: number } | null = null;
+  try {
+    const lib = await d.from("content_library").select("data").eq("kind", BOTTLE_KIND).eq("active", true).in("category", toneCategories("adults")).limit(2000);
+    if (!lib.error) {
+      const texts = (lib.data ?? []).map((r) => (r as { data?: { text?: unknown } }).data?.text).filter((t): t is string => typeof t === "string");
+      library = { checked: texts.length, blocked: countBlocked(rules, texts) };
+    }
+  } catch {
+    library = null;
+  }
+  return {
+    rules,
+    scopes: RULE_SCOPES,
+    clashes,
+    adultsBlocked: { builtin: countBlocked(rules, builtin), builtinTotal: builtin.length, library },
+  };
 }
 
 export async function policyView() {

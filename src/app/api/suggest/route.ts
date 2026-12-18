@@ -17,7 +17,7 @@ import { SUGGEST_KINDS, type SuggestKind } from "@/lib/suggest/types";
 import { validateGeminiPayload } from "@/lib/suggest/validate";
 import type { Level } from "@/lib/types";
 import { GAMES } from "@/games/catalog";
-import { isBottleTone } from "@/content/spin-bottle";
+import { normalizeTone } from "@/content/spin-bottle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ function cleanContext(kind: SuggestKind, raw: Record<string, unknown>): Record<s
     case "dare":
       return { audience: raw.audience === "mixed" ? "mixed" : "family", avoid };
     case "bottle-prompts":
-      return { tone: isBottleTone(raw.tone) ? raw.tone : "family", avoid };
+      return { tone: normalizeTone(raw.tone) ?? "family", avoid };
     case "kbc-question":
       return { level: LEVELS.includes(raw.level as string) ? raw.level : "family", count: int(raw.count, 1, 10, 5), avoid };
     default:
@@ -163,7 +163,7 @@ export async function POST(req: Request) {
 
   try {
     const result = await runDeduped(inflightKey(kind, { ...context, roomCode }), () =>
-      runChain(kind, prompt, accept, { allow: (name) => flags[`llm:${name}`] !== false, tone: isBottleTone(context.tone) ? context.tone : undefined }),
+      runChain(kind, prompt, accept, { allow: (name) => flags[`llm:${name}`] !== false, tone: normalizeTone(context.tone) ?? undefined }),
     );
     if (result) {
       logLater("suggest", { suggest_kind: kind, provider: result.provider, fallback: false, ms: result.ms });

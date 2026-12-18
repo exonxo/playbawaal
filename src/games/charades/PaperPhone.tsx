@@ -62,14 +62,14 @@ function TeamCards({ view, players, me }: { view: Pub; players: Player[]; me: Pl
           >
             {active && (
               <span className="absolute -top-2.5 right-2 rounded-cut bg-ink px-1.5 py-0.5 text-p-note font-bold leading-none text-bg" style={{ transform: "rotate(4deg)" }}>
-                Abhi baari
+                Now acting
               </span>
             )}
             <div className="flex items-baseline justify-between gap-2">
               <div className="min-w-0 leading-tight">
                 <div className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/70">Team</div>
                 <div className="truncate font-display text-p-lead font-extrabold">{TEAM_SHORT[t]}</div>
-                <div className="text-p-note font-semibold text-ink/75">{mine ? "Aapki team" : `${members.length} log`}</div>
+                <div className="text-p-note font-semibold text-ink/75">{mine ? "Your team" : `${members.length} players`}</div>
               </div>
               <motion.span
                 key={view.scores[t]}
@@ -225,9 +225,9 @@ function Chit({ movie, leaving, onPeek }: { movie: string; leaving: "got" | "pas
               <div className="absolute inset-x-0 top-[76%] mt-px h-2 bg-gradient-to-b from-ink/10 to-transparent" />
               <div className="absolute right-0 top-0 h-12 w-12" style={{ background: "linear-gradient(225deg, var(--bg) 50%, #2f6f47 50%)" }} />
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-paper">
-                <span className="rounded-cut border-[1.5px] border-paper/80 px-2 py-0.5 text-p-note font-bold uppercase tracking-[0.18em]">Movie ki chit</span>
+                <span className="rounded-cut border-[1.5px] border-paper/80 px-2 py-0.5 text-p-note font-bold uppercase tracking-[0.18em]">Movie chit</span>
                 <span className="flex items-center gap-1.5 font-display text-p-lead font-extrabold">
-                  <Hand className="h-5 w-5" strokeWidth={2.4} /> Dabaake kholo
+                  <Hand className="h-5 w-5" strokeWidth={2.4} /> Hold to open
                 </span>
               </div>
             </motion.div>
@@ -241,7 +241,7 @@ function Chit({ movie, leaving, onPeek }: { movie: string; leaving: "got" | "pas
               aria-hidden={!open}
             >
               <div className="paper-rule flex h-full flex-col items-center justify-center border-x-[1.5px] border-b-[1.5px] border-ink bg-paper px-4 py-5 text-center" style={{ clipPath: clip }}>
-                <div className="text-p-note font-semibold uppercase tracking-[0.16em] text-muted">Act karo — no talking!</div>
+                <div className="text-p-note font-semibold uppercase tracking-[0.16em] text-muted">Act it out — no talking!</div>
                 <div className="mt-1 font-display text-p-title font-extrabold leading-tight text-balance">{movie}</div>
                 <div className="mt-3 flex flex-wrap items-end justify-center gap-x-2.5 gap-y-1.5" aria-label={`${words.length} words`}>
                   {words.map((w, i) => (
@@ -262,12 +262,12 @@ function Chit({ movie, leaving, onPeek }: { movie: string; leaving: "got" | "pas
       <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
         {showHint ? (
           <div className="leading-tight">
-            <div className="font-display text-p-body font-bold text-vermilion">Pehle screen chhupao!</div>
+            <div className="font-display text-p-body font-bold text-vermilion">Hide your screen first!</div>
             <div className="text-p-note font-medium text-ink/80">Then press &amp; hold the chit.</div>
           </div>
         ) : (
           <div className="flex items-center gap-1.5 text-p-body font-semibold">
-            <Hand className="h-4 w-4" strokeWidth={2.4} /> Chhodo toh band
+            <Hand className="h-4 w-4" strokeWidth={2.4} /> Let go to close
           </div>
         )}
         <button
@@ -292,7 +292,7 @@ function ActorReady({ onStart }: { onStart: () => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <div className="cut rounded-soft bg-paper px-4 pb-5 pt-4 text-center">
-      <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Aapki baari!</div>
+      <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Your turn!</div>
       <h2 className="mt-1 font-display text-p-title font-extrabold">You’re acting this turn</h2>
       <div className="mt-3 flex justify-center">
         <Bowl wobble />
@@ -307,7 +307,7 @@ function ActorReady({ onStart }: { onStart: () => void }) {
           onStart();
         }}
       >
-        Bowl se chit nikalo
+        Pull a chit from the bowl
       </PaperButton>
     </div>
   );
@@ -325,7 +325,7 @@ function ActorActing({ view, priv, now, send, onPeek }: { view: Pub; priv: Priv 
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="leading-tight">
-          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Aap act kar rahe ho</div>
+          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">You’re acting</div>
           <div className="text-p-body text-muted">{view.passes > 0 ? `${view.passes} pass${view.passes > 1 ? "es" : ""} so far` : "Your team guesses out loud"}</div>
         </div>
         <StopwatchTag since={view.turnStart} now={now} />
@@ -335,7 +335,7 @@ function ActorActing({ view, priv, now, send, onPeek }: { view: Pub; priv: Priv 
       ) : (
         <div className="flex min-h-[13.5rem] flex-col items-center justify-center gap-2 rounded-cut border-[1.5px] border-dashed border-ink/30">
           <Bowl size={120} wobble />
-          <span className="text-p-body font-semibold text-muted">Chit aa rahi hai…</span>
+          <span className="text-p-body font-semibold text-muted">Your chit is coming…</span>
         </div>
       )}
       <div className="grid grid-cols-[1.4fr_1fr] gap-3">
@@ -346,7 +346,7 @@ function ActorActing({ view, priv, now, send, onPeek }: { view: Pub; priv: Priv 
           <RefreshCw className="h-5 w-5" strokeWidth={2.4} /> Pass
         </PaperButton>
       </div>
-      <p className="text-center text-p-note text-muted">Fingers for words · tug your ear for “sounds like” · bilkul chup!</p>
+      <p className="text-center text-p-note text-muted">Fingers for words · tug your ear for “sounds like” · not a word!</p>
     </div>
   );
 }
@@ -364,7 +364,7 @@ function Watching({ view, players, me, now }: { view: Pub; players: Player[]; me
     return (
       <div className="cut rounded-soft bg-paper px-4 py-6 text-center">
         <Users className="mx-auto h-8 w-8 text-muted" />
-        <h2 className="mt-2 font-display text-p-title font-extrabold">{teamName} mein koi nahi</h2>
+        <h2 className="mt-2 font-display text-p-title font-extrabold">No one in {teamName}</h2>
         <p className="mt-1 text-p-body text-muted">No one from {teamName} is here right now. The host can hand the turn to the other team.</p>
       </div>
     );
@@ -372,12 +372,12 @@ function Watching({ view, players, me, now }: { view: Pub; players: Player[]; me
 
   const [headline, sub] =
     view.phase === "ready"
-      ? [`${actor.name} chit nikaal rahe hain…`, mineTurn ? "Get ready to guess!" : `${teamName} is about to act.`]
+      ? [`${actor.name} is pulling a chit…`, mineTurn ? "Get ready to guess!" : `${teamName} is about to act.`]
       : everyone
-        ? ["Sab guess karo!", `${actor.name} is acting — anyone can shout the answer.`]
+        ? ["Everyone, guess!", `${actor.name} is acting — anyone can shout the answer.`]
         : mineTurn
-          ? ["Aapki team ki baari!", `Bolo bolo — what is ${actor.name} acting? Shout your guesses!`]
-          : [`${TEAM_SHORT[view.turnTeam]} ki baari`, `${actor.name} is acting. Chup chaap dekho — no hints!`];
+          ? ["Your team’s turn!", `Quick — what is ${actor.name} acting? Shout your guesses!`]
+          : [`${TEAM_SHORT[view.turnTeam]}’s turn`, `${actor.name} is acting. Watch quietly — no hints!`];
 
   return (
     <div className="cut relative overflow-hidden rounded-soft bg-paper px-4 pb-5 pt-4 text-center">
@@ -402,7 +402,7 @@ function Watching({ view, players, me, now }: { view: Pub; players: Player[]; me
       )}
       {awayLeft !== null && (
         <div role="status" className="mt-4 flex items-center justify-center gap-2 rounded-cut border-[1.5px] border-vermilion/50 px-3 py-2 text-p-body font-semibold text-vermilion">
-          <WifiOff className="h-4 w-4 shrink-0" /> {actor.name} ka phone offline hai — next actor in {awayLeft}s
+          <WifiOff className="h-4 w-4 shrink-0" /> {actor.name}’s phone is offline — next actor in {awayLeft}s
         </div>
       )}
     </div>
@@ -434,7 +434,7 @@ function ResultNote({ view, now }: { view: Pub; now: number }) {
             </>
           ) : (
             <p className="rounded-cut border-[1.5px] border-ink/20 bg-paper px-3 py-2 text-p-body font-semibold text-ink/80">
-              {r.kind === "pass" ? "Pass — chit wapas bowl mein" : r.kind === "reveal" ? `Turn over — the movie was “${r.movie}”` : r.text}
+              {r.kind === "pass" ? "Pass — chit back in the bowl" : r.kind === "reveal" ? `Turn over — the movie was “${r.movie}”` : r.text}
             </p>
           )}
         </motion.div>
@@ -497,14 +497,14 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
         {isHost && (
           <section aria-label="Host controls" className="border-t-[1.5px] border-dashed border-ink/25 pt-4">
-            <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</div>
+            <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</div>
             <div className="grid grid-cols-2 gap-3">
               <PaperButton tone="paper" className="w-full" onClick={() => hostAct("skipActor")}>
-                <UserRoundCog className="h-4 w-4" strokeWidth={2.4} /> Doosra actor
+                <UserRoundCog className="h-4 w-4" strokeWidth={2.4} /> New actor
               </PaperButton>
               <ConfirmButton
-                label="Agli team"
-                confirmLabel="Pakka?"
+                label="Next team"
+                confirmLabel="Sure?"
                 icon={<SkipForward className="h-4 w-4" strokeWidth={2.4} />}
                 now={now}
                 onConfirm={() => hostAct("nextTurn")}
@@ -519,7 +519,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         )}
 
         <p className="text-center text-p-note text-muted">
-          Koi time limit nahi — aaram se khelo · Turn {view.turns + 1}
+          No time limit — take it easy · Turn {view.turns + 1}
         </p>
       </div>
     </MotionConfig>

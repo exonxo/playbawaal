@@ -69,7 +69,12 @@ function deckFor(level: Level): string[] {
 
 function drawMovie(s: State): { movie: string; deck: string[] } {
   let deck = s.deck;
-  if (deck.length === 0) deck = deckFor(s.level);
+  if (deck.length === 0) {
+    // A fresh bowl: the film that was just played (or passed) doesn't come out first.
+    const last = s.movie ?? s.lastResult?.movie ?? null;
+    deck = deckFor(s.level);
+    if (deck.length > 1 && deck[0] === last) deck = [...deck.slice(1), deck[0]];
+  }
   return { movie: deck[0], deck: deck.slice(1) };
 }
 
@@ -176,7 +181,7 @@ const charades: GameModule<State, Pub, Priv, Options> = {
         return {
           ...s,
           movie,
-          deck: s.movie ? [...deck, s.movie] : deck,
+          deck: s.movie && !deck.includes(s.movie) ? [...deck, s.movie] : deck,
           passes: s.passes + 1,
           lastResult: { kind: "pass", team: s.turnTeam, movie: s.movie, text: `Passed on “${s.movie}”`, good: false, at: now },
         };

@@ -18,7 +18,7 @@ export function GoogleButton({ next }: { next: string }) {
         const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
         if (error) setBusy(false);
       }}
-      className="cut press font-display inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-cut bg-white px-6 text-p-lead font-bold text-[#1e1a17] disabled:opacity-60"
+      className="cut press font-display inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-[var(--radius-btn)] bg-white px-6 text-p-lead font-bold text-[#1e1a17] disabled:opacity-60"
       aria-busy={busy || undefined}
     >
       <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden>

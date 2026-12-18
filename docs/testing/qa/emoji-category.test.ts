@@ -88,7 +88,7 @@ check("E8", "Chor Kaun: 'Indian brands' only has Indian brands, kitchen has no c
 check("E9", "Spin the Bottle kids mood refuses hostel/college/office prompts; built-in kids deck still passes", () => {
   assert.ok(breaksBottleRules("Act like a sleepy hamster waking up in your dorm bed", "kids"));
   assert.ok(breaksBottleRules("What's the funniest thing that ever happened in your hostel dorm?", "kids"));
-  assert.ok(!breaksBottleRules("Act like a sleepy hamster waking up in your dorm bed", "college"));
+  assert.ok(!breaksBottleRules("Act like a sleepy hamster waking up in your dorm bed", "adults"));
   const kids = BOTTLE_PROMPTS.kids;
   assert.deepEqual(kids.filter((p) => breaksBottleRules(p.text, "kids", !!p.social)).map((p) => p.text), []);
 });

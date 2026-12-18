@@ -11,6 +11,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring, staggerDelay } from "./motion";
+import { sharedPlaces } from "@/lib/results";
 
 /** Stage on the left, a rail (timer, scores) on the right; exactly fills the screen under the TV header. */
 export function TvFrame({ stage, rail, railWidth = "clamp(17rem, 24vw, 30rem)" }: { stage: ReactNode; rail?: ReactNode; railWidth?: string }) {
@@ -79,7 +80,7 @@ export function TvTimer({
       className="cut rounded-soft bg-card px-[2vh] py-[1.6vh]"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <TvLabel>{paused ? "Ruka hua" : label}</TvLabel>
+        <TvLabel>{paused ? "Paused" : label}</TvLabel>
         <span
           className={`font-display font-extrabold leading-none tabular-nums ${urgent ? "text-vermilion" : ""}`}
           style={{ fontSize: "clamp(3rem, 9vh, 7rem)" }}
@@ -101,7 +102,7 @@ export function TvTimer({
 export interface BoardRow {
   p: Player;
   score: number;
-  /** Small line under the name, e.g. "+3 is round mein". */
+  /** Small line under the name, e.g. "+3 this round". */
   note?: ReactNode;
   /** Highlighted row (whose turn it is). */
   active?: boolean;
@@ -122,7 +123,9 @@ export function TvBoard({
   /** Text colour on the highlighted row (use cream on dark accents). */
   accentInk?: string;
 }) {
-  const sorted = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name)).slice(0, max);
+  const all = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
+  const places = sharedPlaces(all.map((r) => r.score));
+  const sorted = all.slice(0, max);
   return (
     <section aria-label={title} className="cut flex min-h-0 flex-1 flex-col overflow-hidden rounded-soft bg-card px-[2vh] py-[1.6vh]">
       <TvLabel>{title}</TvLabel>
@@ -138,12 +141,12 @@ export function TvBoard({
                 background: active ? accent : undefined,
                 color: active ? accentInk : undefined,
                 opacity: p.connected ? 1 : 0.5,
-                boxShadow: active ? "2px 2px 0 0 var(--ink)" : undefined,
+                boxShadow: active ? "var(--hi), var(--lift-2)" : undefined,
                 border: active ? "1.5px solid var(--ink)" : "1.5px solid transparent",
               }}
             >
               <span className={`font-display w-[2.4vh] shrink-0 text-right font-extrabold tabular-nums ${active ? "opacity-70" : "text-muted"}`} style={{ fontSize: "clamp(0.9rem, 2.2vh, 1.4rem)" }}>
-                {i + 1}
+                {places[i]}
               </span>
               <Sticker id={p.avatar} size={44} />
               <span className="min-w-0 flex-1">

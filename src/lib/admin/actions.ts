@@ -14,7 +14,7 @@ import { AuditUnavailable, auditOrThrow, DESTRUCTIVE, type AdminAction } from ".
 import { consumeTotp } from "./totp-once";
 import { insertPending } from "./bank";
 import { isLibraryKind, itemsFrom, saveToLibrary, type LibraryKind } from "../suggest/library";
-import { isBottleTone, type BottleTone } from "@/content/spin-bottle";
+import { normalizeTone, type BottleTone } from "@/content/spin-bottle";
 import type { BottleBatch } from "../suggest/bottle";
 import { flagMap, invalidateFlags, knownFlags } from "./flags";
 import * as engine from "./engine";
@@ -76,6 +76,8 @@ export async function runAction(action: AdminAction, body: Record<string, unknow
         return await engine.ruleAdd(body, ctx);
       case "rule.set_active":
         return await engine.ruleSetActive(body, ctx);
+      case "rule.set_scope":
+        return await engine.ruleSetScope(body, ctx);
       case "rule.delete":
         return await engine.ruleDelete(body, ctx);
       case "policy.set":
@@ -182,7 +184,7 @@ async function libraryGenerate(body: Record<string, unknown>, ctx: ActionContext
   if (!theme) return fail(400, "bad_theme");
   const level: Level = body.level === "kids" || body.level === "adults" ? body.level : "family";
   const audience = body.audience === "mixed" ? "mixed" : "family";
-  const tone: BottleTone = isBottleTone(body.tone) ? body.tone : "family";
+  const tone: BottleTone = normalizeTone(body.tone) ?? "family";
   const flags = await flagMap();
   if (flags["suggest"] === false) return fail(409, "suggest_switched_off");
   const allow = (name: string) => flags[`llm:${name}`] !== false;

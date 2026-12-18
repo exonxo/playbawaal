@@ -86,6 +86,8 @@ function PaperOverlay({ cardId }: { cardId: string }) {
         style={{ backgroundImage: `linear-gradient(${angle}deg, transparent ${at - 0.5}%, rgba(255,255,255,0.32) ${at}%, rgba(30,26,23,0.08) ${at + 0.45}%, transparent ${at + 1.2}%)` }}
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[25] rounded-[14px] mix-blend-multiply" style={{ backgroundImage: GRAIN, backgroundSize: "120px 120px", opacity: 0.07 }} />
+      {/* Light from above: a gentle sheen on top, a little shade at the foot. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[26]" style={{ backgroundImage: "linear-gradient(to bottom, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0) 38%, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / 0.07) 100%)" }} />
     </>
   );
 }
@@ -95,26 +97,33 @@ export const TABLE_CARD = { w: 92, h: 132 };
 
 type CardSize = "hand" | "fan" | "pile" | "table" | "small" | "tv";
 
-type Dim = { w: number; h: number; border: number; shadow: number; corner: string; center: string; cornerIcon: number; lift: number };
+type Dim = { w: number; h: number; border: number; radius: number; corner: string; center: string; cornerIcon: number; lift: number };
 
+/** Softer outline than the old comic border: still dark enough that a card reads at a glance on a phone or a TV. */
 const DIM: Record<CardSize, Dim> = {
-  fan: { w: FAN_CARD.w, h: FAN_CARD.h, border: 3, shadow: 4, corner: "text-3xl", center: "text-[3.4rem]", cornerIcon: 18, lift: 18 },
-  pile: { w: TABLE_CARD.w, h: TABLE_CARD.h, border: 4, shadow: 4, corner: "text-2xl", center: "text-[2.4rem]", cornerIcon: 14, lift: 8 },
-  table: { w: TABLE_CARD.w, h: TABLE_CARD.h, border: 4, shadow: 4, corner: "text-2xl", center: "text-[2.4rem]", cornerIcon: 14, lift: 8 },
-  hand: { w: 58, h: 84, border: 3, shadow: 4, corner: "text-xl", center: "text-[2rem]", cornerIcon: 11, lift: 8 },
-  small: { w: 52, h: 76, border: 3, shadow: 4, corner: "text-lg", center: "text-[1.65rem]", cornerIcon: 10, lift: 6 },
-  tv: { w: 152, h: 216, border: 5, shadow: 8, corner: "text-5xl", center: "text-[5rem]", cornerIcon: 28, lift: 12 },
+  fan: { w: FAN_CARD.w, h: FAN_CARD.h, border: 2, radius: 18, corner: "text-3xl", center: "text-[3.4rem]", cornerIcon: 18, lift: 18 },
+  pile: { w: TABLE_CARD.w, h: TABLE_CARD.h, border: 2, radius: 16, corner: "text-2xl", center: "text-[2.4rem]", cornerIcon: 14, lift: 8 },
+  table: { w: TABLE_CARD.w, h: TABLE_CARD.h, border: 2, radius: 16, corner: "text-2xl", center: "text-[2.4rem]", cornerIcon: 14, lift: 8 },
+  hand: { w: 58, h: 84, border: 1.5, radius: 11, corner: "text-xl", center: "text-[2rem]", cornerIcon: 11, lift: 8 },
+  small: { w: 52, h: 76, border: 1.5, radius: 10, corner: "text-lg", center: "text-[1.65rem]", cornerIcon: 10, lift: 6 },
+  tv: { w: 152, h: 216, border: 3, radius: 22, corner: "text-5xl", center: "text-[5rem]", cornerIcon: 28, lift: 12 },
 };
 
-function shadowStyle(px: number): CSSProperties {
-  return { boxShadow: `${px}px ${px}px 0 0 ${INK}` };
+/** Card outline: ink, a touch softer than solid. Fixed colour, since the faces are printed stock in both themes. */
+const CARD_EDGE = "rgb(30 26 23 / 0.82)";
+
+/** Soft layered depth for cards and Puno controls, from the app's shadow tokens. 0 = pressed, 1 = resting, 2 = lifted. */
+type Depth = 0 | 1 | 2;
+function shadowStyle(depth: Depth): CSSProperties {
+  const lift = depth === 0 ? "var(--lift-1)" : depth === 1 ? "var(--lift-2)" : "var(--lift-3)";
+  return { boxShadow: `var(--hi), ${lift}` };
 }
 
 const FACE_RIM = "#fffdf8";
 
 /** Inner rim drawn with inset shadow — avoids the p-[3px] paper gutter paint glitch on card edges. */
 function faceRimStyle(): CSSProperties {
-  return { boxShadow: `inset 0 0 0 2px ${FACE_RIM}` };
+  return { boxShadow: `inset 0 0 0 2px ${FACE_RIM}, inset 0 3px 0 0 rgb(255 255 255 / 0.35)` };
 }
 
 function hashId(id: string) {
@@ -417,10 +426,10 @@ function NumberBadge({ value, size }: { value: number; size: CardSize }) {
   return (
     <span
       data-puno-center-art
-      className={`relative inline-flex items-center justify-center rounded-full border-[3px] border-ink bg-[#fffdf8] font-display font-extrabold leading-none tabular-nums text-ink ${text}`}
-      style={{ width: px, height: px, boxShadow: "3px 3px 0 0 #1e1a17" }}
+      className={`relative inline-flex items-center justify-center rounded-full border-[2.5px] bg-[#fffdf8] font-display font-extrabold leading-none tabular-nums text-[#1e1a17] ${text}`}
+      style={{ width: px, height: px, borderColor: CARD_EDGE, boxShadow: "inset 0 -3px 0 0 rgb(30 26 23 / 0.08), inset 0 2px 0 0 #fff, 0 1px 1px rgb(30 26 23 / 0.2), 0 4px 8px -3px rgb(30 26 23 / 0.35)" }}
     >
-      <span aria-hidden className="absolute inset-[5px] rounded-full border-2 border-dotted border-ink/35" />
+      <span aria-hidden className="absolute inset-[5px] rounded-full border-2 border-dotted border-[#1e1a17]/30" />
       {/* 6 and 9 are underlined so they read the right way up. */}
       <span className={value === 6 || value === 9 ? "underline decoration-[3px] underline-offset-[3px]" : ""}>{value}</span>
     </span>
@@ -500,7 +509,7 @@ export function CardFace({
   const d = DIM[size];
   const [pressed, setPressed] = useState(false);
   const lift = selected && !pressed;
-  const shadowPx = pressed ? Math.max(1, d.shadow - 2) : lift ? d.shadow + 6 : d.shadow;
+  const depth: Depth = pressed ? 0 : lift ? 2 : 1;
   const liftY = reduce ? (lift ? -8 : pressed ? 1 : 0) : lift ? -d.lift : pressed ? 2 : 0;
   const bg = faceBg(card, wildTint);
 
@@ -522,18 +531,18 @@ export function CardFace({
   const frameStyle: CSSProperties = {
     width: d.w,
     height: d.h,
-    ...shadowStyle(shadowPx),
+    ...shadowStyle(depth),
     transform: `translateY(${liftY}px)`,
+    borderRadius: d.radius,
+    borderWidth: d.border,
+    borderStyle: "solid",
+    borderColor: CARD_EDGE,
   };
 
-  const frameClass = `font-display relative shrink-0 rounded-[18px] border-ink bg-paper p-0 transition-[transform,box-shadow] duration-150 ${onClick ? "cursor-pointer touch-manipulation" : ""} ${className}`;
-
-  frameStyle.borderWidth = d.border;
-  frameStyle.borderStyle = "solid";
-  frameStyle.borderColor = INK;
+  const frameClass = `font-display relative shrink-0 bg-[#fffdf8] p-0 transition-[transform,box-shadow] duration-150 ${onClick ? "cursor-pointer touch-manipulation" : ""} ${className}`;
 
   const inner = (
-    <div className="relative h-full w-full overflow-hidden rounded-[14px]" style={{ ...bg, ...faceRimStyle() }}>
+    <div className="relative h-full w-full overflow-hidden" style={{ ...bg, ...faceRimStyle(), borderRadius: d.radius - d.border }}>
       {shell}
       <PaperOverlay cardId={card.id} />
     </div>
@@ -607,10 +616,10 @@ export function MiniCardBack({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden
-      className={`inline-flex h-9 w-6 shrink-0 items-center justify-center overflow-hidden rounded-sm border-[2.5px] border-ink shadow-[2px_2px_0_0_#1e1a17] ${className}`}
-      style={BACK_PATTERN}
+      className={`inline-flex h-9 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[5px] border-[1.5px] shadow-lift-1 ${className}`}
+      style={{ ...BACK_PATTERN, borderColor: CARD_EDGE }}
     >
-      <span className="h-2 w-2 rounded-full border border-ink bg-vermilion" />
+      <span className="h-2 w-2 rounded-full border border-[#1e1a17] bg-vermilion" />
     </span>
   );
 }
@@ -618,22 +627,31 @@ export function MiniCardBack({ className = "" }: { className?: string }) {
 export function CardBack({ size = "pile", onClick }: { size?: CardSize; onClick?: () => void }) {
   const d = DIM[size] ?? DIM.pile;
   const [pressed, setPressed] = useState(false);
-  const shadowPx = pressed ? 2 : 5;
   const seal = size === "tv" ? 54 : 34;
 
   const inner = (
-    <div className="flex h-full w-full items-center justify-center rounded-[14px]" style={{ ...faceRimStyle(), ...BACK_PATTERN }}>
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden" style={{ ...faceRimStyle(), ...BACK_PATTERN, borderRadius: d.radius - d.border }}>
+      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 40%, rgb(0 0 0 / 0) 70%, rgb(0 0 0 / 0.08))" }} />
       <span
-        className="flex items-center justify-center rounded-full border-[3px] border-ink bg-vermilion"
-        style={{ width: seal, height: seal, boxShadow: "2px 2px 0 0 #1e1a17" }}
+        className="relative flex items-center justify-center rounded-full border-2 bg-vermilion"
+        style={{ width: seal, height: seal, borderColor: CARD_EDGE, boxShadow: "inset 0 1.5px 0 0 rgb(255 255 255 / 0.4), 0 1px 1px rgb(30 26 23 / 0.25), 0 3px 6px -2px rgb(30 26 23 / 0.4)" }}
       >
         <span className="h-1/3 w-1/3 rounded-full bg-[#fffdf8]" />
       </span>
     </div>
   );
 
-  const style: CSSProperties = { width: d.w, height: d.h, ...shadowStyle(shadowPx), transform: pressed ? "translate(1px,1px)" : undefined };
-  const cls = `rounded-[18px] border-4 border-ink bg-paper p-0 ${onClick ? "cursor-pointer" : ""}`;
+  const style: CSSProperties = {
+    width: d.w,
+    height: d.h,
+    ...shadowStyle(pressed ? 0 : 1),
+    transform: pressed ? "translateY(1px)" : undefined,
+    borderRadius: d.radius,
+    borderWidth: d.border,
+    borderStyle: "solid",
+    borderColor: CARD_EDGE,
+  };
+  const cls = `bg-[#fffdf8] p-0 transition-[transform,box-shadow] duration-150 ${onClick ? "cursor-pointer" : ""}`;
 
   if (onClick) {
     return (
@@ -675,8 +693,17 @@ export function DeckStack({
       {layers.map((i) => (
         <div
           key={i}
-          className="pointer-events-none absolute rounded-[18px] border-[3px] border-ink bg-[#fffdf8]"
-          style={{ width: d.w, height: d.h, left: i * step, top: -i * step, zIndex: i, boxShadow: `${step}px ${step}px 0 0 ${INK}` }}
+          className="pointer-events-none absolute bg-[#fffdf8]"
+          style={{
+            width: d.w,
+            height: d.h,
+            left: i * step,
+            top: -i * step,
+            zIndex: i,
+            borderRadius: d.radius,
+            border: `1.5px solid rgb(30 26 23 / 0.45)`,
+            boxShadow: i === 5 ? "var(--lift-2)" : "0 1px 1px rgb(30 26 23 / 0.12)",
+          }}
         />
       ))}
       <motion.div className="absolute left-0 top-0 z-10" whileTap={onClick ? { scale: 0.98 } : undefined}>
@@ -703,7 +730,6 @@ export function NeoButton({
   const bg =
     variant === "turmeric" ? "var(--turmeric)" : variant === "vermilion" ? "var(--vermilion)" : variant === "ink" ? "var(--ink)" : "var(--paper)";
   const fg = variant === "ink" || variant === "vermilion" ? "var(--paper)" : "var(--ink)";
-  const shadowPx = pressed ? 2 : 4;
   return (
     <button
       type="button"
@@ -712,8 +738,8 @@ export function NeoButton({
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
-      className={`font-display min-h-10 border-[3px] border-ink px-2.5 py-2 text-[10px] font-extrabold uppercase tracking-wide ${disabled ? "opacity-45" : ""} ${pressed ? "translate-x-px translate-y-px" : ""} ${className}`}
-      style={{ background: bg, color: fg, ...shadowStyle(shadowPx) }}
+      className={`cut press font-display min-h-10 rounded-btn px-2.5 py-2 text-[10px] font-extrabold uppercase tracking-wide ${disabled ? "opacity-45" : ""} ${pressed ? "translate-y-px" : ""} ${className}`}
+      style={{ backgroundColor: bg, color: fg }}
     >
       {children}
     </button>
@@ -729,16 +755,15 @@ export function ColorSwatch({ color, label, onClick }: { color: PunoColor; label
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
-      className={`font-display flex min-h-14 w-full items-center gap-3 border-[3px] border-ink bg-paper px-3 py-2 ${pressed ? "translate-x-px translate-y-px" : ""}`}
-      style={shadowStyle(pressed ? 2 : 4)}
+      className={`cut press font-display flex min-h-14 w-full items-center gap-3 rounded-soft bg-paper px-3 py-2 ${pressed ? "translate-y-px" : ""}`}
     >
       <span
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center border-[3px] border-ink"
-        style={{ backgroundColor: FILL[color], backgroundImage: SUIT_PATTERN[color], backgroundSize: "44px 44px" }}
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-cut border-[1.5px] shadow-[inset_0_1.5px_0_0_rgb(255_255_255/0.35)]"
+        style={{ backgroundColor: FILL[color], backgroundImage: SUIT_PATTERN[color], backgroundSize: "44px 44px", borderColor: CARD_EDGE }}
       >
         <SuitMark color={color} px={22} />
       </span>
-      <span className="rounded-sm border-[3px] border-ink bg-ink px-2.5 py-1 text-sm font-extrabold uppercase text-paper">{label}</span>
+      <span className="rounded-full bg-ink px-3 py-1 text-sm font-extrabold uppercase text-paper">{label}</span>
     </button>
   );
 }

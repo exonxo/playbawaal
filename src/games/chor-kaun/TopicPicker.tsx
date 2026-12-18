@@ -3,7 +3,7 @@ import { CHOR_TOPIC_ALL, CHOR_TOPICS, topicLabel, type ChorTopicChoice } from "@
 
 const tile = (on: boolean) =>
   on
-    ? "border-ink bg-turmeric shadow-[2px_2px_0_0_var(--ink)]"
+    ? "border-ink bg-turmeric shadow-btn"
     : "border-ink/20 bg-paper";
 
 /** In-game paper topic picker (host lobby sheet uses TopicPickerLobby). */

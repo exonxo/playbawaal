@@ -347,12 +347,12 @@ export const GAMES: GameInfo[] = [
     duration: "15–45 min",
     color: "#2f6f5e",
     description:
-      "Truth or dare with a spinning bottle on the big screen. The host picks a mood — Bacche, Parivaar, College Gang or Office Party — and fresh prompts are written for that crowd. Every card has two sides, so if one doesn't feel right, flip it. Passing is always free: no points, no judging.",
+      "Truth or dare with a spinning bottle on the big screen. The host picks a mood — Bacche, Parivaar or Adults (18+) — and fresh prompts are written for that crowd. Every card has two sides, so if one doesn't feel right, flip it. Passing is always free: no points, no judging.",
     howToPlay: [
       "The host picks a mood in the lobby. It stays the same for the whole game.",
-      "Whoever holds the bottle taps 'Bottle ghumao!' on their phone. Everyone gets picked once before anyone is picked again.",
+      "Whoever holds the bottle taps 'Spin the bottle!' on their phone. Everyone gets picked once before anyone is picked again.",
       "The person it stops at chooses Sach (truth) or Himmat (dare) on their phone. The card shows on the TV.",
-      "Don't like it? Tap 'Palat do' to flip to the other side of the card. Still no? Tap 'Pass' — totally fine.",
+      "Don't like it? Tap 'Flip it' to flip to the other side of the card. Still no? Tap 'Pass' — totally fine.",
       "After the card, that person holds the bottle and spins next. Anyone can send emoji reactions, and anyone can report a card that isn't okay.",
     ],
     scoring: "No points. This one is just for laughs.",

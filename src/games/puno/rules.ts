@@ -184,15 +184,15 @@ function applySpecials(s: PunoState, card: PunoCard, playerId: string, now: numb
   const name = nameOf(playerId);
   if (card.value === "ruk-ja") {
     next = advanceTurn(next, now, 2);
-    next = { ...next, note: { kind: "play", text: `${name} ne Ruk Ja — agla skip`, at: now, playerId } };
+    next = { ...next, note: { kind: "play", text: `${name} played Ruk Ja — next one skipped`, at: now, playerId } };
     return next;
   }
   if (card.value === "ulta") {
     if (n === 2) {
       next = advanceTurn(next, now, 2);
-      next = { ...next, note: { kind: "play", text: `${name} ne Ulta — do khiladi mein skip`, at: now, playerId } };
+      next = { ...next, note: { kind: "play", text: `${name} played Ulta — with two players, it skips`, at: now, playerId } };
     } else {
-      next = { ...next, direction: (next.direction * -1) as 1 | -1, note: { kind: "play", text: `${name} ne Ulta — direction palat`, at: now, playerId } };
+      next = { ...next, direction: (next.direction * -1) as 1 | -1, note: { kind: "play", text: `${name} played Ulta — direction reversed`, at: now, playerId } };
       next = advanceTurn(next, now, 1);
     }
     return next;
@@ -200,16 +200,16 @@ function applySpecials(s: PunoState, card: PunoCard, playerId: string, now: numb
   const pen = penaltyForCard(card);
   if (pen > 0) {
     const total = next.stackTotal + pen;
-    next = { ...next, stackTotal: total, note: { kind: "stack", text: `${name} ne +${pen} — kul ${total}`, at: now, playerId } };
+    next = { ...next, stackTotal: total, note: { kind: "stack", text: `${name} played +${pen} — total ${total}`, at: now, playerId } };
     next = advanceTurn(next, now, 1);
     return next;
   }
   next = advanceTurn(next, now, 1);
   const swapWith = next.lastPlay?.swapWith;
   if (card.value === "rishtedaar" && swapWith) {
-    return { ...next, note: { kind: "swap", text: `${name} ne Rishtedaar — ${nameOf(swapWith)} se patte badle!`, at: now, playerId } };
+    return { ...next, note: { kind: "swap", text: `${name} played Rishtedaar — swapped hands with ${nameOf(swapWith)}!`, at: now, playerId } };
   }
-  return { ...next, note: { kind: "play", text: `${name} ne card daala`, at: now, playerId } };
+  return { ...next, note: { kind: "play", text: `${name} played a card`, at: now, playerId } };
 }
 
 function playOntoDiscard(
@@ -244,7 +244,7 @@ function playOntoDiscard(
       phase: "over",
       winner: playerId,
       ranking,
-      note: { kind: "win", text: `${nameOf(playerId)} jeet gaye!`, at: now, playerId },
+      note: { kind: "win", text: `${nameOf(playerId)} wins!`, at: now, playerId },
       ekBacha: null,
     };
   }
@@ -294,13 +294,13 @@ function resolveAfterPlay(s: PunoState, card: PunoCard, playerId: string, now: n
     const name = nameOf(playerId);
     const total = s.stackTotal + (pen > 0 ? pen : 0);
     return advanceTurn(
-      { ...s, stackTotal: total, note: { kind: "stack", text: `${name} ne stack — kul ${total}`, at: now, playerId } },
+      { ...s, stackTotal: total, note: { kind: "stack", text: `${name} stacked — total ${total}`, at: now, playerId } },
       now,
       1,
     );
   }
   let next = { ...s, stackTotal: 0 };
-  if (jump) next = { ...next, note: { kind: "jump", text: `${nameOf(playerId)} ne jump-in kiya!`, at: now, playerId } };
+  if (jump) next = { ...next, note: { kind: "jump", text: `${nameOf(playerId)} jumped in!`, at: now, playerId } };
   return applySpecials(next, card, playerId, now, nameOf);
 }
 
@@ -361,6 +361,17 @@ export function newGame(playerIds: string[], now: number): PunoState {
   };
 }
 
+/** A hand for someone who joins mid-game: 7 cards from the pile, and a seat at the end of the table. */
+export function addPlayer(s: PunoState, playerId: string): PunoState {
+  if (s.phase !== "playing" || playerId in s.hands) return s;
+  const { state, drawn } = drawFromDeck(s, 7);
+  return { ...state, seats: [...state.seats, { playerId }], hands: { ...state.hands, [playerId]: drawn } };
+}
+
+export function isPunoColor(v: unknown): v is PunoColor {
+  return typeof v === "string" && (COLORS as string[]).includes(v);
+}
+
 export function reducePlay(
   s: PunoState,
   playerId: string,
@@ -394,7 +405,8 @@ export function reduceJump(
   const hand = s.hands[playerId] ?? [];
   const card = hand.find((c) => c.id === cardId);
   if (!card || !cardsIdentical(card, s.top)) return s;
-  if (card.color === "wild" && !wildColor) return s;
+  // Wild cards can't jump in (the phone never offers it, see legalJumpIds).
+  if (card.color === "wild") return s;
   return playOntoDiscard(s, playerId, card, wildColor, now, nameOf, true);
 }
 
@@ -404,11 +416,12 @@ export function reduceDraw(s: PunoState, playerId: string, now: number, nameOf: 
   let next = closeEkBachaWindow(s);
   const n = next.stackTotal > 0 ? next.stackTotal : 1;
   const { state, drawn } = drawFromDeck(next, n);
-  next = { ...state, stackTotal: 0, drawnThisTurn: true };
+  // Picking up cards cancels an earlier "Ek Bacha": it has to be called again next time.
+  next = { ...state, stackTotal: 0, drawnThisTurn: true, ekBachaSaid: state.ekBachaSaid.filter((id) => id !== playerId) };
   const hand = [...(next.hands[playerId] ?? []), ...drawn];
   next = { ...next, hands: { ...next.hands, [playerId]: hand } };
   const name = nameOf(playerId);
-  next = { ...next, note: { kind: "draw", text: n > 1 ? `${name} ne ${n} cards liye` : `${name} ne 1 card liya`, at: now, playerId } };
+  next = { ...next, note: { kind: "draw", text: n > 1 ? `${name} drew ${n} cards` : `${name} drew 1 card`, at: now, playerId } };
   if (n > 1 || !drawn.some((c) => canPlayOnTop(c, next.top, next.wildColor, 0))) {
     next = advanceTurn(next, now, 1);
   }
@@ -421,9 +434,10 @@ export function reducePass(s: PunoState, playerId: string, now: number): PunoSta
 }
 
 export function reduceEkBacha(s: PunoState, playerId: string, now: number, nameOf: (id: string) => string): PunoState {
-  if (dealing(s, now)) return s;
+  if (s.phase !== "playing" || dealing(s, now)) return s;
   const hand = s.hands[playerId] ?? [];
-  if (hand.length > 2 && !s.ekBacha?.playerId) return s;
+  // Only with one card left, or two just before playing one.
+  if (hand.length === 0 || hand.length > 2) return s;
   if (s.ekBachaSaid.includes(playerId)) return s;
   const name = nameOf(playerId);
   return {
@@ -444,7 +458,7 @@ export function reducePakdo(s: PunoState, catcherId: string, targetId: string, n
     ...state,
     hands: { ...state.hands, [targetId]: hand },
     ekBacha: null,
-    note: { kind: "pakdo" as const, text: `${nameOf(catcherId)} ne pakda! ${nameOf(targetId)} +2`, at: now, playerId: catcherId },
+    note: { kind: "pakdo" as const, text: `${nameOf(catcherId)} caught ${nameOf(targetId)}! +2`, at: now, playerId: catcherId },
   };
   return next;
 }
@@ -459,9 +473,14 @@ export function reduceTimeout(s: PunoState, now: number, nameOf: (id: string) =>
     const card = (s.hands[pid] ?? []).find((c) => c.id === played[0])!;
     let wild: PunoColor | null = null;
     if (card.color === "wild") wild = "haldi";
-    return { ...reducePlay(s, pid, card.id, wild, now, nameOf), note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto play`, at: now, playerId: pid } };
+    const next = reducePlay(s, pid, card.id, wild, now, nameOf);
+    // Nothing happened, or that card won the game: keep the state (and the "jeet gaye" note) as it is.
+    if (next === s || next.phase === "over") return next;
+    return { ...next, note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto play`, at: now, playerId: pid } };
   }
-  return { ...reduceDraw(s, pid, now, nameOf), note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto draw`, at: now, playerId: pid } };
+  const next = reduceDraw(s, pid, now, nameOf);
+  if (next === s) return s;
+  return { ...next, note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto draw`, at: now, playerId: pid } };
 }
 
 export function privForPlayer(s: PunoState, playerId: string) {

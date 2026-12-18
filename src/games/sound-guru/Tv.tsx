@@ -20,7 +20,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
         stage={
           <TvPodium
             rows={players.filter((p) => p.id in view.scores).map((p) => ({ p, score: view.scores[p.id] ?? 0 }))}
-            headline={(w) => (w ? `${w.name} hain Sound Guru!` : "Sound Guru kaun?")}
+            headline={(w) => (w ? `${w.name} is the Sound Guru!` : "Who’s the Sound Guru?")}
             accent={CORAL}
           />
         }
@@ -33,7 +33,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
     <div className="flex h-full min-h-0 flex-col gap-[2.4vh]">
       <div className="flex items-baseline justify-between">
         <TvLabel>
-          Awaaz {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
+          Sound {Math.min(view.turn + 1, view.totalTurns)} / {view.totalTurns}
         </TvLabel>
       </div>
       <div className="grid min-h-0 flex-1 gap-[3vh]" style={{ gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)" }}>
@@ -50,14 +50,14 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             {maker?.name ?? "…"}
           </div>
           <div className="font-semibold text-ink/80" style={{ fontSize: "clamp(1rem, 2.6vh, 1.8rem)" }}>
-            {view.phase === "ready" ? "awaaz soch rahe hain… taiyaar ho jao" : view.phase === "making" ? "awaaz bana rahe hain — dhyaan se suno!" : "ki awaaz thi"}
+            {view.phase === "ready" ? "is picking a sound… get ready" : view.phase === "making" ? "is making the sound — listen closely!" : "made this sound"}
           </div>
           <div className="[&>svg]:h-auto [&>svg]:w-full" style={{ width: "min(78%, 30vh)" }}>
             <Megaphone size={400} loud={view.phase === "making"} onCoral />
           </div>
           {away && (
             <p className="font-bold text-ink" style={{ fontSize: "clamp(0.95rem, 2.2vh, 1.4rem)" }}>
-              Phone offline hai — agli awaaz jaldi aayegi.
+              Phone offline — next sound coming soon.
             </p>
           )}
         </motion.section>
@@ -74,7 +74,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                 className="cut rounded-soft bg-card px-[3vh] py-[2.6vh] text-center"
                 aria-live="polite"
               >
-                <TvLabel>Awaaz thi</TvLabel>
+                <TvLabel>The sound was</TvLabel>
                 <div className="font-display mt-[1vh] font-extrabold leading-none text-balance" style={{ fontSize: "clamp(2.8rem, 9vh, 7rem)" }}>
                   {view.answer}
                 </div>
@@ -88,17 +88,17 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                 className="text-center"
               >
                 <div className="font-display font-extrabold leading-tight text-balance" style={{ fontSize: "clamp(2.4rem, 7.5vh, 6rem)" }}>
-                  {view.phase === "ready" ? "Kaan taiyaar!" : "Kya awaaz hai?"}
+                  {view.phase === "ready" ? "Ears ready!" : "What’s that sound?"}
                 </div>
                 <p className="mt-[1vh] font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.6vh, 1.8rem)" }}>
-                  Apne phone pe guess likho. Pehle sahi = zyada points.
+                  Type your guess on your phone. Right sooner = more points.
                 </p>
               </motion.div>
             )}
           </AnimatePresence>
           <div className="text-center">
             <div className="font-display font-extrabold tabular-nums" style={{ fontSize: "clamp(1.4rem, 4vh, 3rem)" }}>
-              {solvers.length}/{guessers.length} bujh gaye
+              {solvers.length}/{guessers.length} got it
             </div>
             <div className="mt-[1.6vh] min-h-[12vh]">
               {solvers.length > 0 ? (
@@ -113,7 +113,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                 />
               ) : (
                 <p className="font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-                  {view.phase === "reveal" ? "Is baar kisi ne nahi bujha!" : "Abhi tak koi nahi…"}
+                  {view.phase === "reveal" ? "Nobody got it this time!" : "No one yet…"}
                 </p>
               )}
             </div>
@@ -125,7 +125,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
 
   const rail = (
     <>
-      {view.phase === "making" && <TvTimer now={now} deadline={view.deadline} totalSeconds={view.seconds} label="Samay" color={CORAL} />}
+      {view.phase === "making" && <TvTimer now={now} deadline={view.deadline} totalSeconds={view.seconds} label="Time" color={CORAL} />}
       <TvBoard
         rows={players
           .filter((p) => p.id in view.scores || p.connected)

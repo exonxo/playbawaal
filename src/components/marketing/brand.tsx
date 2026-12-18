@@ -9,7 +9,7 @@ export function bwButtonClass(tone: "red" | "yellow" | "white" | "blue" = "red",
     blue: "bg-bw-blue text-white",
   };
   const sizes = { md: "min-h-11 px-4 text-xl", lg: "min-h-14 px-7 text-[1.65rem]" };
-  return `bw-pop bw-btn inline-flex items-center justify-center gap-2 rounded-xl font-bw-display uppercase leading-none tracking-wide ${tones[tone]} ${sizes[size]}`;
+  return `bw-pop bw-btn inline-flex items-center justify-center gap-2 rounded-2xl font-bw-display uppercase leading-none tracking-wide ${tones[tone]} ${sizes[size]}`;
 }
 
 /** Comic "POW" burst. Decorative only. */
