@@ -21,7 +21,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function PrivacyPage() {
   return (
-    <main className="pb-20">
+    <main className="selectable pb-20">
       <Header />
       <article className="mx-auto max-w-3xl px-4">
         <h1 className="mt-4 text-p-show font-extrabold">Privacy Policy</h1>
