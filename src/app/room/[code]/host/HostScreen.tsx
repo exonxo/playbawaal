@@ -24,6 +24,7 @@ import { useNow } from "@/lib/useNow";
 import { loadIdentity, saveIdentity, type Identity } from "@/lib/usePlayerRoom";
 import { useWakeLock } from "@/lib/wakeLock";
 import { useOnChange } from "@/lib/roomAudio";
+import { EntranceOverlay } from "@/components/entrance";
 
 /** Games that need people to see/hear each other — remote players need a video call. */
 const NEEDS_CALL = new Set(["charades", "antakshari", "sound-guru", "raja-mantri", "chor-kaun", "odd-word-out", "spin-bottle"]);
@@ -410,6 +411,7 @@ function HostRoom({
       right={endPartyControls}
     >
       <TestBanner on={testMode} />
+      <EntranceOverlay code={code} players={state.players} phase={state.phase} variant="phone" selfId={me.id} skipSelf audio={{ together: state.together, isStage: true, tvOn: !!state.tvOn }} />
       <ResultsCard result={state.lastResult} />
       <div className="lg:grid lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,24rem)_1fr] xl:gap-10 min-[1440px]:grid-cols-[minmax(0,26rem)_1fr]">
         <aside className="space-y-6 lg:sticky lg:top-28">

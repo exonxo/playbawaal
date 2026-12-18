@@ -19,6 +19,7 @@ import { getGameInfo } from "@/games/catalog";
 import { getGameModule } from "@/games/modules";
 import { playSfx } from "@/lib/sfx";
 import { useOnChange } from "@/lib/roomAudio";
+import { EntranceOverlay } from "@/components/entrance";
 import { useNow } from "@/lib/useNow";
 import { loadIdentity, saveIdentity, usePlayerRoom, type Identity } from "@/lib/usePlayerRoom";
 
@@ -128,6 +129,7 @@ export function PlayerScreen({ code }: { code: string }) {
           </PaperButton>
         </div>
       )}
+      <EntranceOverlay code={code} players={room?.players} phase={room?.phase} variant="phone" selfId={me.id} audio={{ together: room?.together ?? true, isStage: false, tvOn: !!room?.tvOn }} />
       {!room ? (
         <FindingParty code={code} />
       ) : room.phase === "lobby" || !mod || !room.view ? (
