@@ -27,6 +27,9 @@ function BigToken({ n, size }: { n: number | null; size: string }) {
   );
 }
 
+/** Same length as the claim window in index.tsx; only used to draw the bar. */
+const CLAIM_WINDOW_MS = 15_000;
+
 function CallColumn({ view, now }: { view: Pub; now: number }) {
   const earlier = view.called.slice(-6, -1).reverse();
   const auto = view.autoCall > 0;
@@ -67,7 +70,20 @@ function CallColumn({ view, now }: { view: Pub; now: number }) {
           </div>
         )}
       </div>
-      {auto && !view.done && (
+      {view.claimUntil != null && !view.done && (
+        <div className="px-[2vw] py-[2vh]" style={{ background: JAMUN_DEEP }}>
+          <TvTimer
+            deadline={view.claimUntil}
+            total={CLAIM_WINDOW_MS}
+            now={now}
+            label="Last call to claim"
+            urgentAt={5}
+            color="#f2b632"
+            onDark
+          />
+        </div>
+      )}
+      {auto && !view.done && view.claimUntil == null && (
         <div className="px-[2vw] py-[2vh]" style={{ background: JAMUN_DEEP }}>
           <TvTimer
             deadline={view.nextCallAt}
@@ -232,7 +248,7 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
           <EventBanner view={view} now={now} />
         </div>
       )}
-      {!spectator && !view.done && (
+      {!spectator && !view.done && view.claimUntil == null && (
         <div className="flex justify-end gap-3">
           <PaperButton onClick={() => act("next")}>
             <SkipForward className="h-4 w-4" /> {view.autoCall > 0 ? "Call now" : "Call a number"}

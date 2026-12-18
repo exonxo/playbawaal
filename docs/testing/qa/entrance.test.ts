@@ -2,7 +2,7 @@
 // Pure rules only (no browser). Run from the repo root:
 //   npx -y tsx docs/testing/qa/entrance.test.ts
 import assert from "node:assert/strict";
-import { clampStyle, detectJoins, drainMs, enqueue, entranceMs, graphemes, nameUnits, newTracker, paletteFor, pickStyle, styleIndex, taglineFor, QUEUE_CAP, TAGLINES, type EntranceItem, type Join, type JoinPlayer, type JoinTracker } from "../../../src/components/entrance/logic";
+import { clampStyle, detectJoins, drainMs, enqueue, entranceMs, graphemes, holdDeadline, nameUnits, newTracker, paletteFor, pickStyle, placeTvCard, simulateRush, styleIndex, taglineFor, tvCardSize, QUEUE_CAP, type Rect, TAGLINES, type EntranceItem, type Join, type JoinPlayer, type JoinTracker } from "../../../src/components/entrance/logic";
 import { AVATAR_MOTIONS, BACKDROPS, ENTRANCE_STYLES, NAME_FX, PALETTES } from "../../../src/components/entrance/styles";
 import { BOTS, isBot } from "../../../src/lib/testBots";
 import type { Sfx } from "../../../src/lib/sfx";
@@ -168,6 +168,52 @@ check("Q-7", "each entrance lasts 1.6–2.2 s normally and shortens when more th
 check("Q-8", "a full queue (8 + the crowd card) drains in under 12 seconds", () => {
   assert.ok(drainMs(QUEUE_CAP + 1) < 12_000, String(drainMs(QUEUE_CAP + 1)));
   assert.ok(drainMs(5) < 5 * 1900);
+});
+check("Q-9", "a 15-player rush takes about 11 s at once, and stays close when they trickle in", () => {
+  const atOnce = simulateRush(Array(15).fill(0));
+  const spread3 = simulateRush(Array.from({ length: 15 }, (_, i) => i * 200));
+  const spread5 = simulateRush(Array.from({ length: 15 }, (_, i) => i * 350));
+  assert.ok(atOnce.totalMs >= 10_500 && atOnce.totalMs <= 11_800, String(atOnce.totalMs));
+  assert.ok(spread3.totalMs <= 12_800, String(spread3.totalMs));
+  // The last of these joins 4.9 s in, so the line can only drain after that.
+  assert.ok(spread5.totalMs <= 15_000, String(spread5.totalMs));
+  for (const r of [atOnce, spread3, spread5]) {
+    assert.ok(Math.min(...r.holds) >= 800, "every card stays up long enough to read: " + r.holds.join(","));
+  }
+  console.log(`     rush: at once ${atOnce.totalMs} ms, over 3 s ${spread3.totalMs} ms, over 5 s ${spread5.totalMs} ms`);
+});
+check("Q-10", "the hold only ever shortens when more people join", () => {
+  const d1 = holdDeadline(0, null, 1);
+  assert.equal(d1, entranceMs(1));
+  assert.equal(holdDeadline(0, d1, 9), entranceMs(9));
+  assert.equal(holdDeadline(0, entranceMs(9), 1), entranceMs(9));
+});
+
+/* ---------------- TV placement ---------------- */
+const inter = (a: Rect, b: Rect) => Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top);
+const box = (p: { left: number; top: number; width: number; height: number }): Rect => ({ left: p.left, top: p.top, right: p.left + p.width, bottom: p.top + p.height });
+check("TV-1", "the TV card never covers the room code or QR (measured lobby boxes at 720p and 1080p)", () => {
+  const cases: [{ width: number; height: number }, Rect[]][] = [
+    [{ width: 1280, height: 720 }, [{ left: 40, top: 149, right: 620, bottom: 293 }, { left: 806, top: 140, right: 1094, bottom: 428 }]],
+    [{ width: 1280, height: 720 }, [{ left: 40, top: 149, right: 620, bottom: 293 }, { left: 806, top: 420, right: 1094, bottom: 708 }]],
+    [{ width: 1920, height: 1080 }, [{ left: 40, top: 167, right: 940, bottom: 311 }, { left: 1286, top: 124, right: 1574, bottom: 412 }]],
+  ];
+  for (const [view, avoid] of cases) {
+    const p = placeTvCard(view, avoid);
+    for (const r of avoid) assert.ok(!inter(box(p), r), JSON.stringify({ view, p, r }));
+    assert.ok(p.left >= 0 && p.top >= 0 && p.left + p.width <= view.width && p.top + p.height <= view.height);
+    assert.ok(p.k >= 1.2, "still big: k=" + p.k);
+  }
+});
+check("TV-2", "with room to spare the card is full size and in the lower half", () => {
+  const p = placeTvCard({ width: 1920, height: 1080 }, [{ left: 40, top: 167, right: 940, bottom: 311 }, { left: 1286, top: 124, right: 1574, bottom: 412 }]);
+  assert.equal(p.k, 1.8);
+  assert.deepEqual([p.width, p.height], [tvCardSize(1.8).width, tvCardSize(1.8).height]);
+  assert.ok(p.top + p.height / 2 > 540);
+});
+check("TV-3", "nothing to avoid still gives a card on screen", () => {
+  const p = placeTvCard({ width: 1280, height: 720 }, []);
+  assert.ok(p.top + p.height <= 720 && p.left + p.width <= 1280);
 });
 
 /* ---------------- Styles ---------------- */

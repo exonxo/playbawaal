@@ -32,6 +32,7 @@ import {
   type Stroke,
 } from "./shared";
 import { usePadStrokes } from "./usePad";
+import { sharedPlaces } from "@/lib/results";
 
 const PENCIL = "#6b6258";
 const NOTE = "#fff3a8";
@@ -900,11 +901,13 @@ function Crown() {
 }
 
 function ScoreList({ rows, meId, from = 0 }: { rows: { p: Player; s: number }[]; meId: string; from?: number }) {
+  // Places are worked out over the whole list, so a tie across the podium cut still shares a place.
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <ol className="divide-y-[1.5px] divide-line border-y-[1.5px] border-ink">
-      {rows.map(({ p, s }, i) => (
+      {rows.slice(from).map(({ p, s }, i) => (
         <li key={p.id} className="flex min-h-12 items-center gap-3 py-1.5">
-          <span className="w-6 text-right text-p-body font-bold text-muted tabular-nums">{from + i + 1}</span>
+          <span className="w-6 text-right text-p-body font-bold text-muted tabular-nums">{places[from + i]}</span>
           <Sticker id={p.avatar} size={32} />
           <span className={`min-w-0 flex-1 truncate text-p-lead font-bold ${p.id === meId ? "text-me-ink" : ""}`}>
             {p.name}
@@ -975,7 +978,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
           ),
         )}
       </div>
-      {rows.length > 3 && <ScoreList rows={rows.slice(3)} meId={me.id} from={3} />}
+      {rows.length > 3 && <ScoreList rows={rows} meId={me.id} from={3} />}
       <p className="text-center text-p-body text-muted">{isHost ? "Next game? Tap the home button at the top." : "The host is picking the next game…"}</p>
     </div>
   );

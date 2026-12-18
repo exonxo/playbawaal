@@ -101,8 +101,62 @@ export function enqueue(queue: readonly EntranceItem[], joins: readonly Join[], 
 export function entranceMs(queueLength: number, reduced = false): number {
   if (reduced) return queueLength > 3 ? 1000 : 1600;
   if (queueLength > 6) return 900;
-  if (queueLength > 3) return 1200;
-  return queueLength === 3 ? 1600 : 1750;
+  if (queueLength > 3) return 950;
+  if (queueLength === 3) return 1600;
+  return queueLength === 2 ? 1650 : 1750;
+}
+
+/** The "+N more joined!" card has one line to read, so it is shorter than a hero entrance. */
+export const CROWD_MS = 1300;
+
+/** The fade between two entrances (the overlay's exit). */
+export const GAP_MS = 140;
+
+/**
+ * When the entrance on screen should give way. It is set when the entrance starts, and
+ * only ever moves earlier: if more people join while it is up, it shortens to the hold
+ * the longer line calls for (counted from when it started), so a rush that arrives over
+ * a few seconds drains as fast as one that arrives at once.
+ */
+export function holdDeadline(startedAt: number, deadline: number | null, queueLength: number, reduced = false, crowd = false): number {
+  const next = startedAt + (crowd ? Math.min(CROWD_MS, entranceMs(queueLength, reduced)) : entranceMs(queueLength, reduced));
+  return deadline === null ? next : Math.min(deadline, next);
+}
+
+/**
+ * Plays a rush through the same rules the overlay uses (queue, crowd card, holds that
+ * shorten as the line grows, the fade between cards) and returns when the last card
+ * is gone, in ms after the first join. `arrivals` are join times in ms.
+ */
+export function simulateRush(arrivals: readonly number[], reduced = false): { totalMs: number; holds: number[] } {
+  const joins = arrivals.map((at, i) => ({ at, join: { player: { id: `r${i}`, name: `R${i}`, avatar: "cat" }, self: false } as Join })).sort((a, b) => a.at - b.at);
+  let queue: EntranceItem[] = [];
+  let next = 0;
+  let now = joins.length ? joins[0].at : 0;
+  const holds: number[] = [];
+  const arrive = (until: number) => {
+    while (next < joins.length && joins[next].at <= until) queue = enqueue(queue, [joins[next++].join]);
+  };
+  arrive(now);
+  while (queue.length || next < joins.length) {
+    if (!queue.length) {
+      now = joins[next].at;
+      arrive(now);
+    }
+    const start = now;
+    const crowd = queue[0].kind === "crowd";
+    let deadline = holdDeadline(start, null, queue.length, reduced, crowd);
+    // Joins that land while this card is up can only shorten it.
+    while (next < joins.length && joins[next].at < deadline) {
+      arrive(joins[next].at);
+      deadline = Math.max(joins[next - 1].at, holdDeadline(start, deadline, queue.length, reduced, crowd));
+    }
+    holds.push(deadline - start);
+    queue = queue.slice(1);
+    now = deadline + GAP_MS;
+    arrive(now);
+  }
+  return { totalMs: now - (joins[0]?.at ?? 0), holds };
 }
 
 /** Time needed to play a whole queue, used to check it never lags far behind. */
@@ -225,4 +279,66 @@ export function nameUnits(name: string): number {
   let units = 0;
   for (const g of graphemes(name)) units += /^[\x20-\x7e]$/.test(g) ? (g === " " ? 0.5 : /[MWmw@]/.test(g) ? 1.3 : 1) : 1.6;
   return Math.max(units, 4);
+}
+
+/* ------------------------------------------------------------------ */
+/* Where the TV card goes                                               */
+/* ------------------------------------------------------------------ */
+
+export interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export interface TvPlacement {
+  left: number;
+  top: number;
+  /** Size multiplier for the card (1.8 is the full TV size). */
+  k: number;
+  width: number;
+  height: number;
+}
+
+/** The TV card at size k: 820 × 500 at the full size of 1.8. */
+export const tvCardSize = (k: number) => ({ width: Math.round((820 / 1.8) * k), height: Math.round((500 / 1.8) * k) });
+
+const overlap = (a: Rect, b: Rect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+/**
+ * Places the TV card so it never covers the things people are still reading off the
+ * screen (the room code and the QR code). Tries the biggest card first, then smaller
+ * ones; among the spots that fit, takes the one nearest the lower middle-right.
+ * If nothing fits even at the smallest size, takes the spot that covers the least.
+ */
+export function placeTvCard(view: { width: number; height: number }, avoid: readonly Rect[], opts: { margin?: number; gap?: number; maxK?: number; minK?: number; step?: number } = {}): TvPlacement {
+  const { margin = 24, gap = 20, maxK = 1.8, minK = 1, step = 8 } = opts;
+  const keep = avoid.filter((r) => r.right > 0 && r.bottom > 0 && r.left < view.width && r.top < view.height && r.right > r.left && r.bottom > r.top).map((r) => ({ left: r.left - gap, top: r.top - gap, right: r.right + gap, bottom: r.bottom + gap }));
+  let fallback: (TvPlacement & { cost: number }) | null = null;
+  for (let k = maxK; k >= minK - 1e-9; k = Math.round((k - 0.1) * 10) / 10) {
+    const { width, height } = tvCardSize(k);
+    // Too big for the screen at this size: try smaller.
+    if (width > view.width - 2 * margin || height > view.height - 2 * margin) continue;
+    const ax = view.width * 0.58 - width / 2;
+    const ay = view.height - margin - height;
+    let best: { left: number; top: number; d: number } | null = null;
+    for (let top = margin; top <= view.height - margin - height; top += step) {
+      for (let left = margin; left <= view.width - margin - width; left += step) {
+        const box = { left, top, right: left + width, bottom: top + height };
+        const cost = keep.reduce((s, r) => s + overlap(box, r), 0);
+        const d = (left - ax) ** 2 + (top - ay) ** 2;
+        if (cost === 0) {
+          if (!best || d < best.d) best = { left, top, d };
+        } else if (k <= minK + 1e-9 && (!fallback || cost < fallback.cost)) {
+          fallback = { left, top, k, width, height, cost };
+        }
+      }
+    }
+    if (best) return { left: best.left, top: best.top, k, width, height };
+  }
+  if (fallback) return { left: fallback.left, top: fallback.top, k: fallback.k, width: fallback.width, height: fallback.height };
+  // A screen too small for even the smallest card: centre it.
+  const { width, height } = tvCardSize(minK);
+  return { left: Math.max(0, (view.width - width) / 2), top: Math.max(0, (view.height - height) / 2), k: minK, width, height };
 }

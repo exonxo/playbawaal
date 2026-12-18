@@ -9,6 +9,7 @@ import { celebrate } from "@/lib/celebrate";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Level, PhoneProps, Player } from "@/lib/types";
 import { LADDER, SAFE, type Priv, type Pub } from "./index";
+import { sharedPlaces } from "@/lib/results";
 
 export const NAVY = "#23407a";
 export const NAVY_DEEP = "#182d57";
@@ -273,6 +274,7 @@ function Standings({ view, players, me }: { view: Pub; players: Player[]; me: Pl
     .filter((p) => p.id in view.scores || p.connected)
     .map((p) => ({ p, best: view.best[p.id] ?? 0, bonus: view.bonus[p.id] ?? 0, total: view.scores[p.id] ?? 0, played: view.played.includes(p.id) }))
     .sort((a, b) => b.total - a.total || a.p.name.localeCompare(b.p.name));
+  const places = sharedPlaces(rows.map((r) => r.total));
   return (
     <section aria-label="Standings" className="mt-6">
       <h3 className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Score board</h3>
@@ -285,7 +287,7 @@ function Standings({ view, players, me }: { view: Pub; players: Player[]; me: Pl
             animate={{ opacity: p.connected ? 1 : 0.5, y: 0, transition: { duration: dur.screen, ease: ease.out, delay: staggerDelay(i) } }}
             className="flex items-center gap-3 border-b-[1.5px] border-line py-2"
           >
-            <span className="w-5 text-p-note font-bold text-muted tabular-nums">{i + 1}</span>
+            <span className="w-5 text-p-note font-bold text-muted tabular-nums">{places[i]}</span>
             <Sticker id={p.avatar} size={32} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-p-body font-bold">
@@ -487,9 +489,10 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
 
   const pick = (i: number) => {
     if (isHot && answering) send("answer", i);
-    else if (!isHot && mine === null && (view.phase === "question" || view.phase === "locked")) send("audience", i);
+    else if (!isHot && mine === null && answering) send("audience", i);
   };
-  const canPick = isHot ? answering : mine === null && (view.phase === "question" || view.phase === "locked");
+  // Audience answers close with the lock, same as the hot seat's.
+  const canPick = answering && (isHot || mine === null);
 
   return (
     <div>
@@ -545,6 +548,7 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
         {view.phase === "locked" && (
           <p className="text-p-body font-semibold">{isHot ? "Locked! The host will reveal it." : `${hot?.name ?? "Hot seat"} locked an answer. Hold your breath…`}</p>
         )}
+        {view.phase === "locked" && !isHot && mine === null && <p className="mt-1 text-p-note font-semibold text-muted">Locked in. Too late to answer.</p>}
         {view.phase === "reveal" && (
           <>
             {!isHot && <p className="mb-1 text-p-note font-bold uppercase tracking-[0.14em] text-muted">{hot?.name ?? "Hot seat"}’s answer</p>}
@@ -565,11 +569,11 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
         )}
       </div>
 
-      {/* Lifelines */}
-      {view.phase !== "reveal" && (
+      {/* Lifelines belong to the hot seat; the audience sees their effect (struck options, vote bars) instead. */}
+      {isHot && view.phase !== "reveal" && (
         <div className="mt-5 grid grid-cols-2 gap-2.5">
-          <Coupon label="50:50" hint="Remove two wrong" used={view.lifelines.fifty} Icon={Flag} onUse={isHot && answering ? () => send("fifty") : undefined} />
-          <Coupon label="Family vote" hint="Ask the audience" used={view.lifelines.family} Icon={Users} onUse={isHot && answering ? () => send("family") : undefined} />
+          <Coupon label="50:50" hint="Remove two wrong" used={view.lifelines.fifty} Icon={Flag} onUse={answering ? () => send("fifty") : undefined} />
+          <Coupon label="Family vote" hint="Ask the audience" used={view.lifelines.family} Icon={Users} onUse={answering ? () => send("family") : undefined} />
         </div>
       )}
       {view.family && <div className="mt-4">{<FamilyBars counts={view.family} removed={view.removed} />}</div>}

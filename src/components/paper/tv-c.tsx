@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { Player } from "@/lib/types";
 import { spring } from "./motion";
 import { CountUp, Sticker } from "./Paper";
+import { sharedPlaces } from "@/lib/results";
 
 /** Type scale for the TV, in screen-height units so 720p and 1080p both read from the sofa. */
 export const tv = {
@@ -129,6 +130,7 @@ export function TvLeaderboard({
     return () => ro.disconnect();
   }, [list.length]);
   const limit = Math.min(maxRows, fit);
+  const places = sharedPlaces(list.map((r) => r.s));
   const shown = list.length > limit ? list.slice(0, Math.max(1, limit - 1)) : list;
   const more = list.length - shown.length;
   return (
@@ -145,7 +147,7 @@ export function TvLeaderboard({
                 p && !p.connected ? "opacity-45" : ""
               }`}
             >
-              <span className="font-display w-[1.6ch] shrink-0 text-[clamp(1rem,2.6vh,1.75rem)] font-extrabold text-muted">{i + 1}</span>
+              <span className="font-display w-[1.6ch] shrink-0 text-[clamp(1rem,2.6vh,1.75rem)] font-extrabold text-muted">{places[i]}</span>
               <Sticker id={p?.avatar} size={Math.round(48 * k)} />
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-[clamp(1.05rem,2.7vh,1.85rem)] font-bold">{p?.name ?? "Koi"}</span>

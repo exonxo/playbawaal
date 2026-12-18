@@ -10,6 +10,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import { vibrate } from "@/lib/sfx";
 import type { PhoneProps, Player } from "@/lib/types";
 import { ROLE_INFO, type Priv, type Pub, type Role } from "./index";
+import { sharedPlaces } from "@/lib/results";
 
 const HINT_KEY = "bacchaparty-raja-peeked";
 const INK = "#1e1a17";
@@ -94,11 +95,12 @@ function ScoreList({ players, scores, seats }: { players: Player[]; scores: Reco
   const rows = Object.keys(scores)
     .map((id) => ({ id, p: players.find((x) => x.id === id), s: scores[id] ?? 0 }))
     .sort((a, b) => b.s - a.s);
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
       {rows.map(({ id, p, s }, i) => (
         <li key={id} className={`flex items-center gap-3 py-2.5 ${seats.includes(id) ? "" : "opacity-55"}`}>
-          <span className="w-5 text-p-body font-semibold text-muted">{i + 1}</span>
+          <span className="w-5 text-p-body font-semibold text-muted">{places[i]}</span>
           <Sticker id={p?.avatar} size={36} />
           <span className="min-w-0 flex-1 truncate text-p-lead font-semibold">{p?.name ?? "Left"}</span>
           <span className="font-display text-p-title font-extrabold tabular-nums">{s}</span>
