@@ -10,6 +10,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import { vibrate } from "@/lib/sfx";
 import type { PhoneProps, Player } from "@/lib/types";
 import { nameOf, revealLine, type Priv, type Pub } from "./index";
+import { sharedPlaces } from "@/lib/results";
 
 const HINT_KEY = "bacchaparty-oddword-peeked";
 const INK = "#1e1a17";
@@ -107,11 +108,12 @@ function WaitingDots({ children }: { children: ReactNode }) {
 
 function ScoreList({ players, scores }: { players: Player[]; scores: Record<string, number> }) {
   const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+  const places = sharedPlaces(rows.map((p) => scores[p.id] ?? 0));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
       {rows.map((p, i) => (
         <li key={p.id} className="flex items-center gap-3 py-2.5">
-          <span className="w-5 text-p-body font-semibold text-muted">{i + 1}</span>
+          <span className="w-5 text-p-body font-semibold text-muted">{places[i]}</span>
           <Sticker id={p.avatar} size={36} />
           <span className="min-w-0 flex-1 truncate text-p-lead font-semibold">{p.name}</span>
           <span className="font-display text-p-title font-extrabold tabular-nums">{scores[p.id] ?? 0}</span>

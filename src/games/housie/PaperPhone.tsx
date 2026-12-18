@@ -10,6 +10,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
 import { PRIZES, prizeProgress, rowNumbers, speak, type Prize, type Ticket } from "./helpers";
 import type { Priv, Pub } from "./index";
+import { sharedPlaces } from "@/lib/results";
 
 const JAMUN = "#5b2a6e";
 const JAMUN_DEEP = "#43204f";
@@ -33,6 +34,9 @@ function Token({ n, size, className = "" }: { n: number | null; size: number; cl
   );
 }
 
+/** Same length as the claim window in index.tsx; only used to draw the bar. */
+const CLAIM_WINDOW_MS = 15_000;
+
 function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHost: boolean; hostAct: PhoneProps<Pub, Priv>["hostAct"] }) {
   const earlier = view.called.slice(-6, -1).reverse();
   const auto = view.autoCall > 0;
@@ -40,6 +44,10 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
   const secs = Math.ceil(msLeft / 1000);
   const urgent = !view.paused && !!view.nextCallAt && secs <= 3;
   const first = view.called.length === 0;
+  // After the 90th number: a short last window to claim, then the game ends.
+  const claimMs = view.claimUntil ? Math.max(0, view.claimUntil - now) : null;
+  const claimSecs = claimMs === null ? 0 : Math.ceil(claimMs / 1000);
+  const claimUrgent = claimMs !== null && claimSecs <= 5;
 
   return (
     <section aria-label="Number being called" className="cut relative overflow-hidden rounded-soft" style={{ background: JAMUN, color: CREAM }}>
@@ -77,7 +85,20 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
       </div>
 
       {/* Countdown to the next number, for everyone. */}
-      {auto && !view.done && (
+      {claimMs !== null && !view.done && (
+        <div role="timer" aria-label={`Last call: ${claimSecs} seconds to claim`} className="flex items-center gap-3 px-4 py-2.5" style={{ background: JAMUN_DEEP }}>
+          <span className="shrink-0 text-p-note font-bold uppercase tracking-[0.14em]">Last call</span>
+          <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-black/30">
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${Math.min(100, (claimMs / CLAIM_WINDOW_MS) * 100)}%`, background: claimUrgent ? "#ff8b73" : "#f2b632", transition: "width 0.25s linear, background-color 0.2s" }}
+            />
+          </div>
+          <span className={`font-display shrink-0 text-right text-p-body font-extrabold tabular-nums ${claimUrgent ? "text-[#ff8b73]" : ""}`}>{claimSecs} s to claim</span>
+        </div>
+      )}
+
+      {auto && !view.done && claimMs === null && (
         <div
           role="timer"
           aria-label={view.paused ? "Calling is paused" : `Next number in ${secs} seconds`}
@@ -102,7 +123,8 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
         </div>
       )}
 
-      {isHost && !view.done && (
+      {/* Nothing is left to call once Full House is won or the last call has started. */}
+      {isHost && !view.done && view.claimUntil == null && (
         <div className="flex gap-2 border-t-[1.5px] border-ink bg-bg p-3 text-ink">
           <PaperButton className="flex-1" onClick={() => hostAct("next")}>
             <SkipForward className="h-5 w-5" strokeWidth={2.4} /> {auto ? "Call now" : "Call a number"}
@@ -313,11 +335,12 @@ function Coupon({
 
 function ScoreList({ players, scores, meId }: { players: Player[]; scores: Record<string, number>; meId: string }) {
   const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+  const places = sharedPlaces(rows.map((p) => scores[p.id] ?? 0));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
       {rows.map((p, i) => (
         <motion.li key={p.id} layout transition={spring.select} className="flex items-center gap-3 py-2.5">
-          <span className="w-5 text-p-body font-semibold text-muted">{i + 1}</span>
+          <span className="w-5 text-p-body font-semibold text-muted">{places[i]}</span>
           <Sticker id={p.avatar} size={36} />
           <span className="min-w-0 flex-1 truncate text-p-lead font-semibold">
             {p.name} {p.id === meId && <span className="text-p-note font-bold uppercase tracking-wider text-turmeric-ink">you</span>}

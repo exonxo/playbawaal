@@ -11,6 +11,7 @@ import { playerColor } from "@/lib/colors";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
 import { AWAY_MS, pointsFor, type Priv, type Pub } from "./index";
+import { sharedPlaces } from "@/lib/results";
 
 const INK = "#1e1a17";
 /** The game's paper (coral) and a deeper shade that reads as text. */
@@ -486,11 +487,13 @@ function RevealStage({ view, players, me, now }: { view: Pub; players: Player[];
 /* ------------------------------------------------------------------ */
 
 function ScoreList({ rows, meId, from = 0 }: { rows: { p: Player; s: number }[]; meId: string; from?: number }) {
+  // Places are worked out over the whole list, so a tie across the podium cut still shares a place.
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10 border-y-[1.5px] border-ink">
-      {rows.map(({ p, s }, i) => (
+      {rows.slice(from).map(({ p, s }, i) => (
         <li key={p.id} className="flex items-center gap-3 px-1 py-2.5">
-          <span className="w-5 text-p-body font-semibold tabular-nums text-muted">{from + i + 1}</span>
+          <span className="w-5 text-p-body font-semibold tabular-nums text-muted">{places[from + i]}</span>
           <Sticker id={p.avatar} size={36} />
           <span className="min-w-0 flex-1 truncate text-p-lead font-semibold">
             {p.name}
@@ -582,7 +585,7 @@ function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; 
       <Podium rows={rows} meId={me.id} />
       {rows.length > 3 && (
         <section aria-label="Everyone else">
-          <ScoreList rows={rows.slice(3)} meId={me.id} from={3} />
+          <ScoreList rows={rows} meId={me.id} from={3} />
         </section>
       )}
       <p className="text-center text-p-body text-muted">{isHost ? "Next game? Tap the home button at the top." : "The host is picking the next game…"}</p>

@@ -2,6 +2,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { Level, Player } from "@/lib/types";
 import { Avatar } from "./Avatar";
+import { sharedPlaces } from "@/lib/results";
 
 type Tone = "saffron" | "pink" | "teal" | "gold" | "green" | "red" | "blue" | "ghost";
 
@@ -69,6 +70,7 @@ export function Scoreboard({
     .filter((p) => p.id in scores)
     .map((p) => ({ p, s: scores[p.id] ?? 0 }))
     .sort((a, b) => b.s - a.s);
+  const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <Panel>
       <div className="mb-3 text-sm font-bold uppercase tracking-widest text-muted">{title}</div>
@@ -76,7 +78,7 @@ export function Scoreboard({
         {rows.map(({ p, s }, i) => (
           <li key={p.id} className={`flex items-center justify-between gap-3 ${big ? "text-2xl" : "text-lg"}`}>
             <span className="flex min-w-0 items-center gap-2">
-              <span className="w-6 text-muted">{i + 1}.</span>
+              <span className="w-6 text-muted">{places[i]}.</span>
               <Avatar id={p.avatar} />
               <span className="truncate font-semibold">{p.name}</span>
             </span>

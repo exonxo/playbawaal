@@ -11,6 +11,7 @@ import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring, staggerDelay } from "./motion";
+import { sharedPlaces } from "@/lib/results";
 
 /** Stage on the left, a rail (timer, scores) on the right; exactly fills the screen under the TV header. */
 export function TvFrame({ stage, rail, railWidth = "clamp(17rem, 24vw, 30rem)" }: { stage: ReactNode; rail?: ReactNode; railWidth?: string }) {
@@ -122,7 +123,9 @@ export function TvBoard({
   /** Text colour on the highlighted row (use cream on dark accents). */
   accentInk?: string;
 }) {
-  const sorted = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name)).slice(0, max);
+  const all = [...rows].sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
+  const places = sharedPlaces(all.map((r) => r.score));
+  const sorted = all.slice(0, max);
   return (
     <section aria-label={title} className="cut flex min-h-0 flex-1 flex-col overflow-hidden rounded-soft bg-card px-[2vh] py-[1.6vh]">
       <TvLabel>{title}</TvLabel>
@@ -143,7 +146,7 @@ export function TvBoard({
               }}
             >
               <span className={`font-display w-[2.4vh] shrink-0 text-right font-extrabold tabular-nums ${active ? "opacity-70" : "text-muted"}`} style={{ fontSize: "clamp(0.9rem, 2.2vh, 1.4rem)" }}>
-                {i + 1}
+                {places[i]}
               </span>
               <Sticker id={p.avatar} size={44} />
               <span className="min-w-0 flex-1">

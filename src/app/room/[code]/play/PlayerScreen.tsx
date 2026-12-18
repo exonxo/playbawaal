@@ -139,7 +139,7 @@ export function PlayerScreen({ code }: { code: string }) {
           <span className="breathe inline-block">
             <Sticker id={player.avatar} size={96} tilt={-6} />
           </span>
-          <h1 className="mt-6 text-p-show font-extrabold">You’re in, {me.name}!</h1>
+          <h1 className="mt-6 text-p-show font-extrabold wrap-anywhere">You’re in, {me.name}!</h1>
           <p className="mt-2 text-p-lead text-muted">{host ? `${host.name} is picking a game…` : "The host is picking a game…"}</p>
           <h2 className="mb-3 mt-10 text-p-note font-bold uppercase tracking-[0.18em] text-muted">In the room · {room.players.filter((p) => p.connected).length}</h2>
           <ul className="flex flex-wrap justify-center gap-x-2 gap-y-3">

@@ -10,6 +10,7 @@ import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring } from "./motion";
 import { InkDefs } from "./objects";
+import { sharedPlaces } from "@/lib/results";
 
 /** Height left for the game under the TV page's header and title. */
 const STAGE_H = "h-[calc(100dvh-11rem)] min-h-[30rem]";
@@ -175,6 +176,7 @@ export function TvBoard({
     return () => ro.disconnect();
   }, [rows.length]);
   const limit = Math.min(max, fit);
+  const places = sharedPlaces(rows.map((r) => r.s));
   const shown = rows.length > limit ? rows.slice(0, Math.max(1, limit - 1)) : rows;
   return (
     <div className={`flex min-h-0 flex-col ${className}`}>
@@ -187,7 +189,7 @@ export function TvBoard({
             transition={spring.select}
             className={`flex items-center gap-[0.9vw] border-t-[1.5px] border-line ${lg ? "py-[1.5vh]" : "py-[0.9vh]"} ${r.highlight ? "font-extrabold" : ""} ${r.p.connected ? "" : "opacity-50"}`}
           >
-            <span className={`font-display w-[1.8em] shrink-0 text-right font-extrabold tabular-nums text-ink/50 ${tv.body}`}>{i + 1}</span>
+            <span className={`font-display w-[1.8em] shrink-0 text-right font-extrabold tabular-nums text-ink/50 ${tv.body}`}>{places[i]}</span>
             <Sticker id={r.p.avatar} size={lg ? 54 : 36} />
             <span className={`min-w-0 flex-1 truncate font-bold ${lg ? tv.lead : tv.body}`}>
               {r.p.name}
