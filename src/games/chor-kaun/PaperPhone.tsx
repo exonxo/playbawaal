@@ -108,7 +108,7 @@ function WordsGrid({ words, picked, onPick }: { words: string[]; picked?: string
 }
 
 function ScoreList({ players, scores }: { players: Player[]; scores: Record<string, number> }) {
-  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0) || a.name.localeCompare(b.name));
   const places = sharedPlaces(rows.map((p) => scores[p.id] ?? 0));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
@@ -269,7 +269,7 @@ function RevealScreen({
   }, []);
 
   const prev = (id: string) => (view.scores[id] ?? 0) - (gains[id] ?? 0);
-  const rows = [...parts].sort((a, b) => (sorted ? (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) : prev(b.id) - prev(a.id)));
+  const rows = [...parts].sort((a, b) => (sorted ? (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) : prev(b.id) - prev(a.id)) || a.name.localeCompare(b.name));
   const verdict = reveal.result.reason === "guess" && reveal.result.chorGuessCorrect ? "Right guess!" : escaped ? "Got away!" : "Pakde gaye!";
   const base = 0.26 + dur.reveal;
   // Stagger by the first (pre-sort) order, fixed per player so a re-sort doesn't replay it.

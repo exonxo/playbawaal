@@ -69,7 +69,7 @@ export function Scoreboard({
   const rows = players
     .filter((p) => p.id in scores)
     .map((p) => ({ p, s: scores[p.id] ?? 0 }))
-    .sort((a, b) => b.s - a.s);
+    .sort((a, b) => b.s - a.s || a.p.name.localeCompare(b.p.name));
   const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <Panel>

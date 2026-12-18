@@ -7,6 +7,7 @@ import { Sticker } from "@/components/paper/Paper";
 import { TvBoard, TvFrame, TvLabel, TvPodium, TvStickers, TvTimer } from "@/components/paper/tv-b";
 import type { Player, ScreenProps } from "@/lib/types";
 import { LADDER, SAFE, type Pub } from "./index";
+import { kbcStandings } from "./standings";
 import { LEVEL_NAME, NAVY, NAVY_DEEP, OPTION_LOOK, ShapeIcon } from "./PaperPhone";
 
 const CREAM = "#fffdf8";
@@ -143,21 +144,17 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   const rows = boardRows(view, players);
 
   if (view.phase === "final") {
+    const k = kbcStandings(view, players);
+    const crowned = k.champions.map((r) => r.p.name);
     return (
       <TvFrame
         stage={
           <TvPodium
-            rows={players
-              .filter((p) => p.id in view.scores)
-              .map((p) => ({
-                p,
-                score: view.scores[p.id] ?? 0,
-                sub: [view.played.includes(p.id) ? `Level ${view.best[p.id] ?? 0}` : "No hot seat", view.bonus[p.id] ? `+${view.bonus[p.id]} audience` : ""].filter(Boolean).join(" · "),
-              }))}
-            headline={(w) => (w ? `${w.name} is the Champion!` : "Game over!")}
+            rows={k.seat.map((r) => ({ p: r.p, score: r.level, sub: r.bonus ? `+${r.bonus} audience` : undefined }))}
+            headline={() => (!crowned.length ? "No champion this time" : crowned.length > 1 ? `Joint Champions: ${crowned.join(" & ")}!` : `${crowned[0]} is the Champion!`)}
             accent={NAVY}
             accentInk={CREAM}
-            note="Points = hot-seat level + audience bonus"
+            note={`Champion = highest hot-seat level${k.bestAudience ? ` · Best audience: ${k.bestAudience.players.map((p) => p.name).join(", ")} (+${k.bestAudience.points})` : ""}`}
           />
         }
       />
