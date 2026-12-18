@@ -1,11 +1,9 @@
 "use client";
-import {
-  Bird, Cat, Dog, Feather, Fish, Flame, Flower2, Gem, Moon, Origami, Panda, Rabbit, Rocket, Snail, Squirrel, Star, Sun, Turtle, X,
-  type LucideIcon,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { AnimatePresence, animate, motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AvatarArt, type AvatarMood } from "@/components/avatar/art";
 import { playerColor } from "@/lib/colors";
 import { dur, ease, spring } from "./motion";
 
@@ -108,21 +106,21 @@ export function PaperButton({
 /* Avatars                                                              */
 /* ------------------------------------------------------------------ */
 
-const ICONS: Record<string, LucideIcon> = {
-  cat: Cat, dog: Dog, bird: Bird, fish: Fish, rabbit: Rabbit, squirrel: Squirrel, turtle: Turtle, snail: Snail, panda: Panda,
-  rocket: Rocket, flower: Flower2, sun: Sun, moon: Moon, star: Star, flame: Flame, gem: Gem, feather: Feather, origami: Origami,
-};
-
-/** Player avatar as a round paper sticker: solid player colour, ink outline and icon. */
-export function Sticker({ id, size = 40, tilt = 0, className = "" }: { id: string | undefined; size?: number; tilt?: number; className?: string }) {
-  const Icon = (id && ICONS[id]) || Star;
+/** Player avatar as a round sticker: the player's colour as a lit disc, with their little character on it. `mood` changes its face. */
+export function Sticker({ id, size = 40, tilt = 0, className = "", mood = "idle" }: { id: string | undefined; size?: number; tilt?: number; className?: string; mood?: AvatarMood }) {
   return (
     <span
       aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-ink ${className}`}
-      style={{ width: size, height: size, background: playerColor(id), transform: tilt ? `rotate(${tilt}deg)` : undefined, boxShadow: "1.5px 1.5px 0 0 var(--ink)" }}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-ink text-ink ${className}`}
+      style={{
+        width: size,
+        height: size,
+        background: playerColor(id),
+        transform: tilt ? `rotate(${tilt}deg)` : undefined,
+        boxShadow: size < 36 ? "0 1px 0 0 var(--ink)" : "0 1.5px 0 0 var(--ink), 0 4px 8px -4px rgb(0 0 0 / 0.35)",
+      }}
     >
-      <Icon style={{ width: size * 0.56, height: size * 0.56 }} strokeWidth={2.2} />
+      <AvatarArt id={id} size={size} mood={mood} />
     </span>
   );
 }
