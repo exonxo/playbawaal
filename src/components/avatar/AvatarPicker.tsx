@@ -15,7 +15,7 @@ const CSS = `
 .avp-cell:active{transform:scale(.9)}
 .avp-cell[data-on="1"]{transform:translateY(-3px) scale(1.1)}
 .avp-cell[data-on="1"]:active{transform:translateY(-1px) scale(1)}
-.avp-cell:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.avp-cell:focus-visible{outline:3px solid var(--blue);outline-offset:5px;border-radius:9999px}
 .avp-dice:active{transform:translateY(1px) scale(.97)}
 @keyframes avp-pop{0%{transform:scale(.55) rotate(-14deg)}55%{transform:scale(1.12) rotate(5deg)}78%{transform:scale(.96) rotate(-2deg)}100%{transform:none}}
 @keyframes avp-flip{0%{transform:translateY(-26%) scale(.9);opacity:.3}100%{transform:none;opacity:1}}
@@ -137,8 +137,7 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
           onClick={surprise}
           disabled={disabled}
           aria-label="Surprise me: pick a random avatar"
-          className="avp-dice press inline-flex shrink-0 min-h-11 items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-turmeric px-3 text-p-note font-extrabold text-[#1e1a17] disabled:opacity-50"
-          style={{ boxShadow: "inset 0 1.5px 0 rgb(255 255 255 / 0.55), 0 2px 0 0 var(--ink)" }}
+          className="avp-dice cut press inline-flex shrink-0 min-h-11 items-center gap-1.5 rounded-full bg-turmeric px-3 text-p-note font-extrabold text-[#1e1a17] disabled:opacity-50"
         >
           <Dices aria-hidden className={`h-[18px] w-[18px] ${spinning ? "avp-rolling" : ""}`} strokeWidth={2.4} />
           Surprise me
@@ -149,15 +148,15 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
       </p>
 
       {/* Live preview: how you will look in the lobby. Fixed height, so picking never moves the page. */}
-      <div className="avp-hero relative mt-3 flex h-[11.5rem] flex-col items-center overflow-hidden rounded-[18px] border-[1.5px] border-ink/80 bg-card pt-3" style={{ boxShadow: "inset 0 1.5px 0 rgb(255 255 255 / 0.7), 0 2px 0 0 var(--ink), 0 10px 18px -12px rgb(0 0 0 / 0.4)" }}>
+      <div className="avp-hero relative mt-3 flex h-[11.5rem] flex-col items-center overflow-hidden rounded-soft border-[1.5px] border-edge bg-card pt-3" style={{ boxShadow: "var(--shadow-card)" }}>
         <HeroBackdrop color={playerColor(shown)} />
         <div className="relative z-[1] h-24 w-24">
           <div className={spinning ? "h-full w-full" : "avp-bob h-full w-full"}>
             {!spinning && beat > 0 && <span key={`r${beat}`} aria-hidden className="avp-ring pointer-events-none absolute inset-0 rounded-full border-[3px] border-ink/50" />}
             <div
               key={spinning ? `s-${spin}` : `b-${beat}`}
-              className={`h-full w-full overflow-hidden rounded-full border-2 border-ink ${spinning ? "avp-flip" : beat > 0 ? "avp-pop" : ""}`}
-              style={{ background: playerColor(shown), boxShadow: "0 2.5px 0 0 var(--ink)" }}
+              className={`h-full w-full overflow-hidden rounded-full border-2 border-edge-strong ${spinning ? "avp-flip" : beat > 0 ? "avp-pop" : ""}`}
+              style={{ background: playerColor(shown), boxShadow: "var(--hi), 0 2px 0 0 var(--edge-strong), var(--lift-2)" }}
             >
               <AvatarArt id={shown} size={96} />
             </div>
@@ -166,7 +165,7 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
         <span aria-hidden className="avp-shadow relative z-[1] mt-1.5 block h-1.5 w-14 rounded-[50%] bg-ink opacity-20" />
 
         {/* Name plate: the name they typed, as the lobby will show it. */}
-        <div aria-hidden className="relative z-[1] mt-1.5 flex max-w-[calc(100%-1.5rem)] items-center rounded-full border-[1.5px] border-ink bg-paper px-3.5 py-1" style={{ boxShadow: "0 1.5px 0 0 var(--ink)" }}>
+        <div aria-hidden className="relative z-[1] mt-1.5 flex max-w-[calc(100%-1.5rem)] items-center rounded-full border-[1.5px] border-edge-strong bg-paper px-3.5 py-1" style={{ boxShadow: "var(--hi), var(--lift-1)" }}>
           <span className={`font-display truncate text-p-lead font-extrabold leading-tight ${trimmed ? "" : "text-ink/35"}`}>{trimmed || "Your name"}</span>
         </div>
         <p className="relative z-[1] mt-1 h-[1.1rem] text-p-note font-bold uppercase leading-[1.1rem] tracking-[0.14em] text-ink/70">
@@ -199,11 +198,11 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
               disabled={disabled}
               data-on={lit ? "1" : "0"}
               onClick={() => choose(a)}
-              className="avp-cell relative flex aspect-square min-h-11 min-w-11 items-center justify-center rounded-full"
+              className="avp-cell relative flex aspect-square min-h-11 min-w-11 scroll-mb-28 items-center justify-center rounded-full lg:scroll-mb-0"
             >
               <span
-                className="block h-[92%] w-[92%] overflow-hidden rounded-full border-[1.5px] border-ink"
-                style={{ background: playerColor(a), boxShadow: lit ? "0 0 0 2.5px var(--card), 0 0 0 5px var(--ink), 0 6px 10px -2px rgb(0 0 0 / 0.35)" : "0 1.5px 0 0 var(--ink)" }}
+                className="block h-[92%] w-[92%] overflow-hidden rounded-full border-[1.5px] border-edge-strong"
+                style={{ background: playerColor(a), boxShadow: lit ? "0 0 0 2.5px var(--card), 0 0 0 5px var(--ink), var(--lift-2)" : "var(--hi), var(--lift-1)" }}
               >
                 <AvatarArt id={a} size={44} />
               </span>

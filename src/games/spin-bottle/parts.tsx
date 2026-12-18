@@ -90,7 +90,7 @@ export function BottleCircle({
         animate={{ rotate: view.rotation }}
         transition={spinning ? { duration, ease: [0.12, 0.6, 0.2, 1] } : { duration: 0 }}
       >
-        <BottleArt className="h-full w-full drop-shadow-[2px_3px_0_rgba(30,26,23,0.35)]" />
+        <BottleArt className="h-full w-full drop-shadow-[0_4px_5px_rgb(30_26_23/0.3)]" />
       </motion.div>
     </div>
   );

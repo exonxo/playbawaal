@@ -91,7 +91,7 @@ function WordsGrid({ words, picked, onPick }: { words: string[]; picked?: string
                 onClick={() => onPick(w)}
                 aria-pressed={on}
                 className={`flex min-h-12 w-full items-center gap-2 rounded-cut border-[1.5px] px-3 py-2 text-left text-p-body font-semibold leading-tight transition-colors duration-200 ${
-                  on ? "border-ink bg-turmeric shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/20 bg-paper"
+                  on ? "border-ink bg-turmeric shadow-btn" : "border-ink/20 bg-paper"
                 }`}
               >
                 <span className="min-w-0 text-balance">{w}</span>

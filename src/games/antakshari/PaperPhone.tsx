@@ -99,7 +99,7 @@ export function Cassette({ letter, spin, caption, compact = false, tv = false }:
   return (
     <div className={`mx-auto w-full ${compact ? "max-w-[11.5rem]" : tv ? "" : "max-w-[22rem]"}`}>
       <div className="relative" style={{ transform: "rotate(-1.2deg)" }}>
-        <svg viewBox="0 0 320 200" className="block w-full drop-shadow-[2px_2px_0_var(--ink)]" aria-hidden>
+        <svg viewBox="0 0 320 200" className="cut-drop block w-full" aria-hidden>
           <rect x={4} y={4} width={312} height={192} rx={14} fill={ROSE} stroke={INK} strokeWidth={2.5} />
           {[18, 302].map((x) => [18, 182].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r={4} fill={ROSE_DARK} stroke={INK} strokeWidth={1.5} />))}
           {/* paper label */}
@@ -196,7 +196,7 @@ function SongSlip({ hint, letter, onAnother }: { hint: { title: string; source: 
         </div>
       </div>
       {onAnother && (
-        <button type="button" onClick={onAnother} className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint" aria-label="Another song hint">
+        <button type="button" onClick={onAnother} className="cut press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card" aria-label="Another song hint">
           <Shuffle className="h-4 w-4" strokeWidth={2.4} />
         </button>
       )}

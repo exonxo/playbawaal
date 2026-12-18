@@ -115,7 +115,7 @@ function ScoreList({ players, scores, seats }: { players: Player[]; scores: Reco
 /** A folded paper chit: two halves, a dog-eared corner and a red wax dot. Same for every role. */
 export function FoldedChitArt({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 80" className={`block h-full w-full ${className}`} aria-hidden style={{ filter: `drop-shadow(2px 2px 0 ${INK})` }}>
+    <svg viewBox="0 0 120 80" className={`block h-full w-full ${className}`} aria-hidden style={{ filter: `drop-shadow(0 1px 0 ${INK}) drop-shadow(0 4px 5px rgb(52 36 16 / 0.22))` }}>
       <path d="M3 4 H100 L117 21 V76 H3 Z" fill="#fffdf8" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M100 4 V21 H117" fill="#efe4cf" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
       <path d="M60 5 V75" stroke={INK} strokeOpacity=".28" strokeWidth="1.2" />

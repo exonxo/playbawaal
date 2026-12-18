@@ -117,7 +117,7 @@ export function DealIntro({
           <div key={s.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1" style={{ left: `${s.x}%`, top: `${s.y}%` }}>
             <Sticker id={p?.avatar} size={big ? 72 : s.me ? 52 : 40} />
             <span className={`max-w-[6rem] truncate font-display font-extrabold uppercase ${big ? "text-2xl" : "text-[11px]"}`}>{s.me ? "You" : (p?.name ?? "…")}</span>
-            <span className={`rounded-full border-[2px] border-ink bg-paper px-2 font-display font-extrabold tabular-nums ${big ? "text-xl" : "text-[11px]"}`}>{n}</span>
+            <span className={`rounded-full border-[1.5px] border-edge-strong bg-paper px-2 shadow-lift-1 font-display font-extrabold tabular-nums ${big ? "text-xl" : "text-[11px]"}`}>{n}</span>
           </div>
         );
       })}

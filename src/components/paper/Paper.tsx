@@ -111,13 +111,13 @@ export function Sticker({ id, size = 40, tilt = 0, className = "", mood = "idle"
   return (
     <span
       aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-ink text-ink ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-edge-strong text-ink ${className}`}
       style={{
         width: size,
         height: size,
         background: playerColor(id),
         transform: tilt ? `rotate(${tilt}deg)` : undefined,
-        boxShadow: size < 36 ? "0 1px 0 0 var(--ink)" : "0 1.5px 0 0 var(--ink), 0 4px 8px -4px rgb(0 0 0 / 0.35)",
+        boxShadow: size < 36 ? "var(--hi), var(--lift-1)" : "var(--hi), 0 1.5px 0 0 var(--edge-strong), var(--lift-1)",
       }}
     >
       <AvatarArt id={id} size={size} mood={mood} />
@@ -210,7 +210,7 @@ export function PaperSheet({ open, onClose, title, children, footer }: { open: b
               <h2 id={titleId} className="font-display min-w-0 text-p-title font-extrabold text-balance">
                 {title}
               </h2>
-              <button onClick={onClose} aria-label="Close" className="press -mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint text-ink hover:bg-tint-2">
+              <button onClick={onClose} aria-label="Close" className="cut press -mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card text-ink">
                 <X className="h-5 w-5" />
               </button>
             </div>

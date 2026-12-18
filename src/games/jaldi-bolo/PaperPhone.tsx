@@ -648,7 +648,7 @@ function Podium({ rows, meId }: { rows: { p: Player; s: number }[]; meId: string
                 style={{
                   height: h,
                   background: `repeating-linear-gradient(to bottom, ${bg} 0 14px, ${RULE} 14px 15px), ${bg}`,
-                  boxShadow: "2px 0 0 0 var(--ink)",
+                  boxShadow: "inset -2px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-1)",
                 }}
               >
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />

@@ -14,7 +14,7 @@ const toneClass: Record<Tone | "me", string> = {
   red: "bg-red text-white",
   blue: "bg-blue text-white",
   me: "bg-me text-[#1e1a17]",
-  ghost: "bg-tint text-ink border border-line hover:bg-tint-2",
+  ghost: "cut bg-card text-ink",
 };
 
 export function Button({
@@ -235,7 +235,7 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-tint-2 sm:hidden" />
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <div className="font-display text-xl font-bold">{title}</div>}
-          <button onClick={onClose} className="ml-auto min-h-11 rounded-full bg-tint px-4 text-sm font-semibold text-ink">
+          <button onClick={onClose} className="cut press ml-auto min-h-11 rounded-full bg-card px-4 text-sm font-semibold text-ink">
             Close
           </button>
         </div>

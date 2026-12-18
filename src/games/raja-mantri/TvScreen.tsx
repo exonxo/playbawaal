@@ -40,7 +40,7 @@ function TvChitTable({ view, players }: { view: Pub; players: Player[] }) {
               <AnimatePresence>
                 {owner && (
                   <motion.span
-                    className="absolute -bottom-[22%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper py-1 pl-1 pr-3 text-ink shadow-[2px_2px_0_0_var(--ink)]"
+                    className="absolute -bottom-[22%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper py-1 pl-1 pr-3 text-ink shadow-card"
                     initial={{ scale: 0.4, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1, transition: spring.select }}
                     exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}

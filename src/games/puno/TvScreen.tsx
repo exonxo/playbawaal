@@ -55,7 +55,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="absolute -right-[2vw] -top-[2vh] border-[4px] border-ink bg-leaf px-[1.2vw] py-[0.6vh] font-display text-lg font-extrabold uppercase text-paper shadow-[6px_6px_0_0_var(--ink)]"
+                  className="lit absolute -right-[2vw] -top-[2vh] rounded-full border-2 border-edge-strong bg-leaf px-[1.4vw] py-[0.6vh] font-display text-lg font-extrabold uppercase text-paper"
                 >
                   {view.lastPlay.swapWith ? "Swapped!" : view.lastPlay.jump ? "Jump!" : "Play!"}
                 </motion.div>
@@ -64,15 +64,15 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             <DeckStack size="tv" />
           </div>
           {view.stackPending && (
-            <div className={`border-[5px] border-ink bg-vermilion px-[2vw] py-[1vh] font-display font-extrabold uppercase text-paper shadow-[8px_8px_0_0_var(--ink)] ${tv.title}`}>
+            <div className={`lit rounded-soft border-2 border-edge-strong bg-vermilion px-[2vw] py-[1vh] font-display font-extrabold uppercase text-paper ${tv.title}`}>
               Stack {view.stackTotal}
             </div>
           )}
           {note && (
-            <p className={`max-w-3xl border-[4px] border-ink bg-card px-[2vw] py-[1.2vh] text-center font-extrabold uppercase shadow-[6px_6px_0_0_var(--ink)] ${tv.lead}`}>{note.text}</p>
+            <p className={`surface max-w-3xl px-[2vw] py-[1.2vh] text-center font-extrabold uppercase ${tv.lead}`}>{note.text}</p>
           )}
           {view.ekBachaSaid.length > 0 && (
-            <p className={`border-[4px] border-ink bg-turmeric px-[2vw] py-[1vh] font-display font-extrabold uppercase shadow-[6px_6px_0_0_var(--ink)] ${tv.lead}`}>
+            <p className={`lit rounded-soft border-2 border-edge-strong bg-turmeric px-[2vw] py-[1vh] font-display font-extrabold uppercase text-[#1e1a17] ${tv.lead}`}>
               Ek Bacha!
             </p>
           )}
@@ -81,7 +81,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
           <TvLabel>Turn</TvLabel>
           <p className={`font-display font-extrabold uppercase text-[var(--blue)] ${tv.hero}`}>{nameOf(players, view.turnPlayerId)}</p>
           <div
-            className={`inline-flex w-fit items-center gap-2 border-[4px] border-ink bg-paper px-[1.2vw] py-[0.5vh] font-display font-extrabold tabular-nums text-ink shadow-[5px_5px_0_0_var(--ink)] ${tv.lead}`}
+            className={`cut inline-flex w-fit items-center gap-2 rounded-full bg-paper px-[1.4vw] py-[0.5vh] font-display font-extrabold tabular-nums text-ink ${tv.lead}`}
             role="timer"
           >
             <span>0:{String(Math.max(0, Math.min(TURN_MS / 1000, Math.ceil((view.deadline - now) / 1000)))).padStart(2, "0")}</span>

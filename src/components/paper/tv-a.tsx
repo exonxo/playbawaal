@@ -250,7 +250,7 @@ export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { 
               <div className={`mt-[0.6vh] w-full truncate text-center font-bold ${tv.lead}`}>{r.p.name}</div>
               <div
                 className="paper-rule mt-[0.8vh] flex w-full flex-col items-center rounded-t-cut border-[1.5px] border-b-0 border-ink pt-[1vh]"
-                style={{ height: h, background: bg, boxShadow: "3px 0 0 0 var(--ink)" }}
+                style={{ height: h, background: bg, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
               >
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className={`font-display font-extrabold ${tv.title}`} />
                 <span className={`${tv.label} text-ink/60`}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>

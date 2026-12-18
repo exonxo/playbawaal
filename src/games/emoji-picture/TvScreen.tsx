@@ -97,12 +97,12 @@ function BigCard({ view }: { view: Pub }) {
           </div>
         ) : (
           <motion.div className="relative h-full" style={{ transformStyle: "preserve-3d" }} animate={{ rotateY: flipped ? 180 : 0 }} transition={{ duration: dur.reveal, ease: ease.out }}>
-            <div className={`${face} bg-paper`} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "4px 4px 0 0 var(--ink)" }} aria-hidden={flipped}>
+            <div className={`${face} bg-paper`} style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "var(--hi), var(--lift-3)" }} aria-hidden={flipped}>
               {front}
             </div>
             <div
               className={face}
-              style={{ background: SKY, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "4px 4px 0 0 var(--ink)" }}
+              style={{ background: SKY, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", boxShadow: "var(--hi), var(--lift-3)" }}
               aria-hidden={!flipped}
             >
               {back}

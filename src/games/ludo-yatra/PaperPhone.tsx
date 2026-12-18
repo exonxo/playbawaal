@@ -386,7 +386,7 @@ export function Seats({ view, players, meId }: { view: Pub; players: Player[]; m
         return (
           <li
             key={s.color}
-            className={`flex min-h-12 items-center gap-2 rounded-cut border-[1.5px] bg-paper px-2 py-1.5 ${turn ? "border-ink shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15"} ${p?.connected === false ? "opacity-45" : ""}`}
+            className={`flex min-h-12 items-center gap-2 rounded-cut border-[1.5px] bg-paper px-2 py-1.5 ${turn ? "border-ink shadow-card" : "border-ink/15"} ${p?.connected === false ? "opacity-45" : ""}`}
           >
             <span className="h-4 w-4 shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOUR_LABEL[s.color]} />
             <Sticker id={p?.avatar} size={26} />
@@ -561,7 +561,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
                   {choices.map((i) => (
                     <PaperButton key={i} tone="turmeric" size="lg" className="w-full !justify-start !gap-3 !px-3 text-left" onClick={() => send("move", i)}>
                       <span
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-p-lead font-extrabold shadow-[1.5px_1.5px_0_0_var(--ink)]"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink font-display text-p-lead font-extrabold shadow-btn"
                         style={{ background: INK_OF[seat!.color], color: ON_INK[seat!.color] }}
                         aria-hidden
                       >
@@ -615,7 +615,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
                 animate={{ opacity: 1, y: 0, transition: spring.select }}
                 exit={{ opacity: 0, transition: { duration: dur.screenExit, ease: ease.in } }}
                 className={`rounded-cut border-[1.5px] px-3 py-2 text-p-body font-semibold ${
-                  note.kind === "capture" || note.kind === "finish" || note.kind === "home" ? "border-ink bg-paper shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15 text-muted"
+                  note.kind === "capture" || note.kind === "finish" || note.kind === "home" ? "border-ink bg-paper shadow-card" : "border-ink/15 text-muted"
                 }`}
               >
                 {note.auto && <b className="text-vermilion">Time up! </b>}

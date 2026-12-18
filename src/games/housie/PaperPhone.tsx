@@ -54,7 +54,7 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
               animate={{ y: 0, rotate: 0, opacity: 1, transition: spring.settle }}
               exit={{ opacity: 0, scale: 0.7, transition: { duration: dur.screenExit, ease: ease.in } }}
             >
-              <Token n={view.current} size={88} className="shadow-[2px_2px_0_0_var(--ink)]" />
+              <Token n={view.current} size={88} className="shadow-lift-2" />
             </motion.span>
           </AnimatePresence>
         </div>
@@ -254,7 +254,7 @@ function Coupon({
       animate={{ backgroundColor: winner ? "var(--bg-2)" : ready ? "#f2b632" : "var(--paper)" }}
       transition={{ duration: dur.select, ease: ease.out }}
       className={`relative flex h-[5.25rem] items-stretch overflow-hidden rounded-cut border-[1.5px] text-left ${wide ? "col-span-2" : ""} ${
-        winner ? "border-ink/25" : ready ? "border-ink shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/35"
+        winner ? "border-ink/25" : ready ? "border-ink shadow-card" : "border-ink/35"
       }`}
     >
       {/* Stub with the points, split off by a tear line. Once won, it carries the seal. */}
@@ -457,8 +457,8 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
                 className={`rounded-cut border-[1.5px] px-3 py-2 text-p-body font-bold ${
                   ev.kind === "win"
                     ? ev.playerId === me.id
-                      ? "border-ink bg-leaf text-paper shadow-[2px_2px_0_0_var(--ink)]"
-                      : "border-ink bg-paper shadow-[2px_2px_0_0_var(--ink)]"
+                      ? "border-ink bg-leaf text-paper shadow-card"
+                      : "border-ink bg-paper shadow-card"
                     : ev.playerId === me.id
                       ? "border-vermilion bg-paper text-vermilion"
                       : "border-ink/20 text-muted"

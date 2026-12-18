@@ -15,6 +15,7 @@ export const TILE_LIGHT = "radial-gradient(130% 80% at 18% 0%, rgb(255 255 255 /
 export function GameTile({
   game,
   wide = false,
+  wideFromMd = false,
   onSelect,
   disabled,
 }: {
@@ -22,6 +23,8 @@ export function GameTile({
   /** Kept for callers; tiles no longer tilt. */
   index?: number;
   wide?: boolean;
+  /** Tall tile on phones, wide (two columns, art on the right) from the md breakpoint up. */
+  wideFromMd?: boolean;
   onSelect?: () => void;
   disabled?: boolean;
 }) {
@@ -29,22 +32,27 @@ export function GameTile({
   const chip = "rounded-full px-2 py-0.5 bg-[color-mix(in_srgb,currentColor_14%,transparent)]";
   const body = (
     <>
-      <span className={`relative block shrink-0 ${wide ? "w-[42%] self-stretch" : "h-[6.25rem] w-full"}`}>
+      <span className={`relative block shrink-0 ${wide ? "w-[42%] self-stretch" : wideFromMd ? "h-[6.25rem] w-full md:h-auto md:w-[42%] md:self-stretch" : "h-[6.25rem] w-full"}`}>
         <span aria-hidden className="absolute left-1/2 top-1/2 h-[5.25rem] w-[5.25rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/15" />
         <GameArt id={game.id} className="absolute inset-0 h-full w-full p-1 transition-transform duration-200 ease-out-soft group-hover:-rotate-2 group-hover:scale-105" />
       </span>
-      <span className={`relative flex min-w-0 flex-1 flex-col ${wide ? "justify-center py-3.5 pl-4 pr-1" : "px-3.5 pb-3.5 pt-1"}`}>
+      <span className={`relative flex min-w-0 flex-1 flex-col ${wide ? "justify-center py-3.5 pl-4 pr-1" : wideFromMd ? "px-3.5 pb-3.5 pt-1 md:justify-center md:py-3.5 md:pl-4 md:pr-1" : "px-3.5 pb-3.5 pt-1"}`}>
         <span className="font-display block text-p-lead font-extrabold leading-tight text-balance">{game.name}</span>
         <span className="mt-1 block text-p-note font-medium leading-snug opacity-90">{game.tagline}</span>
-        <span className={`flex flex-wrap gap-1 pt-2.5 text-p-note font-bold ${wide ? "" : "mt-auto"}`}>
+        <span className={`flex flex-wrap gap-1 pt-2.5 text-p-note font-bold ${wide ? "" : wideFromMd ? "mt-auto md:mt-0" : "mt-auto"}`}>
           <span className={chip}>{game.ages}</span>
           <span className={chip}>{game.players}</span>
         </span>
       </span>
     </>
   );
-  const cls = `cut press group relative flex overflow-hidden rounded-soft text-left ${
-    wide ? "col-span-2 min-h-[8.5rem] flex-row-reverse items-stretch" : "min-h-[13rem] flex-col"
+  // h-full: every tile fills its grid row, so tiles side by side are always the same height.
+  const cls = `cut press group relative flex h-full overflow-hidden rounded-soft text-left ${
+    wide
+      ? "col-span-2 min-h-[8.5rem] flex-row-reverse items-stretch"
+      : wideFromMd
+        ? "min-h-[13rem] flex-col md:col-span-2 md:min-h-[8.5rem] md:flex-row-reverse md:items-stretch"
+        : "min-h-[13rem] flex-col"
   } ${disabled ? "opacity-55 saturate-[0.7]" : ""}`;
   const style = { backgroundColor: look.color, backgroundImage: TILE_LIGHT, color: look.on };
   return onSelect ? (
@@ -58,10 +66,10 @@ export function GameTile({
   );
 }
 
-/** A table of game cards: columns scale up by breakpoint (2 → 6). */
-export function GameTable({ children }: { children: React.ReactNode }) {
+/** A table of game cards: columns scale up by breakpoint (2 → 6). `className` replaces the column classes. */
+export function GameTable({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 min-[1440px]:grid-cols-5 min-[1600px]:grid-cols-6">
+    <div className={`grid auto-rows-fr gap-3 sm:gap-4 ${className ?? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1440px]:grid-cols-5 min-[1600px]:grid-cols-6"}`}>
       {children}
     </div>
   );
