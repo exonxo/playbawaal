@@ -10,7 +10,7 @@ const DISMISS_KEY = "bacchaparty-result-seen";
 const celebrated = new Set<string>();
 
 /**
- * "Khel khatam" scorecard for the game that just ended. Shown in the lobby until
+ * "Game over" scorecard for the game that just ended. Shown in the lobby until
  * the next game starts or this person closes it. `big` is for the TV.
  */
 export function ResultsCard({ result, big = false }: { result: GameResult | null | undefined; big?: boolean }) {
@@ -29,7 +29,7 @@ export function ResultsCard({ result, big = false }: { result: GameResult | null
   }, [result?.id]);
   if (!result || hidden === result.id) return null;
   const winners = result.rows.filter((r) => r.place === 1);
-  const headline = winners.length > 1 ? "Barabar ki takkar!" : `${winners[0]?.name ?? ""} jeet gaye!`;
+  const headline = winners.length > 1 ? "It’s a tie!" : `${winners[0]?.name ?? ""} wins!`;
   const close = () => {
     setHidden(result.id);
     try {

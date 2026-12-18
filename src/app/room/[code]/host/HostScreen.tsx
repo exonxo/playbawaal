@@ -86,7 +86,7 @@ export function HostScreen({
         >
           <div>
             <p className="text-p-note font-bold uppercase tracking-[0.2em] text-turmeric-ink">Room {code}</p>
-            <h1 className="mt-1 text-p-show font-extrabold">Aap host ho!</h1>
+            <h1 className="mt-1 text-p-show font-extrabold">You’re the host!</h1>
             <p className="mt-2 text-p-body text-muted">You play too. Pick a name and a sticker.</p>
           </div>
           <ProfileFields me={draft} onChange={setDraft} />
@@ -175,7 +175,8 @@ function HostRoom({
   const mePlayer = state.players.find((p) => p.id === me.id) ?? { ...me, connected: true };
 
   useOnChange(online.length, (n, p) => {
-    if (n > p) playSfx("pop");
+    // The lobby entrance animation plays its own sound; this pop is only for joins mid-game.
+    if (n > p && state.phase !== "lobby") playSfx("pop");
   });
   useEffect(() => {
     if (!toast) return;
@@ -226,7 +227,7 @@ function HostRoom({
     }
   }
   async function share() {
-    const text = `Chalo, BAWAAL karein! Room code ${code}`;
+    const text = `Come play BAWAAL! Room code ${code}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: "BAWAAL", text, url });
@@ -242,7 +243,7 @@ function HostRoom({
     return (
       <main className="flex min-h-dvh items-center justify-center px-6 text-center">
         {role === "checking" ? (
-          <p className="breathe font-display text-p-title font-extrabold">Room khul raha hai…</p>
+          <p className="breathe font-display text-p-title font-extrabold">Opening the room…</p>
         ) : (
           <div className="rise-in max-w-sm">
             <MonitorSmartphone className="mx-auto h-12 w-12" />
@@ -368,7 +369,7 @@ function HostRoom({
         </div>
       ) : (
         <>
-          <div className="text-p-note font-bold uppercase tracking-[0.2em] text-turmeric-ink">Aap sab invited hain</div>
+          <div className="text-p-note font-bold uppercase tracking-[0.2em] text-turmeric-ink">You’re all invited</div>
           <div className="mt-3 flex justify-center gap-2" aria-label={`Room code ${code.split("").join(" ")}`}>
             {code.split("").map((ch, i) => (
               <span key={i} className="cut font-display flex h-16 w-14 items-center justify-center rounded-cut bg-turmeric text-[2.5rem] font-extrabold" style={{ transform: `rotate(${[-3, 2, -1.5, 2.5][i]}deg)` }}>
@@ -378,10 +379,10 @@ function HostRoom({
           </div>
           <p className="mt-4 text-p-body text-muted">Share the invite, or tell everyone to open playbawaal.vercel.app and type this code.</p>
           {/* Same rule as the End-party sheet: two equal one-line buttons side by side when they fit,
-              otherwise stacked full width. Never wrapped text. 9.5rem fits "Invite bhejo" + icon + padding. */}
+              otherwise stacked full width. Never wrapped text. 9.5rem fits "Send invite" + icon + padding. */}
           <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
             <PaperButton size="md" className="w-full whitespace-nowrap px-4 py-3" onClick={share}>
-              <Share2 className="h-5 w-5 shrink-0" /> Invite bhejo
+              <Share2 className="h-5 w-5 shrink-0" /> Send invite
             </PaperButton>
             <PaperButton size="md" tone="paper" className="w-full whitespace-nowrap px-4 py-3" onClick={() => setSheet("qr")}>
               <QrCode className="h-5 w-5 shrink-0" /> QR code
@@ -420,7 +421,7 @@ function HostRoom({
 
           <section>
             <h2 className="text-p-lead font-extrabold">
-              {ready ? "Kaun kaun aaya" : "Waiting for friends…"} <span className="text-muted">· {online.length}</span>
+              {ready ? "Who’s here" : "Waiting for friends…"} <span className="text-muted">· {online.length}</span>
             </h2>
             <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-3">
               {state.players.map((p) => (
@@ -442,7 +443,7 @@ function HostRoom({
         </aside>
 
         <section className="mt-8 lg:mt-0">
-          <h2 className="text-p-title font-extrabold">Aaj kya khelein?</h2>
+          <h2 className="text-p-title font-extrabold">What are we playing?</h2>
           <p className="mb-4 mt-1 text-p-body text-muted">Tap a game to see the rules and start.</p>
           {status === "connecting" ? (
             <GamesSkeleton count={12} />
@@ -481,7 +482,7 @@ function HostRoom({
                   }).catch(() => {});
                 }}
               >
-                <Play className="h-5 w-5" fill="currentColor" /> Shuru karo · {online.length} {online.length === 1 ? "player" : "players"}
+                <Play className="h-5 w-5" fill="currentColor" /> Start · {online.length} {online.length === 1 ? "player" : "players"}
               </BusyPaperButton>
               {(tooFew || tooMany || !mod) && (
                 <p className="mt-2 text-center text-p-note font-semibold text-vermilion">
@@ -489,7 +490,7 @@ function HostRoom({
                     ? "Coming soon"
                     : tooFew
                       ? away.length
-                        ? `${online.length} online, ${away.map((p) => p.name).join(", ")} away — unka phone wapas kholne do (lock/background mein connection ruk jaata hai)`
+                        ? `${online.length} online, ${away.map((p) => p.name).join(", ")} away — ask them to reopen the app (a locked phone drops off)`
                         : `Needs at least ${info.minPlayers} players`
                       : `Max ${info.maxPlayers} players`}
                 </p>
@@ -522,7 +523,7 @@ function HostRoom({
             <details className="group mt-4 border-y-[1.5px] border-line py-1">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-display text-p-lead font-extrabold [&::-webkit-details-marker]:hidden">
                 <span>
-                  Kaise khelein <span className="font-sans text-p-note font-bold text-muted group-open:hidden">· {info.howToPlay.length} steps</span>
+                  How to play <span className="font-sans text-p-note font-bold text-muted group-open:hidden">· {info.howToPlay.length} steps</span>
                 </span>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tint">
                   <ChevronDown className="h-5 w-5 transition-transform duration-200 group-open:rotate-180" />
@@ -547,7 +548,7 @@ function HostRoom({
         )}
       </PaperSheet>
 
-      <PaperSheet open={sheet === "qr"} onClose={() => setSheet(null)} title="Scan karke join karo">
+      <PaperSheet open={sheet === "qr"} onClose={() => setSheet(null)} title="Scan to join">
         {/* eslint-disable-next-line @next/next/no-img-element -- QR is a generated data URL */}
         {qr && <img src={qr} alt="QR code to join" className="cut mx-auto w-64 rounded-cut" />}
         <PaperButton tone="paper" className="mt-4 w-full" onClick={() => copy(url, "Link copied")}>
@@ -559,7 +560,7 @@ function HostRoom({
         <p className="text-p-body text-muted">They won’t be able to rejoin this room.</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <PaperButton tone="paper" size="lg" onClick={() => setRemoving(null)}>
-            Rehne do
+            Keep them
           </PaperButton>
           <PaperButton
             tone="vermilion"
@@ -593,7 +594,7 @@ function TvCard({ code, onCopy }: { code: string; onCopy: (link: string) => void
     <section aria-label="Put it on the TV" className="cut mt-4 flex flex-wrap items-center gap-3 rounded-soft bg-card p-3">
       <Tv className="h-6 w-6 shrink-0" />
       <div className="min-w-0 flex-1">
-        <div className="font-display text-p-body font-extrabold">TV pe lagao</div>
+        <div className="font-display text-p-body font-extrabold">Put it on the TV</div>
         <p className="text-p-note text-muted">
           On the TV or laptop, open <span className="break-all font-bold text-ink">{shown}</span>
         </p>

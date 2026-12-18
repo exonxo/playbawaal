@@ -8,10 +8,10 @@ export type Role = "raja" | "mantri" | "chor" | "sipahi";
 export type Phase = "pick" | "raja" | "mantri" | "result";
 
 export const ROLE_INFO: Record<Role, { label: string; points: number; line: string }> = {
-  raja: { label: "Raja", points: 1000, line: "Sabse bada! Sabko batao: “Main Raja hoon!”" },
-  mantri: { label: "Mantri", points: 800, line: "Chor ko pakdo — sahi pakda toh 800, galat toh 0." },
-  chor: { label: "Chor", points: 0, line: "Chehra seedha! Bach gaye toh Mantri ke 800 aapke." },
-  sipahi: { label: "Sipahi", points: 500, line: "Aaram se baitho — 500 pakke. Chehra seedha rakho." },
+  raja: { label: "Raja", points: 1000, line: "Top chit! Tell everyone: “I’m the Raja!”" },
+  mantri: { label: "Mantri", points: 800, line: "Catch the Chor — right guess 800, wrong guess 0." },
+  chor: { label: "Chor", points: 0, line: "Straight face! If you get away, the Mantri’s 800 is yours." },
+  sipahi: { label: "Sipahi", points: 500, line: "Sit back — 500 is yours. Keep a straight face." },
 };
 
 /** Time to pick a chit before the rest are dealt automatically. */

@@ -64,9 +64,9 @@ export function TvTimer({ deadline, total, now, label, paused = false, compact =
   const urgent = !paused && secs <= 5;
   const frac = total > 0 ? Math.min(1, left / total) : 0;
   return (
-    <div role="timer" aria-label={paused ? `${label}: ruka hua` : `${label}: ${secs} second`} className="flex items-center gap-[clamp(0.75rem,1.5vw,1.5rem)]">
+    <div role="timer" aria-label={paused ? `${label}: paused` : `${label}: ${secs} seconds left`} className="flex items-center gap-[clamp(0.75rem,1.5vw,1.5rem)]">
       <div className="min-w-0 flex-1">
-        <div className={tv.label}>{paused ? `${label} · ruka hua` : label}</div>
+        <div className={tv.label}>{paused ? `${label} · paused` : label}</div>
         <div className="mt-2 h-[clamp(0.6rem,1.4vh,1rem)] overflow-hidden rounded-full border-[1.5px] border-ink bg-paper">
           <div className="h-full" style={{ width: `${frac * 100}%`, background: urgent ? "var(--vermilion)" : "var(--ink)", transition: "width 0.25s linear, background-color 0.2s" }} />
         </div>
@@ -110,7 +110,7 @@ export function TvLeaderboard({
     .sort((a, b) => b.s - a.s);
   const k = useTvScale();
   // Show only the rows that really fit (a 720p TV fits fewer), so nobody is silently cut off and
-  // "+N aur" counts everyone who isn't shown.
+  // "+N more" counts everyone who isn't shown.
   const olRef = useRef<HTMLOListElement>(null);
   const [fit, setFit] = useState(maxRows);
   useEffect(() => {
@@ -148,7 +148,7 @@ export function TvLeaderboard({
               <span className="font-display w-[1.6ch] shrink-0 text-[clamp(1rem,2.6vh,1.75rem)] font-extrabold text-muted">{i + 1}</span>
               <Sticker id={p?.avatar} size={Math.round(48 * k)} />
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-[clamp(1.05rem,2.7vh,1.85rem)] font-bold">{p?.name ?? "Koi"}</span>
+                <span className="block truncate text-[clamp(1.05rem,2.7vh,1.85rem)] font-bold">{p?.name ?? "Someone"}</span>
                 {gains && (gains[id] ?? 0) > 0 && <span className="block text-[clamp(0.8rem,1.8vh,1.15rem)] font-bold text-leaf">+{gains[id]} is round</span>}
               </span>
               <CountUp from={s - (gains?.[id] ?? 0)} to={s} className="font-display shrink-0 text-[clamp(1.3rem,3.4vh,2.4rem)] font-extrabold" />
@@ -157,7 +157,7 @@ export function TvLeaderboard({
           ))}
         </ol>
       </LayoutGroup>
-      {more > 0 && <div className="mt-1 text-[clamp(1.1rem,2.2vh,1.4rem)] font-bold text-muted">+{more} aur</div>}
+      {more > 0 && <div className="mt-1 text-[clamp(1.1rem,2.2vh,1.4rem)] font-bold text-muted">+{more} more</div>}
     </TvCard>
   );
 }
@@ -187,7 +187,7 @@ export function TvPerson({ player, size = "md", status, ring = false, dim = fals
       <span className={`rounded-full ${ring ? "outline outline-[3px] outline-offset-4 outline-ink" : ""}`}>
         <Sticker id={player?.avatar} size={px} />
       </span>
-      <span className={`mt-[clamp(0.3rem,1vh,0.6rem)] max-w-full truncate font-bold ${nameCls}`}>{player?.name ?? "Koi"}</span>
+      <span className={`mt-[clamp(0.3rem,1vh,0.6rem)] max-w-full truncate font-bold ${nameCls}`}>{player?.name ?? "Someone"}</span>
       {status && <span className="text-[clamp(0.85rem,2vh,1.25rem)] text-muted">{status}</span>}
     </div>
   );
