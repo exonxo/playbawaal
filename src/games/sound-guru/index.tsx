@@ -3,7 +3,7 @@ import { freshFirst } from "@/lib/builtinMemory";
 import { LevelPicker, NumberPicker } from "@/components/ui";
 import { SOUNDS, type SoundPrompt } from "@/content/sound-guru";
 import { HOST_ID, type ControllerProps, type GameModule, type Level, type Player } from "@/lib/types";
-import { answerMatches, shuffle } from "@/lib/util";
+import { answerMatches, normalize, shuffle } from "@/lib/util";
 import { Phone } from "./PaperPhone";
 import { TvScreen } from "./Tv";
 
@@ -70,6 +70,9 @@ export const AWAY_MS = 10_000;
 /** How long the answer stays on screen before the next maker's turn. */
 export const REVEAL_MS = 9_000;
 
+/** Every sound's accepted answers: a guess that is one of these is that sound, not a typo of another ("Monkey" for "Donkey"). */
+const DECK_WORDS: ReadonlySet<string> = new Set(SOUNDS.flatMap((p) => [p.sound, ...p.answers]).map(normalize));
+
 function deckFor(level: Level): SoundPrompt[] {
   const levels: Level[] = level === "kids" ? ["kids"] : level === "family" ? ["kids", "family"] : ["family", "adults"];
   return shuffle(SOUNDS.filter((s) => levels.includes(s.level)));
@@ -81,7 +84,12 @@ function makerOf(s: State): string | null {
 
 function startTurn(s: State, turn: number): State {
   if (turn >= s.totalTurns) return { ...s, turn, phase: "over", prompt: null, deadline: null, revealUntil: null, makerAwaySince: null };
-  const deck = s.deck.length ? s.deck : deckFor(s.level);
+  let deck = s.deck;
+  if (!deck.length) {
+    // A fresh deck: the sound that was just played doesn't come out first.
+    deck = deckFor(s.level);
+    if (deck.length > 1 && deck[0].sound === s.prompt?.sound) deck = [...deck.slice(1), deck[0]];
+  }
   return {
     ...s,
     turn,
@@ -185,7 +193,7 @@ const soundGuru: GameModule<State, Pub, Priv, Options> = {
         if (s.phase !== "making" || isHost || isMaker || !s.prompt || s.correct.includes(a.playerId) || !(a.playerId in s.scores)) return s;
         const text = String(a.payload ?? "").slice(0, 40).trim();
         if (!text) return s;
-        if (answerMatches(text, [s.prompt.sound, ...s.prompt.answers])) {
+        if (answerMatches(text, [s.prompt.sound, ...s.prompt.answers], DECK_WORDS)) {
           const scores = { ...s.scores, [a.playerId]: (s.scores[a.playerId] ?? 0) + pointsFor(s.correct.length) };
           if (maker) scores[maker] = (scores[maker] ?? 0) + 1;
           const next: State = { ...s, correct: [...s.correct, a.playerId], scores };

@@ -52,14 +52,20 @@ function levenshtein(a: string, b: string): number {
   return dp[b.length];
 }
 
-/** Forgiving match: ignores case/punctuation and allows small typos. */
-export function answerMatches(guess: string, answers: readonly string[]): boolean {
+/**
+ * Forgiving match: ignores case/punctuation and allows small typos.
+ * `otherWords` (already normalized) are the game's other answers: a guess that is exactly one of
+ * those is a different word, not a typo ("Rain" for "Train", "Monkey" for "Donkey").
+ */
+export function answerMatches(guess: string, answers: readonly string[], otherWords?: ReadonlySet<string>): boolean {
   const g = normalize(guess);
   if (!g) return false;
+  const exact = answers.some((ans) => normalize(ans) === g);
+  if (exact) return true;
+  if (otherWords?.has(g)) return false;
   return answers.some((ans) => {
     const a = normalize(ans);
     if (!a) return false;
-    if (g === a) return true;
     const allowed = a.length <= 4 ? 0 : a.length <= 8 ? 1 : 2;
     return levenshtein(g, a) <= allowed;
   });

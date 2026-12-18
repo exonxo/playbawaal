@@ -95,7 +95,7 @@ const game: GameModule<State, Pub, undefined, Record<string, never>> = {
     const seat = s.seats[s.turn];
     if (!seat || seat.playerId !== a.playerId) return s;
     if (a.type === "roll") return describe(s, applyRoll(s, rollDie(), now, name) as State, now, players);
-    if (a.type === "move") return describe(s, applyMove(s, Number(a.payload), now, name) as State, now, players);
+    if (a.type === "move") return typeof a.payload === "number" ? describe(s, applyMove(s, a.payload, now, name) as State, now, players) : s;
     return s;
   },
   tick(s, { now, players }) {

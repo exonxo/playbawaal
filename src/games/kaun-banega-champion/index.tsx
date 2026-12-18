@@ -84,6 +84,11 @@ export interface Priv {
   myAnswer: number | null;
 }
 
+/** An option tapped on a phone: 0–3. Anything else (nothing, text, a fraction) is not an answer. */
+function optionIndex(v: unknown): number | null {
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 && v < 4 ? v : null;
+}
+
 function newQuestion(s: State, rung: number, now: number): State {
   const question = pickQuestion(s.level!, rung + 1, s.used, s.news, rung);
   return {
@@ -272,13 +277,13 @@ const game: GameModule<State, Pub, Priv, Options> = {
     if (isHot) {
       if (a.type === "level" && s.phase === "level") {
         const level = a.payload as Level;
-        if (!(level in KBC_QUESTIONS)) return s;
+        if (typeof level !== "string" || !Object.prototype.hasOwnProperty.call(KBC_QUESTIONS, level)) return s;
         return newQuestion({ ...s, level }, 0, now);
       }
       if (s.phase !== "question" || !s.question) return s;
       if (a.type === "answer") {
-        const i = Number(a.payload);
-        if (!(i >= 0 && i < 4) || s.removed.includes(i)) return s;
+        const i = optionIndex(a.payload);
+        if (i === null || s.removed.includes(i)) return s;
         return { ...s, hotAnswer: i, phase: "locked", deadline: null, pausedLeft: null };
       }
       if (a.type === "fifty" && !s.lifelines.fifty) {
@@ -290,8 +295,8 @@ const game: GameModule<State, Pub, Priv, Options> = {
       return s;
     }
     if (a.type === "audience" && (s.phase === "question" || s.phase === "locked") && s.audience[a.playerId] === undefined) {
-      const i = Number(a.payload);
-      if (!(i >= 0 && i < 4) || s.removed.includes(i)) return s;
+      const i = optionIndex(a.payload);
+      if (i === null || s.removed.includes(i)) return s;
       return { ...s, audience: { ...s.audience, [a.playerId]: i } };
     }
     return s;

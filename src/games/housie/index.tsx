@@ -182,9 +182,12 @@ export const housie: GameModule<State, Pub, Priv, Options> = {
     const ticket = s.tickets[a.playerId];
     if (!ticket) return s;
     if (a.type === "mark") {
-      const n = Number(a.payload);
-      if (!ticket.flat().includes(n)) return s;
+      const n = a.payload;
+      // Blank squares are 0 on the ticket: only a real number on this ticket can be marked.
+      if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || !ticket.flat().includes(n)) return s;
       const cur = s.marks[a.playerId] ?? [];
+      // Only called numbers can be marked (the phone says so too); un-marking is always allowed.
+      if (!cur.includes(n) && !s.called.includes(n)) return s;
       const next = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n];
       return { ...s, marks: { ...s.marks, [a.playerId]: next } };
     }

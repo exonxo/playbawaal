@@ -44,6 +44,20 @@ function closest<T extends { step: number }>(pool: T[], step: number): T {
 }
 
 /**
+ * Every question has been shown: take the one at this difficulty that was asked longest ago,
+ * so the same question doesn't come back while others at its step are waiting.
+ */
+function leastRecent(pool: KbcQuestion[], step: number, used: string[]): KbcQuestion {
+  let bestDist = Infinity;
+  for (const q of pool) bestDist = Math.min(bestDist, Math.abs(q.step - step));
+  const cands = pool.filter((q) => Math.abs(q.step - step) === bestDist);
+  let oldest = Infinity;
+  for (const q of cands) oldest = Math.min(oldest, used.lastIndexOf(q.q));
+  const picks = cands.filter((q) => used.lastIndexOf(q.q) === oldest);
+  return picks[Math.floor(Math.random() * picks.length)];
+}
+
+/**
  * The question for this rung: on news rungs an unused news question for the level if there is one,
  * otherwise the built-in bank at the closest difficulty step.
  */
@@ -53,7 +67,7 @@ export function pickQuestion(level: Level, step: number, used: string[], news?: 
   if (NEWS_RUNGS.has(rung) && freshNews.length) chosen = closest(freshNews, step);
   else {
     const bank = KBC_QUESTIONS[level].filter((q) => !used.includes(q.q));
-    chosen = closest(bank.length ? bank : KBC_QUESTIONS[level], step);
+    chosen = bank.length ? closest(bank, step) : leastRecent(KBC_QUESTIONS[level], step, used);
   }
   const options = shuffle([chosen.a, ...chosen.w]);
   return { q: chosen.q, options, answer: options.indexOf(chosen.a), ...(chosen.news ? { news: newsLabel(chosen.news) } : {}) };
