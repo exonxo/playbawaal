@@ -10,6 +10,7 @@ import { MuteButton, iconButtonClass } from "@/components/RoomShell";
 import { getGameInfo } from "@/games/catalog";
 import { getGameModule } from "@/games/modules";
 import { RoomAudioProvider } from "@/lib/roomAudio";
+import { EntranceOverlay } from "@/components/entrance";
 import type { RoomSnapshot, SignedRoom } from "@/lib/room";
 import { createClockSync, createRoomReceiver } from "@/lib/roomReceiver";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -83,6 +84,7 @@ export function TvScreen({ code }: { code: string }) {
           </button>
         </div>
       </header>
+      <EntranceOverlay code={code} players={room?.players} phase={room?.phase} variant="tv" audio={{ together: room?.together ?? true, isStage: true, isTv: true, tvOn: true }} />
       <RoomAudioProvider value={{ together: room?.together ?? true, isStage: true, isTv: true, tvOn: true }}>
         {room?.phase === "closed" ? (
           <section className="py-16 text-center">
