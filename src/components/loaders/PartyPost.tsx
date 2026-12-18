@@ -73,7 +73,7 @@ function PartyPostEnvelope() {
 export function PartyPost({
   open,
   title = "Getting your party ready.",
-  subtitle = "Bas, sabko bulana baaki hai.",
+  subtitle = "Almost there — just invite everyone.",
 }: {
   open: boolean;
   title?: string;

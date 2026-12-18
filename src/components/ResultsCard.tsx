@@ -37,20 +37,38 @@ export function ResultsCard({ result, big = false }: { result: GameResult | null
     } catch {}
   };
   return (
-    <section aria-label={`${result.gameName} results`} className={`cut rise-in relative mb-5 rounded-soft bg-card ${big ? "p-8" : "p-4"}`}>
+    <section aria-label={`${result.gameName} results`} className={`cut m-celebrate relative mb-5 overflow-hidden rounded-soft bg-card ${big ? "p-8" : "p-4 sm:p-5"}`}>
+      {/* Confetti corner: decorative, behind the text. */}
+      <svg aria-hidden viewBox="0 0 120 80" className={`pointer-events-none absolute right-0 top-0 ${big ? "h-40 w-60" : "h-20 w-[7.5rem]"}`}>
+        <path d="M120 0v62Q84 58 62 34 48 18 44 0Z" fill="var(--turmeric)" opacity="0.22" />
+        <rect x="70" y="14" width="9" height="5" rx="1.5" fill="var(--vermilion)" transform="rotate(-24 74 16)" />
+        <rect x="94" y="34" width="9" height="5" rx="1.5" fill="var(--leaf)" transform="rotate(30 98 36)" />
+        <circle cx="58" cy="10" r="3" fill="var(--turmeric)" />
+        <circle cx="104" cy="56" r="2.5" fill="var(--vermilion)" />
+        <path d="M84 24l1.700 4.300 4.300 1.700-4.300 1.700-1.700 4.300-1.700-4.300-4.300-1.700 4.300-1.700Z" fill="var(--turmeric)" stroke="var(--ink)" strokeWidth="1" strokeLinejoin="round" />
+      </svg>
       {!big && (
-        <button onClick={close} aria-label="Close results" className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-ink">
+        <button onClick={close} aria-label="Close results" className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center rounded-full text-ink/70 hover:text-ink">
           <X className="h-5 w-5" />
         </button>
       )}
-      <p className={`font-bold uppercase tracking-[0.2em] text-turmeric-ink ${big ? "text-p-lead" : "text-p-note"}`}>Khel khatam · {result.gameName}</p>
-      <h2 className={`mt-1 flex items-center gap-2 font-extrabold ${big ? "text-6xl" : "text-p-title"}`}>
-        <Trophy className={big ? "h-12 w-12 text-turmeric-ink" : "h-6 w-6 text-turmeric-ink"} /> {headline}
+      <p className={`relative pr-10 font-bold uppercase tracking-[0.2em] text-turmeric-ink ${big ? "text-p-lead" : "text-p-note"}`}>Game over · {result.gameName}</p>
+      <h2 className={`relative mt-1 flex items-center gap-2.5 pr-8 font-extrabold ${big ? "text-6xl" : "text-p-title"}`}>
+        <span className={`flex shrink-0 items-center justify-center rounded-full bg-turmeric text-[#1e1a17] shadow-lift-1 ${big ? "h-20 w-20" : "h-9 w-9"}`}>
+          <Trophy className={big ? "h-10 w-10" : "h-5 w-5"} strokeWidth={2.4} />
+        </span>
+        <span className="min-w-0">{headline}</span>
       </h2>
-      <ol className={`mt-3 divide-y-[1.5px] divide-line border-y-[1.5px] border-ink ${big ? "text-3xl" : "text-p-body"}`}>
-        {result.rows.map((r) => (
-          <li key={r.name} className={`flex items-center gap-3 ${big ? "py-4" : "py-2"}`}>
-            <span className={`font-display w-8 shrink-0 font-extrabold ${r.place === 1 ? "text-turmeric-ink" : "text-muted"}`}>{r.place}</span>
+      <ol className={`relative mt-4 overflow-hidden rounded-cut border-[1.5px] border-line bg-bg ${big ? "text-3xl" : "text-p-body"}`}>
+        {result.rows.map((r, i) => (
+          <li key={r.name} className={`flex items-center gap-3 px-3 ${big ? "py-4" : "py-2"} ${i ? "border-t-[1.5px] border-line" : ""} ${r.place === 1 ? "bg-turmeric/20" : ""}`}>
+            <span
+              className={`font-display flex shrink-0 items-center justify-center rounded-full font-extrabold ${big ? "h-12 w-12" : "h-7 w-7 text-p-note"} ${
+                r.place === 1 ? "bg-turmeric text-[#1e1a17]" : "bg-tint-2 text-ink"
+              }`}
+            >
+              {r.place}
+            </span>
             <span className="flex shrink-0 -space-x-2">
               {r.avatars.slice(0, 5).map((a, i) => (
                 <Sticker key={i} id={a} size={big ? 48 : 30} />

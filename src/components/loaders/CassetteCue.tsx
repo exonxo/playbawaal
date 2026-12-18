@@ -5,7 +5,7 @@ import { getGameInfo } from "@/games/catalog";
 
 function CassetteArt() {
   return (
-    <div className="relative mx-auto mb-7 h-[155px] w-full max-w-sm rounded-soft border-[1.5px] border-ink bg-turmeric shadow-[3px_3px_0_0_#1e1a17]" aria-hidden>
+    <div className="relative mx-auto mb-7 h-[155px] w-full max-w-sm rounded-soft border-[1.5px] border-ink bg-turmeric shadow-card" aria-hidden>
       <div className="absolute inset-x-4 top-3.5 border-b border-ink pb-1 text-center text-[10px] font-bold tracking-[0.2em]">
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">MEHFIL MIX</span>
         <span className="absolute right-0 top-0 text-[8px] tracking-wider">SIDE A</span>

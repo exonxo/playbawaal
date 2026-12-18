@@ -9,7 +9,7 @@ import type { Identity } from "@/lib/usePlayerRoom";
 import { ProfileMenu } from "./ProfileMenu";
 import { Sticker } from "./paper/Paper";
 
-export const iconButtonClass = "press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint text-ink hover:bg-tint-2";
+export const iconButtonClass = "press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-ink shadow-lift-1 hover:bg-bg-2";
 
 export function MuteButton() {
   const [muted, setM] = useState(false);
@@ -86,7 +86,7 @@ export function RoomShell({
       className={fillViewport ? "flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden" : "min-h-dvh"}
       style={{ ["--me" as string]: playerColor(me?.avatar) }}
     >
-      <header className="sticky top-0 z-30 border-b-[1.5px] border-line bg-bg pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 border-b-[1.5px] border-line bg-bg pt-[env(safe-area-inset-top)] shadow-[0_6px_14px_-12px_rgb(var(--shadow-rgb)/0.5)]">
         <div className={`mx-auto flex ${shell} items-center justify-between gap-3 px-4 py-2`}>
           <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             {profileIdentity && onIdentityChange ? (
@@ -163,10 +163,10 @@ export function RoomShell({
       </div>
       {away && (
         <div className="rise-in fixed inset-x-0 bottom-0 z-40 flex justify-center p-4" role="status">
-          <div className="cut flex max-w-md items-center gap-3 rounded-cut bg-card px-4 py-3">
+          <div className="flex max-w-md items-center gap-3 rounded-soft border-[1.5px] border-edge bg-card px-4 py-3 shadow-lift-3">
             <WifiOff className="h-5 w-5 shrink-0 text-vermilion" />
             <div className="text-p-note">
-              <div className="text-p-body font-bold">Host ka wait kar rahe hain…</div>
+              <div className="text-p-body font-bold">Waiting for the host…</div>
               <div className="text-muted">The game continues when their phone is back.</div>
             </div>
           </div>

@@ -79,7 +79,7 @@ const toneStyle: Record<Tone, string> = {
   me: "bg-me text-ink",
 };
 
-/** Cut-paper button: hard shadow that the button "presses into" on tap. */
+/** Paper button, lit from above: soft shadow and a small lip that it sinks into on tap (shadow in CSS, see `.cut`). */
 export function PaperButton({
   tone = "turmeric",
   size = "md",
@@ -93,10 +93,10 @@ export function PaperButton({
     <motion.button
       {...rest}
       disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.96, x: 1, y: 1, boxShadow: "0px 0px 0 0 var(--ink)", transition: { duration: dur.pressDown, ease: ease.out } }}
+      whileTap={disabled ? undefined : { scale: 0.98, y: 2, transition: { duration: dur.pressDown, ease: ease.out } }}
       transition={{ duration: dur.pressUp, ease: ease.out }}
-      className={`cut font-display inline-flex items-center justify-center gap-2 rounded-cut font-bold ${toneStyle[tone]} ${sizes[size]} ${
-        disabled ? "cursor-not-allowed opacity-45" : ""
+      className={`cut font-display inline-flex items-center justify-center gap-2 rounded-[var(--radius-btn)] font-bold ${toneStyle[tone]} ${sizes[size]} ${
+        disabled ? "cursor-not-allowed opacity-50 saturate-[0.6]" : ""
       } ${className}`}
     >
       {children}
@@ -202,23 +202,24 @@ export function PaperSheet({ open, onClose, title, children, footer }: { open: b
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative flex max-h-[86dvh] w-full max-w-lg flex-col rounded-t-soft border-x-[1.5px] border-t-[1.5px] border-ink bg-bg outline-none"
+            className="relative flex max-h-[86dvh] w-full max-w-lg flex-col rounded-t-[28px] border-x-[1.5px] border-t-[1.5px] border-edge bg-bg shadow-[inset_0_1px_0_0_rgb(255_255_255/0.6),0_-10px_40px_-12px_rgb(var(--shadow-rgb)/0.45)] outline-none"
             initial={{ y: "100%" }}
             animate={{ y: 0, transition: spring.sheet }}
             exit={{ y: "100%", transition: { duration: dur.sheetClose, ease: ease.in } }}
           >
-            <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
-              <h2 id={titleId} className="font-display text-p-title font-extrabold">
+            <span aria-hidden className="mx-auto mt-2.5 block h-1.5 w-10 shrink-0 rounded-full bg-ink/15" />
+            <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-2.5">
+              <h2 id={titleId} className="font-display min-w-0 text-p-title font-extrabold text-balance">
                 {title}
               </h2>
-              <button onClick={onClose} aria-label="Close" className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-ink/10">
+              <button onClick={onClose} aria-label="Close" className="press -mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tint text-ink hover:bg-tint-2">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">{children}</div>
-            {footer && <div className="border-t-[1.5px] border-ink/15 bg-bg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">{children}</div>
+            {footer && <div className="border-t-[1.5px] border-line bg-bg px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
             {/* Paper continues below the screen edge, so no page shows through under iOS Safari's floating toolbar. */}
-            <div aria-hidden className="pointer-events-none absolute -inset-x-[1.5px] top-full h-[50vh] border-x-[1.5px] border-ink bg-bg" />
+            <div aria-hidden className="pointer-events-none absolute -inset-x-[1.5px] top-full h-[50vh] border-x-[1.5px] border-edge bg-bg" />
           </motion.div>
         </div>
       )}

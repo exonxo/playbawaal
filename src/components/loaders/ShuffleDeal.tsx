@@ -6,19 +6,19 @@ function PlayingCards() {
   return (
     <div className="relative mx-auto h-[151px] w-[240px] max-w-full" aria-hidden>
       <motion.div
-        className="loader-card-left absolute left-[34px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-bg-2 shadow-[2px_2px_0_0_#1e1a17] [animation:loader-shuffle-left_2.4s_ease-in-out_infinite]"
+        className="loader-card-left absolute left-[34px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[9px] border-[1.5px] border-ink bg-bg-2 shadow-lift-2 [animation:loader-shuffle-left_2.4s_ease-in-out_infinite]"
         aria-hidden
       >
         <span className="font-display text-[34px] font-extrabold">✦</span>
       </motion.div>
       <motion.div
-        className="loader-card-mid absolute left-[78px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-turmeric shadow-[2px_2px_0_0_#1e1a17] [animation:loader-shuffle-mid_2.4s_ease-in-out_infinite]"
+        className="loader-card-mid absolute left-[78px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[9px] border-[1.5px] border-ink bg-turmeric shadow-lift-2 [animation:loader-shuffle-mid_2.4s_ease-in-out_infinite]"
         aria-hidden
       >
         <span className="font-display text-[34px] font-extrabold">✦</span>
       </motion.div>
       <motion.div
-        className="loader-card-right absolute right-[34px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-vermilion text-paper shadow-[2px_2px_0_0_#1e1a17] [animation:loader-shuffle-right_2.4s_ease-in-out_infinite]"
+        className="loader-card-right absolute right-[34px] top-2.5 flex h-[114px] w-[84px] items-center justify-center rounded-[9px] border-[1.5px] border-ink bg-vermilion text-paper shadow-lift-2 [animation:loader-shuffle-right_2.4s_ease-in-out_infinite]"
         aria-hidden
       >
         <span className="font-display text-[34px] font-extrabold">?</span>
