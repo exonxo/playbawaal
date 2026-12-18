@@ -35,7 +35,7 @@ export function RoomCodeJump({ id = "hero-code", dark = false }: { id?: string; 
           maxLength={4}
           placeholder="ABCD"
           aria-describedby={`${id}-hint`}
-          className="bw-pop-sm min-h-12 w-full min-w-0 flex-1 rounded-xl bg-white px-4 font-bw-display text-3xl tracking-[0.35em] text-bw-ink placeholder:text-bw-ink/30"
+          className="bw-well min-h-12 w-full min-w-0 flex-1 rounded-2xl bg-white px-4 font-bw-display text-3xl tracking-[0.35em] text-bw-ink placeholder:text-bw-ink/30"
         />
         <button type="submit" disabled={!ready || busy} className={`${bwButtonClass("blue", "md")} shrink-0 disabled:cursor-not-allowed disabled:bg-[#c7d4ff] disabled:text-bw-ink/70`}>
           {busy ? "Joining…" : "Join party"}
