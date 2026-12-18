@@ -361,6 +361,17 @@ export function newGame(playerIds: string[], now: number): PunoState {
   };
 }
 
+/** A hand for someone who joins mid-game: 7 cards from the pile, and a seat at the end of the table. */
+export function addPlayer(s: PunoState, playerId: string): PunoState {
+  if (s.phase !== "playing" || playerId in s.hands) return s;
+  const { state, drawn } = drawFromDeck(s, 7);
+  return { ...state, seats: [...state.seats, { playerId }], hands: { ...state.hands, [playerId]: drawn } };
+}
+
+export function isPunoColor(v: unknown): v is PunoColor {
+  return typeof v === "string" && (COLORS as string[]).includes(v);
+}
+
 export function reducePlay(
   s: PunoState,
   playerId: string,
@@ -394,7 +405,8 @@ export function reduceJump(
   const hand = s.hands[playerId] ?? [];
   const card = hand.find((c) => c.id === cardId);
   if (!card || !cardsIdentical(card, s.top)) return s;
-  if (card.color === "wild" && !wildColor) return s;
+  // Wild cards can't jump in (the phone never offers it, see legalJumpIds).
+  if (card.color === "wild") return s;
   return playOntoDiscard(s, playerId, card, wildColor, now, nameOf, true);
 }
 
@@ -404,7 +416,8 @@ export function reduceDraw(s: PunoState, playerId: string, now: number, nameOf: 
   let next = closeEkBachaWindow(s);
   const n = next.stackTotal > 0 ? next.stackTotal : 1;
   const { state, drawn } = drawFromDeck(next, n);
-  next = { ...state, stackTotal: 0, drawnThisTurn: true };
+  // Picking up cards cancels an earlier "Ek Bacha": it has to be called again next time.
+  next = { ...state, stackTotal: 0, drawnThisTurn: true, ekBachaSaid: state.ekBachaSaid.filter((id) => id !== playerId) };
   const hand = [...(next.hands[playerId] ?? []), ...drawn];
   next = { ...next, hands: { ...next.hands, [playerId]: hand } };
   const name = nameOf(playerId);
@@ -421,9 +434,10 @@ export function reducePass(s: PunoState, playerId: string, now: number): PunoSta
 }
 
 export function reduceEkBacha(s: PunoState, playerId: string, now: number, nameOf: (id: string) => string): PunoState {
-  if (dealing(s, now)) return s;
+  if (s.phase !== "playing" || dealing(s, now)) return s;
   const hand = s.hands[playerId] ?? [];
-  if (hand.length > 2 && !s.ekBacha?.playerId) return s;
+  // Only with one card left, or two just before playing one.
+  if (hand.length === 0 || hand.length > 2) return s;
   if (s.ekBachaSaid.includes(playerId)) return s;
   const name = nameOf(playerId);
   return {
@@ -459,9 +473,14 @@ export function reduceTimeout(s: PunoState, now: number, nameOf: (id: string) =>
     const card = (s.hands[pid] ?? []).find((c) => c.id === played[0])!;
     let wild: PunoColor | null = null;
     if (card.color === "wild") wild = "haldi";
-    return { ...reducePlay(s, pid, card.id, wild, now, nameOf), note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto play`, at: now, playerId: pid } };
+    const next = reducePlay(s, pid, card.id, wild, now, nameOf);
+    // Nothing happened, or that card won the game: keep the state (and the "jeet gaye" note) as it is.
+    if (next === s || next.phase === "over") return next;
+    return { ...next, note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto play`, at: now, playerId: pid } };
   }
-  return { ...reduceDraw(s, pid, now, nameOf), note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto draw`, at: now, playerId: pid } };
+  const next = reduceDraw(s, pid, now, nameOf);
+  if (next === s) return s;
+  return { ...next, note: { kind: "timeout", text: `${nameOf(pid)} — time up, auto draw`, at: now, playerId: pid } };
 }
 
 export function privForPlayer(s: PunoState, playerId: string) {

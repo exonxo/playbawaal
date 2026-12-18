@@ -22,15 +22,19 @@ export interface GameResult {
 
 const TEAM_NAMES = ["Laddoo", "Jalebi"];
 
+/**
+ * The place of each score, in the order given: equal scores share a place and the next one skips
+ * ahead (9, 5, 5, 2 → 1, 2, 2, 4). In-game scoreboards use this too, so a tie reads the same on the
+ * game-over screen and on the lobby's results card.
+ */
+export function sharedPlaces(scores: readonly number[]): number[] {
+  return scores.map((n) => 1 + scores.filter((m) => m > n).length);
+}
+
 function rank(rows: Omit<ResultRow, "place">[]): ResultRow[] {
   const sorted = [...rows].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-  let place = 0;
-  let last: number | null = NaN;
-  return sorted.map((r, i) => {
-    if (r.score !== last) place = i + 1;
-    last = r.score;
-    return { ...r, place };
-  });
+  const places = sharedPlaces(sorted.map((r) => r.score ?? 0));
+  return sorted.map((r, i) => ({ ...r, place: places[i] }));
 }
 
 /**

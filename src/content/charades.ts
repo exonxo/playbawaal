@@ -28,7 +28,7 @@ export const CHARADES: Record<Level, string[]> = {
     "Do Bigha Zamin", "Kaagaz Ke Phool", "Satya", "Gangs of Wasseypur", "Kahaani", "Talvar", "Masaan",
     "Tumbbad", "Article 15", "Gully Boy", "Barfi", "Udaan", "Haider", "Piku", "Vicky Donor", "Rockstar",
     "Pather Panchali", "Charulata", "Nayakan", "Roja", "Bombay", "Thalapathi", "Enthiran", "Vikram",
-    "Premam", "Drishyam (Malayalam)", "Manichitrathazhu", "Sairat", "Natsamrat", "Chupke Chupke", "Lunchbox",
+    "Premam", "Drishyam (Malayalam)", "Manichitrathazhu", "Sairat", "Natsamrat", "Lunchbox",
     "Ship of Theseus", "Court", "Newton", "Swades", "Lakshya", "Black", "Devdas", "Paheli", "Shatranj Ke Khilari",
     "Ijaazat", "Khoobsurat", "Baton Baton Mein", "Arth", "Mirch Masala", "Ankur", "Sparsh",
   ],

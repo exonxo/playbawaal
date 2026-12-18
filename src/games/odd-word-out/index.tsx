@@ -77,7 +77,9 @@ const voteSecondsOf = (o: Options) => o.voteSeconds ?? DEFAULT_VOTE_SECONDS;
 function deal(options: Options, participants: string[], round: number, scores: Record<string, number>, used: string[]): State {
   const pool = pairsFor(options.level);
   const fresh = pool.filter((p) => !used.includes(p.a));
-  const pair = pick(fresh.length ? fresh : pool);
+  // All pairs used: start over, but not with the pair from the round that just ended.
+  const again = pool.filter((p) => p.a !== used[used.length - 1]);
+  const pair = pick(fresh.length ? fresh : again.length ? again : pool);
   // Randomly swap which word is the "majority" so players can't learn the pattern.
   const [majorityWord, imposterWord] = Math.random() < 0.5 ? [pair.a, pair.b] : [pair.b, pair.a];
   const next = { ...scores };

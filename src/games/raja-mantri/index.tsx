@@ -164,7 +164,7 @@ const rajaMantri: GameModule<State, Pub, Priv, Record<string, never>> = {
       if (s.phase !== "result" || !s.seats.includes(a.playerId)) return s;
       return deal(s.seats, s.round + 1, s.scores, now);
     }
-    if (a.type === "pick") return takeChit(s, a.playerId, Number(a.payload));
+    if (a.type === "pick") return typeof a.payload === "number" ? takeChit(s, a.playerId, a.payload) : s;
     if (a.type === "raja" && s.phase === "raja" && s.roles[a.playerId] === "raja") return { ...s, phase: "mantri" };
     if (a.type === "guess" && s.phase === "mantri" && s.roles[a.playerId] === "mantri") {
       const target = a.payload as string;

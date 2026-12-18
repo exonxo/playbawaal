@@ -9,7 +9,7 @@ import { HOST_ID, type ControllerProps, type GameModule, type Player } from "@/l
 import { Phone } from "./PaperPhone";
 import { TvScreen } from "./TvScreen";
 import { TopicPickerLobby } from "./TopicPicker";
-import { pick, shuffle } from "@/lib/util";
+import { pick } from "@/lib/util";
 
 export interface Options {
   topic: ChorTopicChoice;
@@ -82,7 +82,10 @@ function activeIds(players: Player[], fallback: string[]): string[] {
 function pickWords(topic: ChorTopic, used: string[]): { majorityWord: string; chorWord: string; usedMajorityWords: string[] } {
   const pool = [...topic.words];
   const fresh = pool.filter((w) => !used.includes(w));
-  const majorityWord = pick(fresh.length ? fresh : pool);
+  // All words used: start over, but not with the word from the round that just ended.
+  const last = used[used.length - 1];
+  const again = pool.filter((w) => w !== last);
+  const majorityWord = pick(fresh.length ? fresh : again.length ? again : pool);
   const others = pool.filter((w) => w !== majorityWord);
   const chorWord = pick(others.length ? others : pool.filter((w) => w !== majorityWord)) ?? majorityWord;
   return {
@@ -133,7 +136,7 @@ function tally(s: State): { counts: Record<string, number>; leader: string | nul
   return { counts, leader: tie ? null : leader };
 }
 
-function finish(s: State, reason: Reason, chorGuess: string | null = null): State {
+function finish(s: State, reason: Reason, chorGuess: string | null = null, agreed: string | null = null): State {
   let accused: string | null = null;
   let caught = false;
   let chorGuessCorrect = false;
@@ -147,7 +150,8 @@ function finish(s: State, reason: Reason, chorGuess: string | null = null): Stat
       others.forEach((id) => (scores[id] = (scores[id] ?? 0) + 1));
     }
   } else {
-    accused = tally(s).leader;
+    // An early close names the player most non-Chor players agreed on; the Chor's own vote can't turn that into a tie.
+    accused = agreed ?? tally(s).leader;
     caught = accused === s.chorId;
     if (caught) others.forEach((id) => (scores[id] = (scores[id] ?? 0) + 1));
     else scores[s.chorId] = (scores[s.chorId] ?? 0) + 2;
@@ -163,8 +167,18 @@ function checkMajority(s: State): State {
     if (voter === s.chorId) continue;
     counts[target] = (counts[target] ?? 0) + 1;
   }
-  const hit = Object.values(counts).some((n) => n > nonChor.length / 2);
-  return hit ? finish(s, "vote") : s;
+  const hit = Object.entries(counts).find(([, n]) => n > nonChor.length / 2);
+  return hit ? finish(s, "vote", null, hit[0]) : s;
+}
+
+/** The same order for the whole round: the grid must not jump around every time the room updates. */
+function roundOrder(words: string[], round: number): string[] {
+  const rank = (w: string) => {
+    let h = 2166136261 ^ round;
+    for (let i = 0; i < w.length; i++) h = Math.imul(h ^ w.charCodeAt(i), 16777619);
+    return h >>> 0;
+  };
+  return [...words].sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
 }
 
 const noop = () => {};
@@ -274,7 +288,7 @@ const chorKaun: GameModule<State, Pub, Priv, Options> = {
       if (target === a.playerId || !s.participants.includes(target) || s.votes[a.playerId] === target) return s;
       return checkMajority({ ...s, votes: { ...s.votes, [a.playerId]: target } });
     }
-    if (a.type === "guess" && a.playerId === s.chorId && typeof a.payload === "string") return finish(s, "guess", a.payload);
+    if (a.type === "guess" && a.playerId === s.chorId && typeof a.payload === "string") return finish(s, "guess", a.payload.slice(0, 80));
     return s;
   },
   tick(s, { now }) {
@@ -299,7 +313,7 @@ const chorKaun: GameModule<State, Pub, Priv, Options> = {
       topicId: s.topicId,
       topicLabel: roundTopic,
       topicSetting: s.options.topic,
-      wordChoices: shuffle(words),
+      wordChoices: roundOrder(words, s.round),
       scores: s.scores,
       reveal:
         s.phase === "reveal" && s.result
