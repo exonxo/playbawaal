@@ -358,7 +358,7 @@ function HostRoom({
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-p-note font-bold uppercase tracking-[0.18em] text-muted">Room code</div>
-            <div className="font-display text-p-title font-extrabold tracking-[0.2em]">{code}</div>
+            <div className="selectable font-display text-p-title font-extrabold tracking-[0.2em]">{code}</div>
           </div>
           <PaperButton onClick={share}>
             <Share2 className="h-4 w-4" /> Invite
@@ -370,7 +370,7 @@ function HostRoom({
       ) : (
         <>
           <div className="text-p-note font-bold uppercase tracking-[0.2em] text-turmeric-ink">You’re all invited</div>
-          <div className="mt-3 flex justify-center gap-2" aria-label={`Room code ${code.split("").join(" ")}`}>
+          <div className="selectable mt-3 flex justify-center gap-2" aria-label={`Room code ${code.split("").join(" ")}`}>
             {code.split("").map((ch, i) => (
               <span key={i} className="cut font-display flex h-16 w-14 items-center justify-center rounded-cut bg-turmeric text-[2.5rem] font-extrabold" style={{ transform: `rotate(${[-3, 2, -1.5, 2.5][i]}deg)` }}>
                 {ch}
@@ -596,7 +596,7 @@ function TvCard({ code, onCopy }: { code: string; onCopy: (link: string) => void
       <div className="min-w-0 flex-1">
         <div className="font-display text-p-body font-extrabold">Put it on the TV</div>
         <p className="text-p-note text-muted">
-          On the TV or laptop, open <span className="break-all font-bold text-ink">{shown}</span>
+          On the TV or laptop, open <span className="selectable break-all font-bold text-ink">{shown}</span>
         </p>
       </div>
       <PaperButton tone="paper" className="whitespace-nowrap" onClick={() => onCopy(link)}>
