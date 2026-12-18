@@ -1,4 +1,7 @@
+import * as React from "react";
 import type { ReactNode } from "react";
+// The art map below is JSX built when this file loads; plain scripts (tests) need React in scope for that.
+void React;
 
 /**
  * One small original drawing per game, for tiles, sheets and rules pages.
