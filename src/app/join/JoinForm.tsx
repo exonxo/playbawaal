@@ -51,12 +51,12 @@ export function JoinForm() {
 
   return (
     <main className="min-h-dvh">
-      <PartyPost open={busy} title="Getting your party ready." subtitle="Bas, sabko bulana baaki hai." />
+      <PartyPost open={busy} title="Getting your party ready." subtitle="Just rounding everyone up." />
       <div className="mx-auto flex w-full max-w-md flex-col px-4 py-4 sm:max-w-lg md:max-w-2xl lg:max-w-4xl lg:px-8 lg:py-8">
         <Logo />
         <form onSubmit={submit} className="mt-6 space-y-7" noValidate>
           <div>
-            <h1 className="text-p-show font-extrabold">Party join karo</h1>
+            <h1 className="text-p-show font-extrabold">Join the party</h1>
             <p className="mt-2 max-w-xl text-p-body text-muted">Ask the person who started the party for the 4-letter code.</p>
           </div>
 
@@ -126,9 +126,9 @@ export function JoinForm() {
             disabled={!me}
             loading={busy}
             busyLabel="Joining party…"
-            helper="Your seat is being saved. Ek second!"
+            helper="Saving your seat. Just a second!"
           >
-            Chalo, join karo
+            Join party
           </BusyPaperButton>
           </div>
         </form>
