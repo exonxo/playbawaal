@@ -21,7 +21,7 @@ function boardRows(view: Pub, players: Player[]) {
         p,
         score: view.scores[p.id] ?? 0,
         active: p.id === view.hotSeat && view.phase !== "over",
-        note: p.id === view.hotSeat && view.phase !== "over" ? "Hot seat par" : played ? `Level ${view.best[p.id] ?? 0}${bonus ? ` · +${bonus} audience` : ""}` : bonus ? `+${bonus} audience` : "Hot seat baaki",
+        note: p.id === view.hotSeat && view.phase !== "over" ? "In the hot seat" : played ? `Level ${view.best[p.id] ?? 0}${bonus ? ` · +${bonus} audience` : ""}` : bonus ? `+${bonus} audience` : "Hot seat to come",
       };
     });
 }
@@ -31,7 +31,7 @@ function Ladder({ view }: { view: Pub }) {
   const playing = view.phase === "question" || view.phase === "locked" || view.phase === "reveal";
   return (
     <section aria-label={`Level ${view.rung + 1} of ${LADDER}. Safe level ${SAFE}.`} className="cut flex min-h-0 flex-1 flex-col rounded-soft bg-card px-[2vh] py-[1.6vh]">
-      <TvLabel>Seedhi</TvLabel>
+      <TvLabel>Ladder</TvLabel>
       <ol className="mt-[1vh] flex min-h-0 flex-1 flex-col-reverse gap-[0.6vh]">
         {Array.from({ length: LADDER }, (_, i) => {
           const cleared = playing && (i < view.rung || (i === view.rung && view.phase === "reveal" && view.hotAnswer === view.answer));
@@ -67,7 +67,7 @@ function Option({ i, text, view }: { i: number; text: string; view: Pub }) {
     return (
       <div className="flex items-center gap-[1.6vh] rounded-cut border-[1.5px] border-dashed border-line px-[2vh] font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
         <ShapeIcon shape={look.shape} size={36} fill="transparent" stroke="var(--line)" />
-        50:50 ne hataya
+        Removed by 50:50
       </div>
     );
   }
@@ -94,7 +94,7 @@ function Option({ i, text, view }: { i: number; text: string; view: Pub }) {
             animate={{ scale: 1, opacity: 1, rotate: -8, transition: { duration: 0.24, ease: ease.out } }}
           >
             <span className="inline-block rounded-cut bg-paper">
-              <Stamp tone={right ? "leaf" : wrongPick ? "vermilion" : "ink"}>{right ? "Sahi" : wrongPick ? "Galat" : "Lock"}</Stamp>
+              <Stamp tone={right ? "leaf" : wrongPick ? "vermilion" : "ink"}>{right ? "Right" : wrongPick ? "Wrong" : "Lock"}</Stamp>
             </span>
           </motion.span>
         )}
@@ -109,10 +109,10 @@ function FamilyBars({ view }: { view: Pub }) {
   const total = shown.reduce((a, b) => a + b.c, 0);
   return (
     <section aria-label="Family vote" className="cut rounded-soft bg-card px-[2vh] py-[1.4vh]">
-      <TvLabel>Family ne kya kaha</TvLabel>
+      <TvLabel>What the family said</TvLabel>
       {total === 0 ? (
         <p className="mt-[0.6vh] font-semibold text-muted" style={{ fontSize: "clamp(0.9rem, 2vh, 1.3rem)" }}>
-          Abhi kisi ne vote nahi kiya.
+          No votes yet.
         </p>
       ) : (
         <ul className="mt-[1vh] grid gap-[0.8vh]">
@@ -152,12 +152,12 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
               .map((p) => ({
                 p,
                 score: view.scores[p.id] ?? 0,
-                sub: [view.played.includes(p.id) ? `Level ${view.best[p.id] ?? 0}` : "Hot seat nahi", view.bonus[p.id] ? `+${view.bonus[p.id]} audience` : ""].filter(Boolean).join(" · "),
+                sub: [view.played.includes(p.id) ? `Level ${view.best[p.id] ?? 0}` : "No hot seat", view.bonus[p.id] ? `+${view.bonus[p.id]} audience` : ""].filter(Boolean).join(" · "),
               }))}
-            headline={(w) => (w ? `${w.name} bane Champion!` : "Khel khatam!")}
+            headline={(w) => (w ? `${w.name} is the Champion!` : "Game over!")}
             accent={NAVY}
             accentInk={CREAM}
-            note="Points = hot seat ka level + audience bonus"
+            note="Points = hot-seat level + audience bonus"
           />
         }
       />
@@ -172,10 +172,10 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             <Armchair className="breathe shrink-0" style={{ width: "clamp(3rem, 9vh, 6.5rem)", height: "clamp(3rem, 9vh, 6.5rem)" }} strokeWidth={1.6} />
             <div>
               <div className="font-display font-extrabold leading-none" style={{ fontSize: "clamp(2.4rem, 8vh, 6rem)" }}>
-                Hot seat par kaun?
+                Who’s in the hot seat?
               </div>
               <p className="mt-[1vh] opacity-85" style={{ fontSize: "clamp(1rem, 2.6vh, 1.8rem)" }}>
-                Host chunenge. Baaki sab audience mein — har sahi jawab pe +1 bonus.
+                The host picks. Everyone else is the audience — +1 bonus for each right answer.
               </p>
             </div>
           </div>
@@ -184,7 +184,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             size={84}
             mark={(p) => (
               <span className="font-semibold text-muted" style={{ fontSize: "clamp(0.85rem, 2vh, 1.25rem)" }}>
-                {view.played.includes(p.id) ? `Level ${view.best[p.id] ?? 0} tak` : "abhi baaki"}
+                {view.played.includes(p.id) ? `Reached Level ${view.best[p.id] ?? 0}` : "yet to play"}
               </span>
             )}
           />
@@ -195,14 +195,14 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             <Sticker id={hot?.avatar} size={170} tilt={-4} />
           </motion.div>
           <div className="font-display font-extrabold leading-none" style={{ fontSize: "clamp(2.8rem, 9vh, 7rem)" }}>
-            {hot?.name ?? "Koi"} hot seat par!
+            {hot?.name ?? "Someone"} is in the hot seat!
           </div>
           <p className="font-semibold text-muted" style={{ fontSize: "clamp(1.1rem, 3vh, 2rem)" }}>
-            Level chun rahe hain — Kids, Family ya Grown-ups
+            Picking a level — Kids, Family or Grown-ups
           </p>
           {hot && !hot.connected && (
             <p className="font-semibold text-vermilion" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-              {hot.name} ka phone offline hai — thodi der mein skip hoga.
+              {hot.name}’s phone is offline — they’ll be skipped soon.
             </p>
           )}
         </div>
@@ -224,7 +224,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             {hot?.name ?? "Hot seat"}
           </div>
           <div className="font-semibold text-muted" style={{ fontSize: "clamp(0.9rem, 2.2vh, 1.4rem)" }}>
-            {view.level ? `${LEVEL_NAME[view.level]} sawaal` : ""} · Audience: {view.answered.length}/{audience} ne jawab diya
+            {view.level ? `${LEVEL_NAME[view.level]} questions` : ""} · Audience: {view.answered.length}/{audience} answered
           </div>
         </div>
         <div className="flex gap-[1vh]">
@@ -254,7 +254,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
         style={{ background: NAVY, color: CREAM }}
       >
         <div className="font-bold uppercase tracking-[0.2em] opacity-80" style={{ fontSize: "clamp(0.85rem, 2vh, 1.3rem)" }}>
-          Sawaal {view.rung + 1}
+          Question {view.rung + 1}
         </div>
         {q.news && (
           <div className="mt-[0.4vh] font-semibold opacity-80" style={{ fontSize: "clamp(0.8rem, 1.8vh, 1.15rem)" }}>
@@ -275,17 +275,17 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   );
   const statusText =
     view.phase === "locked"
-      ? `${hot?.name ?? "Hot seat"} ne jawab lock kar diya… dil thaam ke baitho!`
+      ? `${hot?.name ?? "Hot seat"} locked an answer… hold your breath!`
       : view.phase === "reveal"
         ? view.timedOut
           ? "Time up!"
           : view.hotAnswer === view.answer
             ? "Sahi jawab!"
-            : "Galat jawab"
+            : "Wrong answer"
         : null;
   const rail = (
     <>
-      {view.phase === "question" && <TvTimer now={now} deadline={view.deadline} pausedLeft={view.pausedLeft} totalSeconds={view.seconds} label="Jawab do" color={NAVY} />}
+      {view.phase === "question" && <TvTimer now={now} deadline={view.deadline} pausedLeft={view.pausedLeft} totalSeconds={view.seconds} label="Answer" color={NAVY} />}
       {statusText && (
         <motion.div
           key={statusText}
@@ -308,9 +308,9 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
 function ResultStage({ view, players }: { view: Pub; players: Player[] }) {
   const r = view.result!;
   const who = players.find((p) => p.id === r.playerId);
-  const title = r.how === "champion" ? `${who?.name ?? "Koi"} Champion!` : r.how === "quit" ? `${who?.name ?? "Koi"} Level ${r.won} pe ruke` : `${who?.name ?? "Koi"} Level ${r.won} tak`;
+  const title = r.how === "champion" ? `${who?.name ?? "Someone"} is Champion!` : r.how === "quit" ? `${who?.name ?? "Someone"} stopped at Level ${r.won}` : `${who?.name ?? "Someone"} reached Level ${r.won}`;
   const line =
-    r.how === "champion" ? "Saare 10 level paar! Kamaal kar diya." : r.how === "quit" ? "Samajhdari se khel chhoda." : r.won ? `Galat jawab, par safe level ${SAFE} ne bacha liya.` : "Galat jawab. Agli baar pakka!";
+    r.how === "champion" ? "All 10 levels cleared! Amazing." : r.how === "quit" ? "Smart move to walk away." : r.won ? `Wrong answer, but safe level ${SAFE} saved them.` : "Wrong answer. Next time for sure!";
   return (
     <div className="flex h-full flex-col items-center justify-center gap-[2.4vh] text-center">
       <motion.div className="mb-[1vh]" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1, transition: spring.settle }}>
@@ -323,7 +323,7 @@ function ResultStage({ view, players }: { view: Pub; players: Player[] }) {
         {line}
       </p>
       <motion.div initial={{ scale: 1.8, opacity: 0, rotate: -16 }} animate={{ scale: 1.4, opacity: 1, rotate: -6, transition: { delay: 0.35, duration: 0.24, ease: ease.out } }}>
-        <Stamp tone={r.how === "champion" ? "leaf" : r.how === "quit" ? "ink" : "vermilion"}>{r.how === "champion" ? "Champion" : r.how === "quit" ? "Ruk gaye" : "Out"}</Stamp>
+        <Stamp tone={r.how === "champion" ? "leaf" : r.how === "quit" ? "ink" : "vermilion"}>{r.how === "champion" ? "Champion" : r.how === "quit" ? "Stopped" : "Out"}</Stamp>
       </motion.div>
       <motion.p
         initial={{ opacity: 0 }}
@@ -331,7 +331,7 @@ function ResultStage({ view, players }: { view: Pub; players: Player[] }) {
         className="mt-[2vh] font-semibold text-muted"
         style={{ fontSize: "clamp(0.95rem, 2.3vh, 1.5rem)" }}
       >
-        Host agla hot seat chunenge…
+        The host will pick the next hot seat…
       </motion.p>
     </div>
   );

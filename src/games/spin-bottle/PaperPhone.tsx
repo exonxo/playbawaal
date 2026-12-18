@@ -53,12 +53,12 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         {o && (
           <div className="flex justify-center">
             <Stamp tone={o.result === "done" ? "leaf" : "ink"} className="max-w-full !whitespace-normal !text-p-lead">
-              {nameOf(players, o.target)}: {o.result === "done" ? (o.kind === "dare" ? "Himmat dikhayi! ✅" : "Sach bola! ✅") : "Pass 🙅 — koi baat nahi"}
+              {nameOf(players, o.target)}: {o.result === "done" ? (o.kind === "dare" ? "Dare done! ✅" : "Truth told! ✅") : "Passed 🙅 — no worries"}
             </Stamp>
           </div>
         )}
         {onlineCount < 2 ? (
-          <p className="text-p-body text-muted">Kam se kam 2 log chahiye. Doston ko room code bhejo!</p>
+          <p className="text-p-body text-muted">Need at least 2 players. Send friends the room code!</p>
         ) : canSpin ? (
           <PaperButton
             size="lg"
@@ -70,19 +70,19 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
               else send("spin");
             }}
           >
-            <RotateCw className="h-5 w-5" strokeWidth={2.4} /> Bottle ghumao!
+            <RotateCw className="h-5 w-5" strokeWidth={2.4} /> Spin the bottle!
           </PaperButton>
         ) : (
-          <p className="font-display text-p-lead font-extrabold">{nameOf(players, view.holder)} bottle ghumayenge…</p>
+          <p className="font-display text-p-lead font-extrabold">{nameOf(players, view.holder)} will spin the bottle…</p>
         )}
       </div>
     );
   } else if (view.phase === "spinning") {
-    stage = <p className="text-center font-display text-p-lead font-extrabold">Ghoom rahi hai… 🍾</p>;
+    stage = <p className="text-center font-display text-p-lead font-extrabold">Spinning… 🍾</p>;
   } else if (view.phase === "choose") {
     stage = isTarget ? (
       <div className="space-y-3">
-        <h2 className="text-center font-display text-p-show font-extrabold">Bottle aap pe ruki! 😈</h2>
+        <h2 className="text-center font-display text-p-show font-extrabold">It stopped at you! 😈</h2>
         <div className="grid grid-cols-2 gap-3">
           {(["truth", "dare"] as const).map((k) => (
             <motion.button
@@ -103,28 +103,28 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         </div>
       </div>
     ) : (
-      <p className="text-center font-display text-p-lead font-extrabold">{targetName} soch rahe hain: Sach ya Himmat?</p>
+      <p className="text-center font-display text-p-lead font-extrabold">{targetName} is choosing: Sach ya Himmat?</p>
     );
   } else {
     stage = (
       <div className="space-y-3">
-        <p className="text-center text-p-body font-semibold">{isTarget ? "Aapka card:" : `${targetName} ka card:`}</p>
+        <p className="text-center text-p-body font-semibold">{isTarget ? "Your card:" : `${targetName}’s card:`}</p>
         <PromptCard view={view} players={players} />
         {isTarget ? (
           // Pinned to the bottom on small phones, so the buttons are never below the fold.
           <div className="sticky bottom-0 z-20 -mx-4 space-y-2 border-t-[1.5px] border-ink/15 bg-bg px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
             <PaperButton size="lg" tone="ink" className="w-full" onClick={() => { mine("ding", 30); send("done"); }}>
-              <Check className="h-5 w-5" strokeWidth={2.6} /> Ho gaya!
+              <Check className="h-5 w-5" strokeWidth={2.6} /> Done!
             </PaperButton>
             <div className="grid grid-cols-2 gap-2">
               <PaperButton tone="paper" onClick={() => { mine("rustle", 12); send("flip"); }}>
-                <FlipHorizontal2 className="h-4 w-4" /> Palat do
+                <FlipHorizontal2 className="h-4 w-4" /> Flip it
               </PaperButton>
               <PaperButton tone="paper" onClick={() => send("pass")}>
                 <Hand className="h-4 w-4" /> Pass
               </PaperButton>
             </div>
-            <p className="text-center text-p-note text-muted">“Palat do” shows the other side of the card. Pass is always free — no points, no judging.</p>
+            <p className="text-center text-p-note text-muted">“Flip it” shows the other side of the card. Pass is always free — no points, no judging.</p>
           </div>
         ) : (
           <ReactRow onReact={(e) => send("react", e)} />
@@ -155,7 +155,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         {targetGone && (
           <div role="status" className="flex items-start gap-2 rounded-cut border-[1.5px] border-vermilion/60 bg-paper px-3 py-2.5 text-p-body font-semibold text-vermilion">
             <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{targetName} ka phone offline hai. {isHost ? "Neeche se bottle wapas lo." : "Host bottle wapas le sakte hain."}</span>
+            <span>{targetName}’s phone is offline. {isHost ? "Take the bottle back below." : "The host can take the bottle back."}</span>
           </div>
         )}
 
@@ -184,22 +184,22 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
         {isHost && (view.phase === "choose" || view.phase === "card") && (
           <section aria-label="Host controls" className="space-y-2 border-t-[1.5px] border-dashed border-ink/25 pt-4">
-            <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host ke controls{targetGone ? ` · ${targetName} ki taraf se` : ""}</div>
+            <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host controls{targetGone ? ` · for ${targetName}` : ""}</div>
             {view.phase === "choose" && !isTarget && targetGone && (
               <div className="grid grid-cols-2 gap-2">
-                <PaperButton tone="paper" onClick={() => hostAct("pick", "truth")}>Sach chuno</PaperButton>
-                <PaperButton tone="paper" onClick={() => hostAct("pick", "dare")}>Himmat chuno</PaperButton>
+                <PaperButton tone="paper" onClick={() => hostAct("pick", "truth")}>Pick Sach</PaperButton>
+                <PaperButton tone="paper" onClick={() => hostAct("pick", "dare")}>Pick Himmat</PaperButton>
               </div>
             )}
             {view.phase === "card" && !isTarget && targetGone && (
               <div className="grid grid-cols-3 gap-2">
-                <PaperButton tone="paper" onClick={() => hostAct("done")}>Ho gaya</PaperButton>
-                <PaperButton tone="paper" onClick={() => hostAct("flip")}>Palat do</PaperButton>
+                <PaperButton tone="paper" onClick={() => hostAct("done")}>Done</PaperButton>
+                <PaperButton tone="paper" onClick={() => hostAct("flip")}>Flip it</PaperButton>
                 <PaperButton tone="paper" onClick={() => hostAct("pass")}>Pass</PaperButton>
               </div>
             )}
             <PaperButton tone="paper" className="w-full" onClick={() => hostAct("skip")}>
-              <SkipForward className="h-4 w-4" /> Bottle wapas lo (no result)
+              <SkipForward className="h-4 w-4" /> Take the bottle back (no result)
             </PaperButton>
           </section>
         )}

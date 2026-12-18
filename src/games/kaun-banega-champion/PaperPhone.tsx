@@ -26,9 +26,9 @@ export const OPTION_LOOK: { color: string; on: string; shape: Shape; name: strin
 ];
 
 const LEVELS: { id: Level; name: string; hint: string; Icon: typeof Baby }[] = [
-  { id: "kids", name: "Kids", hint: "Aasaan sawaal · 7–10 saal", Icon: Baby },
-  { id: "family", name: "Family", hint: "Sabke liye · thode tricky", Icon: Users },
-  { id: "adults", name: "Grown-ups", hint: "Mushkil · GK champions", Icon: Brain },
+  { id: "kids", name: "Kids", hint: "Easy questions · ages 7–10", Icon: Baby },
+  { id: "family", name: "Family", hint: "For everyone · a bit tricky", Icon: Users },
+  { id: "adults", name: "Grown-ups", hint: "Hard · for GK champions", Icon: Brain },
 ];
 
 export const LEVEL_NAME: Record<Level, string> = { kids: "Kids", family: "Family", adults: "Grown-ups" };
@@ -122,7 +122,7 @@ function Coupon({ label, hint, used, onUse, Icon }: { label: string; hint: strin
         <span className={`font-display block text-p-body font-extrabold leading-tight ${used ? "line-through decoration-2" : ""}`}>{label}</span>
         <span className="flex items-center gap-1 truncate text-p-note">
           {used && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />}
-          {used ? "Ho gaya" : hint}
+          {used ? "Used" : hint}
         </span>
       </span>
     </button>
@@ -155,7 +155,7 @@ function QuestionCard({ view, now }: { view: Pub; now: number }) {
     >
       <div className="flex items-center justify-between text-p-note font-bold uppercase tracking-[0.16em] opacity-80">
         <span>
-          Sawaal {view.rung + 1}
+          Question {view.rung + 1}
           {view.level && ` · ${LEVEL_NAME[view.level]}`}
         </span>
         {answering && (
@@ -163,7 +163,7 @@ function QuestionCard({ view, now }: { view: Pub; now: number }) {
             aria-hidden
             className={`rounded-full border-[1.5px] px-2.5 py-0.5 normal-case tabular-nums tracking-normal ${!paused && secs <= 5 ? "border-paper bg-vermilion text-paper opacity-100" : "border-paper/60"}`}
           >
-            {paused ? "Ruka" : `${secs}s`}
+            {paused ? "Paused" : `${secs}s`}
           </span>
         )}
       </div>
@@ -199,7 +199,7 @@ function Option({
     return (
       <div className="flex min-h-14 items-center gap-3 rounded-cut border-[1.5px] border-dashed border-line px-3 text-p-note font-semibold text-muted" aria-label={`${look.name}: removed by 50:50`}>
         <ShapeIcon shape={look.shape} fill="transparent" stroke="var(--line)" />
-        50:50 ne hataya
+        Removed by 50:50
       </div>
     );
   }
@@ -229,7 +229,7 @@ function Option({
           animate={{ scale: 0.62, opacity: 1, rotate: -10, transition: { duration: 0.22, ease: ease.out } }}
         >
           <span className="inline-block rounded-cut bg-paper">
-            <Stamp tone={isRight ? "leaf" : isWrongPick ? "vermilion" : "ink"}>{isRight ? "Sahi" : isWrongPick ? "Galat" : "Lock"}</Stamp>
+            <Stamp tone={isRight ? "leaf" : isWrongPick ? "vermilion" : "ink"}>{isRight ? "Right" : isWrongPick ? "Wrong" : "Lock"}</Stamp>
           </span>
         </motion.span>
       )}
@@ -243,8 +243,8 @@ function FamilyBars({ counts, removed }: { counts: number[]; removed: number[] }
   const total = shown.reduce((a, b) => a + b.c, 0);
   return (
     <section aria-label="Ask the Family results" className="cut rounded-cut bg-card p-3">
-      <div className="font-display text-p-body font-extrabold">Family ne kya kaha</div>
-      {total === 0 && <p className="mt-1 text-p-note text-muted">Abhi kisi ne vote nahi kiya. Audience jaise jaise jawab dega, yahan bars dikhenge.</p>}
+      <div className="font-display text-p-body font-extrabold">What the family said</div>
+      {total === 0 && <p className="mt-1 text-p-note text-muted">No votes yet. Bars appear here as the audience answers.</p>}
       <ul className={`mt-2 space-y-1.5 ${total === 0 ? "hidden" : ""}`}>
         {shown.map(({ c, i }) => {
           const pct = total ? Math.round((c / total) * 100) : 0;
@@ -292,7 +292,7 @@ function Standings({ view, players, me }: { view: Pub; players: Player[]; me: Pl
                 {p.name} {p.id === me.id && <span className="text-p-note font-semibold text-muted">you</span>}
               </span>
               <span className="block text-p-note text-muted">
-                {played ? `Hot seat: Level ${best}` : view.phase === "final" ? "Hot seat nahi liya" : "Hot seat baaki hai"}
+                {played ? `Hot seat: Level ${best}` : view.phase === "final" ? "Didn’t take the hot seat" : "Hot seat still to come"}
                 {bonus > 0 && ` · +${bonus} audience`}
               </span>
             </span>
@@ -311,7 +311,7 @@ function Standings({ view, players, me }: { view: Pub; players: Player[]; me: Pl
 function HostBar({ children }: { children: React.ReactNode }) {
   return (
     <section aria-label="Host controls" className="mt-6 border-t-[1.5px] border-dashed border-ink/40 pt-4">
-      <h3 className="mb-2 text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host ke controls</h3>
+      <h3 className="mb-2 text-p-note font-bold uppercase tracking-[0.16em] text-muted">Host controls</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
@@ -326,8 +326,8 @@ function PickStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
   if (isHost) {
     return (
       <div>
-        <h1 className="text-p-show font-extrabold leading-none">Hot seat par kaun?</h1>
-        <p className="mt-2 text-p-body text-muted">Tap a player. Baaki sab audience mein chupke se khelenge aur bonus kamayenge.</p>
+        <h1 className="text-p-show font-extrabold leading-none">Who’s in the hot seat?</h1>
+        <p className="mt-2 text-p-body text-muted">Tap a player. Everyone else plays along quietly from the audience for bonus points.</p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {online.map((p, i) => {
             const played = view.played.includes(p.id);
@@ -344,7 +344,7 @@ function PickStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
               >
                 <Sticker id={p.avatar} size={60} />
                 <span className="font-display w-full truncate text-p-lead font-extrabold">{p.id === me.id ? `${p.name} (you)` : p.name}</span>
-                <span className="text-p-note font-semibold text-muted">{played ? `Pehle: Level ${view.best[p.id] ?? 0}` : "Abhi tak nahi khela"}</span>
+                <span className="text-p-note font-semibold text-muted">{played ? `Before: Level ${view.best[p.id] ?? 0}` : "Hasn’t played yet"}</span>
               </motion.button>
             );
           })}
@@ -353,7 +353,7 @@ function PickStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
         {view.played.length > 0 && (
           <HostBar>
             <PaperButton tone="paper" onClick={() => hostAct("final")}>
-              <Flag className="h-4 w-4" /> Khel khatam — result dikhao
+              <Flag className="h-4 w-4" /> End game — show result
             </PaperButton>
           </HostBar>
         )}
@@ -365,8 +365,8 @@ function PickStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
       <div className="cut flex items-center gap-4 rounded-soft p-4" style={{ background: NAVY, color: CREAM }}>
         <Armchair className="breathe h-12 w-12 shrink-0" strokeWidth={1.8} />
         <div>
-          <h1 className="font-display text-p-title font-extrabold leading-tight">Host hot seat chun rahe hain…</h1>
-          <p className="mt-1 text-p-body opacity-85">Aapka naam bhi aa sakta hai! Taiyaar raho.</p>
+          <h1 className="font-display text-p-title font-extrabold leading-tight">The host is picking the hot seat…</h1>
+          <p className="mt-1 text-p-body opacity-85">It could be you! Stay ready.</p>
         </div>
       </div>
       <Standings view={view} players={players} me={me} />
@@ -389,11 +389,11 @@ function LevelStage({ view, players, me, send, isHost, hostAct }: PhoneProps<Pub
           >
             <Armchair className="h-12 w-12 shrink-0" strokeWidth={1.8} />
             <div>
-              <h1 className="font-display text-p-title font-extrabold leading-tight">Aap hot seat par ho!</h1>
-              <p className="mt-0.5 text-p-body opacity-85">Sab aapko dekh rahe hain. Shabash!</p>
+              <h1 className="font-display text-p-title font-extrabold leading-tight">You’re in the hot seat!</h1>
+              <p className="mt-0.5 text-p-body opacity-85">All eyes on you. Good luck!</p>
             </div>
           </motion.div>
-          <p className="mt-5 text-p-lead">Apna level chuno. Saare sawaal isi level ke honge.</p>
+          <p className="mt-5 text-p-lead">Pick your level. All your questions will be at this level.</p>
           <div className="mt-5 space-y-3">
             {LEVELS.map(({ id, name, hint, Icon }, i) => (
               <motion.button
@@ -421,14 +421,14 @@ function LevelStage({ view, players, me, send, isHost, hostAct }: PhoneProps<Pub
           <span className="breathe mt-4 inline-block">
             <Sticker id={hot?.avatar} size={88} tilt={-5} />
           </span>
-          <h1 className="mt-4 text-p-title font-extrabold">{hot?.name ?? "Koi"} hot seat par hai!</h1>
-          <p className="mt-1 text-p-body text-muted">Level chun rahe hain… Aap audience ho: har sahi jawab pe +1 bonus.</p>
-          {hot && !hot.connected && <p className="mt-3 text-p-note font-semibold text-vermilion">{hot.name} ka phone disconnected hai. Thodi der mein skip ho jayega.</p>}
+          <h1 className="mt-4 text-p-title font-extrabold">{hot?.name ?? "Someone"} is in the hot seat!</h1>
+          <p className="mt-1 text-p-body text-muted">Picking a level… You’re in the audience: +1 bonus for each right answer.</p>
+          {hot && !hot.connected && <p className="mt-3 text-p-note font-semibold text-vermilion">{hot.name}’s phone is disconnected. They’ll be skipped soon.</p>}
         </div>
       )}
       {isHost && (
         <HostBar>
-          <div className="text-p-note text-muted">Galat insaan? Kisi aur ko bithao:</div>
+          <div className="text-p-note text-muted">Wrong person? Seat someone else:</div>
           <div className="flex flex-wrap gap-2">
             {players
               .filter((p) => p.connected && p.id !== view.hotSeat)
@@ -450,13 +450,13 @@ function SkipButton({ hostAct, name }: { hostAct: PhoneProps<Pub, Priv>["hostAct
   return (
     <>
       <PaperButton tone="paper" onClick={() => setOpen(true)}>
-        <SkipForward className="h-4 w-4" /> Hot seat skip karo
+        <SkipForward className="h-4 w-4" /> Skip hot seat
       </PaperButton>
-      <PaperSheet open={open} onClose={() => setOpen(false)} title={`${name ?? "Is player"} ko skip karein?`}>
-        <p className="text-p-body text-muted">Unka score wahi rahega. Aap agla hot seat chun sakte ho.</p>
+      <PaperSheet open={open} onClose={() => setOpen(false)} title={`Skip ${name ?? "this player"}?`}>
+        <p className="text-p-body text-muted">Their score stays the same. You can pick the next hot seat.</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <PaperButton tone="paper" size="lg" onClick={() => setOpen(false)}>
-            Rehne do
+            Cancel
           </PaperButton>
           <PaperButton
             tone="vermilion"
@@ -497,7 +497,7 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
       <div className="flex items-center gap-3">
         <Sticker id={hot?.avatar} size={40} />
         <div className="min-w-0 flex-1">
-          <div className="font-display truncate text-p-body font-extrabold leading-tight">{isHot ? "Aap hot seat par ho" : `${hot?.name ?? "Koi"} hot seat par`}</div>
+          <div className="font-display truncate text-p-body font-extrabold leading-tight">{isHot ? "You’re in the hot seat" : `${hot?.name ?? "Someone"} in the hot seat`}</div>
           <div className="text-p-note text-muted">
             Level {view.rung + 1} of {LADDER} · safe at {SAFE}
           </div>
@@ -536,47 +536,47 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
       <div aria-live="polite" className="mt-4 min-h-6 text-center">
         {view.phase === "question" &&
           (isHot ? (
-            <p className="text-p-body text-muted">Soch ke tap karo — tap karte hi jawab lock ho jayega.</p>
+            <p className="text-p-body text-muted">Think before you tap — your answer locks right away.</p>
           ) : mine === null ? (
-            <p className="text-p-body text-muted">Chupke se jawab do: sahi hua toh +1 bonus.</p>
+            <p className="text-p-body text-muted">Answer quietly: +1 bonus if you’re right.</p>
           ) : (
-            <p className="text-p-body font-semibold">Aapka jawab lock. {hot?.name ?? "Hot seat"} abhi soch rahe hain…</p>
+            <p className="text-p-body font-semibold">Your answer is locked. {hot?.name ?? "Hot seat"} is still thinking…</p>
           ))}
         {view.phase === "locked" && (
-          <p className="text-p-body font-semibold">{isHot ? "Lock ho gaya! Host jawab kholega." : `${hot?.name ?? "Hot seat"} ne jawab lock kar diya. Dil thaam ke baitho…`}</p>
+          <p className="text-p-body font-semibold">{isHot ? "Locked! The host will reveal it." : `${hot?.name ?? "Hot seat"} locked an answer. Hold your breath…`}</p>
         )}
         {view.phase === "reveal" && (
           <>
-            {!isHot && <p className="mb-1 text-p-note font-bold uppercase tracking-[0.14em] text-muted">{hot?.name ?? "Hot seat"} ka jawab</p>}
+            {!isHot && <p className="mb-1 text-p-note font-bold uppercase tracking-[0.14em] text-muted">{hot?.name ?? "Hot seat"}’s answer</p>}
             <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1, transition: spring.settle }} className="inline-block">
               <VerdictSlip tone={view.timedOut ? "ink" : right ? "leaf" : "vermilion"} seed={view.rung + 3} tilt={-3}>
-                {view.timedOut ? "Time khatam!" : right ? (lastRung ? "Champion!" : "Sahi jawab!") : "Galat jawab"}
+                {view.timedOut ? "Time’s up!" : right ? (lastRung ? "Champion!" : "Sahi jawab!") : "Wrong answer"}
               </VerdictSlip>
             </motion.div>
           </>
         )}
         {view.phase === "reveal" && !isHot && (
           <p className="mt-3 text-p-body font-semibold">
-            {mine === null ? "Aapne is baar audience jawab nahi diya." : mine === revealed ? "Aur aapka audience jawab bhi sahi: +1 bonus!" : "Aapka audience jawab galat tha. Agla sawaal!"}
+            {mine === null ? "You didn’t answer from the audience this time." : mine === revealed ? "Your audience answer was right too: +1 bonus!" : "Your audience answer was wrong. Next question!"}
           </p>
         )}
         {view.phase === "reveal" && !right && (
-          <p className="mt-2 text-p-body text-muted">{view.rung >= SAFE ? `Safe level ne bacha liya: Level ${SAFE} pakka.` : "Safe level tak nahi pahunche, is baar Level 0."}</p>
+          <p className="mt-2 text-p-body text-muted">{view.rung >= SAFE ? `Saved by the safe level: Level ${SAFE} is yours.` : "Didn’t reach the safe level, so Level 0 this time."}</p>
         )}
       </div>
 
       {/* Lifelines */}
       {view.phase !== "reveal" && (
         <div className="mt-5 grid grid-cols-2 gap-2.5">
-          <Coupon label="50:50" hint="Do galat hatao" used={view.lifelines.fifty} Icon={Flag} onUse={isHot && answering ? () => send("fifty") : undefined} />
-          <Coupon label="Family vote" hint="Audience se poocho" used={view.lifelines.family} Icon={Users} onUse={isHot && answering ? () => send("family") : undefined} />
+          <Coupon label="50:50" hint="Remove two wrong" used={view.lifelines.fifty} Icon={Flag} onUse={isHot && answering ? () => send("fifty") : undefined} />
+          <Coupon label="Family vote" hint="Ask the audience" used={view.lifelines.family} Icon={Users} onUse={isHot && answering ? () => send("family") : undefined} />
         </div>
       )}
       {view.family && <div className="mt-4">{<FamilyBars counts={view.family} removed={view.removed} />}</div>}
 
       {isHot && answering && (
         <button type="button" onClick={() => setQuitOpen(true)} className="press mx-auto mt-5 flex min-h-11 items-center gap-2 text-p-body font-semibold underline decoration-line decoration-2 underline-offset-4">
-          Yahin ruk jao, Level {view.rung} le jao
+          Stop here and keep Level {view.rung}
         </button>
       )}
 
@@ -584,44 +584,44 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
         <HostBar>
           {view.phase === "locked" && (
             <PaperButton size="lg" onClick={() => hostAct("reveal")}>
-              <Check className="h-5 w-5" /> Jawab kholo
+              <Check className="h-5 w-5" /> Reveal answer
             </PaperButton>
           )}
           {view.phase === "reveal" && right && !lastRung && (
             <PaperButton size="lg" onClick={() => hostAct("next")}>
-              <SkipForward className="h-5 w-5" /> Agla sawaal
+              <SkipForward className="h-5 w-5" /> Next question
             </PaperButton>
           )}
           {view.phase === "reveal" && (!right || lastRung) && (
             <PaperButton size="lg" onClick={() => hostAct("finish")}>
-              <Trophy className="h-5 w-5" /> Result dekho
+              <Trophy className="h-5 w-5" /> See result
             </PaperButton>
           )}
           {view.phase === "question" && (
             <PaperButton tone="paper" onClick={() => hostAct("pause")}>
               {view.pausedLeft !== null ? (
                 <>
-                  <Play className="h-4 w-4" /> Timer chalu karo
+                  <Play className="h-4 w-4" /> Resume timer
                 </>
               ) : (
                 <>
-                  <Pause className="h-4 w-4" /> Timer roko
+                  <Pause className="h-4 w-4" /> Pause timer
                 </>
               )}
             </PaperButton>
           )}
           {view.phase !== "reveal" && <SkipButton hostAct={hostAct} name={hot?.name} />}
-          {hot && !hot.connected && <p className="text-p-note font-semibold text-vermilion">{hot.name} ka phone disconnected hai. 10 second mein apne aap skip hoga.</p>}
+          {hot && !hot.connected && <p className="text-p-note font-semibold text-vermilion">{hot.name}’s phone is disconnected. Auto-skip in 10 seconds.</p>}
         </HostBar>
       )}
 
-      <PaperSheet open={quitOpen} onClose={() => setQuitOpen(false)} title="Khel chhodna hai?">
+      <PaperSheet open={quitOpen} onClose={() => setQuitOpen(false)} title="Quit the game?">
         <p className="text-p-body">
-          Aap <b>Level {view.rung}</b> ke saath nikal jaoge. Agar aage galat hua toh {view.rung >= SAFE ? `Level ${SAFE}` : "Level 0"} hi milega.
+          You’ll leave with <b>Level {view.rung}</b>. If you go on and get one wrong, you’ll only get {view.rung >= SAFE ? `Level ${SAFE}` : "Level 0"}.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <PaperButton tone="paper" size="lg" onClick={() => setQuitOpen(false)}>
-            Khelte hain
+            Keep playing
           </PaperButton>
           <PaperButton
             tone="vermilion"
@@ -631,7 +631,7 @@ function PlayStage({ view, priv, players, me, send, now, isHost, hostAct }: Phon
               setQuitOpen(false);
             }}
           >
-            Ruk jao
+            Stop here
           </PaperButton>
         </div>
       </PaperSheet>
@@ -647,18 +647,18 @@ function OverStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
   const allPlayed = everyone.length > 0 && everyone.every((p) => view.played.includes(p.id));
   const title =
     r.how === "champion"
-      ? `${mine ? "Aap" : who?.name ?? "Koi"} Champion!`
+      ? mine ? "You’re the Champion!" : `${who?.name ?? "Someone"} is Champion!`
       : r.how === "quit"
-        ? `${mine ? "Aap" : who?.name ?? "Koi"} Level ${r.won} pe ruke`
-        : `${mine ? "Aap" : who?.name ?? "Koi"} Level ${r.won} tak`;
+        ? `${mine ? "You" : who?.name ?? "Someone"} stopped at Level ${r.won}`
+        : `${mine ? "You" : who?.name ?? "Someone"} reached Level ${r.won}`;
   const line =
     r.how === "champion"
-      ? "Saare 10 level paar! Kamaal kar diya."
+      ? "All 10 levels cleared! Amazing."
       : r.how === "quit"
-        ? "Samajhdari se khel chhoda."
+        ? "Smart move to walk away."
         : r.won
-          ? `Galat jawab, par safe level ${SAFE} ne bacha liya.`
-          : "Galat jawab. Agli baar pakka!";
+          ? `Wrong answer, but safe level ${SAFE} saved you.`
+          : "Wrong answer. Next time for sure!";
   return (
     <div>
       <div className="flex flex-col items-center text-center">
@@ -670,30 +670,30 @@ function OverStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv>
         </h1>
         <p className="mt-2 text-p-lead text-muted">{line}</p>
         <motion.div className="mt-4" initial={{ scale: 1.6, opacity: 0, rotate: -16 }} animate={{ scale: 1, opacity: 1, rotate: -6, transition: { delay: 0.35, duration: 0.22, ease: ease.out } }}>
-          <Stamp tone={r.how === "champion" ? "leaf" : r.how === "quit" ? "ink" : "vermilion"}>{r.how === "champion" ? "Champion" : r.how === "quit" ? "Ruk gaye" : "Out"}</Stamp>
+          <Stamp tone={r.how === "champion" ? "leaf" : r.how === "quit" ? "ink" : "vermilion"}>{r.how === "champion" ? "Champion" : r.how === "quit" ? "Stopped" : "Out"}</Stamp>
         </motion.div>
       </div>
-      {allPlayed && <p className="mt-6 rounded-cut border-[1.5px] border-ink bg-turmeric px-3 py-2 text-center text-p-body font-bold text-ink">Sab ne hot seat le li! Ab final result.</p>}
+      {allPlayed && <p className="mt-6 rounded-cut border-[1.5px] border-ink bg-turmeric px-3 py-2 text-center text-p-body font-bold text-ink">Everyone’s had the hot seat! Final result time.</p>}
       <Standings view={view} players={players} me={me} />
       {isHost ? (
         <HostBar>
           {allPlayed ? (
             <PaperButton size="lg" onClick={() => hostAct("nextSeat")}>
-              <Trophy className="h-5 w-5" /> Final result dikhao
+              <Trophy className="h-5 w-5" /> Show final result
             </PaperButton>
           ) : (
             <>
               <PaperButton size="lg" onClick={() => hostAct("nextSeat")}>
-                <Armchair className="h-5 w-5" /> Agla hot seat
+                <Armchair className="h-5 w-5" /> Next hot seat
               </PaperButton>
               <PaperButton tone="paper" onClick={() => hostAct("final")}>
-                <Flag className="h-4 w-4" /> Khel khatam — result dikhao
+                <Flag className="h-4 w-4" /> End game — show result
               </PaperButton>
             </>
           )}
         </HostBar>
       ) : (
-        <p className="mt-6 text-center text-p-body text-muted">Host agla hot seat chunenge…</p>
+        <p className="mt-6 text-center text-p-body text-muted">The host will pick the next hot seat…</p>
       )}
     </div>
   );
@@ -714,11 +714,11 @@ function FinalStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv
   return (
     <div>
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: 1.4, duration: dur.screen, ease: ease.out } }} className="text-center">
-        <p className="text-p-note font-bold uppercase tracking-[0.18em] text-muted">Khel khatam</p>
+        <p className="text-p-note font-bold uppercase tracking-[0.18em] text-muted">Game over</p>
         <h1 aria-live="polite" className="mt-1 text-p-show font-extrabold leading-none text-balance">
-          {winner ? (winner.p.id === me.id ? "Aap bane Champion!" : `${winner.p.name} bane Champion!`) : "Khel khatam!"}
+          {winner ? (winner.p.id === me.id ? "You’re the Champion!" : `${winner.p.name} is the Champion!`) : "Game over!"}
         </h1>
-        {mine >= 0 && <p className="mt-2 text-p-body text-muted">Aap #{mine + 1} · {rows[mine].total} points</p>}
+        {mine >= 0 && <p className="mt-2 text-p-body text-muted">You came #{mine + 1} · {rows[mine].total} points</p>}
       </motion.div>
       <div className="mt-6 flex items-end justify-center gap-3 border-b-[1.5px] border-ink">
         {order.map((i) => {
@@ -746,12 +746,12 @@ function FinalStage({ view, players, me, isHost, hostAct }: PhoneProps<Pub, Priv
       {isHost ? (
         <HostBar>
           <PaperButton size="lg" onClick={() => hostAct("again")}>
-            <Armchair className="h-5 w-5" /> Phir se khelo
+            <Armchair className="h-5 w-5" /> Play again
           </PaperButton>
-          <p className="text-p-note text-muted">Doosra game? Upar Home dabao.</p>
+          <p className="text-p-note text-muted">Another game? Tap Home at the top.</p>
         </HostBar>
       ) : (
-        <p className="mt-6 text-center text-p-body text-muted">Host agla game chunenge…</p>
+        <p className="mt-6 text-center text-p-body text-muted">The host will pick the next game…</p>
       )}
     </div>
   );

@@ -38,14 +38,14 @@ function TeamCards({ view, players, me }: { view: Pub; players: Player[]; me: Pl
           >
             {active && (
               <span className="absolute -top-2.5 right-2 rounded-cut bg-ink px-1.5 py-0.5 text-p-note font-bold leading-none text-bg" style={{ transform: "rotate(4deg)" }}>
-                Abhi baari
+                Now singing
               </span>
             )}
             <div className="flex items-baseline justify-between gap-2">
               <div className="min-w-0 leading-tight">
                 <div className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/70">Team</div>
                 <div className="truncate font-display text-p-lead font-extrabold">{TEAM_SHORT[t]}</div>
-                <div className="text-p-note font-semibold text-ink/75">{mine ? "Aapki team" : `${members.length} log`}</div>
+                <div className="text-p-note font-semibold text-ink/75">{mine ? "Your team" : `${members.length} players`}</div>
               </div>
               <motion.span
                 key={view.scores[t]}
@@ -156,7 +156,7 @@ function TimerStrip({ view, now }: { view: Pub; now: number }) {
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex items-center gap-1.5 text-p-body font-semibold text-ink/80">
           {view.paused ? <Pause className="h-4 w-4" strokeWidth={2.4} /> : <Timer className="h-4 w-4" strokeWidth={2.4} />}
-          {view.paused ? "Host ne roka hai — paused" : "Gaana shuru karne ka time"}
+          {view.paused ? "Paused by the host" : "Time to start singing"}
         </span>
         <span className={`font-display text-p-title font-extrabold tabular-nums ${urgent ? "text-vermilion" : ""}`}>{left}s</span>
       </div>
@@ -191,7 +191,7 @@ function SongSlip({ hint, letter, onAnother }: { hint: { title: string; source: 
               <div className="text-p-note font-semibold text-ink/70">{hint.source}</div>
             </>
           ) : (
-            <div className="mt-0.5 text-p-body font-semibold">“{letter}” se koi hint nahi — apne dum pe!</div>
+            <div className="mt-0.5 text-p-body font-semibold">No hints for “{letter}” — you’re on your own!</div>
           )}
         </div>
       </div>
@@ -297,7 +297,7 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
     return (
       <Card>
         <Users className="mx-auto h-8 w-8 text-muted" />
-        <h2 className="mt-2 font-display text-p-title font-extrabold">Team mein jagah ban rahi hai…</h2>
+        <h2 className="mt-2 font-display text-p-title font-extrabold">Making room in a team…</h2>
         <p className="mt-1 text-p-body text-muted">You’ll join a team in a moment.</p>
       </Card>
     );
@@ -309,26 +309,26 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
         <Cassette
           letter={view.letter}
           spin={!view.paused}
-          caption={singingNow ? `Aapki baari! “${view.letter}” se gaana gaao` : `${TEAM_SHORT[singingTeam]} “${view.letter}” se gaa rahe hain`}
+          caption={singingNow ? `Your turn! Sing from “${view.letter}”` : `${TEAM_SHORT[singingTeam]} is singing from “${view.letter}”`}
         />
         {singingNow ? (
           <div className="mt-4 space-y-3 text-left">
             {hintSlot}
             <p className="text-center text-p-body text-muted">Sing at least one full line together, then tap the button.</p>
             <PaperButton size="lg" className="w-full !bg-leaf !text-paper" onClick={() => send("sang")}>
-              <Mic className="h-5 w-5" strokeWidth={2.6} /> Humne gaaya!
+              <Mic className="h-5 w-5" strokeWidth={2.6} /> We sang it!
             </PaperButton>
-            <ConfirmButton label="Give up" confirmLabel="Pakka? Doosri team ko point" icon={<Flag className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => send("giveup")} />
+            <ConfirmButton label="Give up" confirmLabel="Sure? Point to the other team" icon={<Flag className="h-4 w-4" strokeWidth={2.4} />} now={now} onConfirm={() => send("giveup")} />
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            <p className="text-p-lead font-semibold text-ink/85 text-balance">Dhyaan se suno — aap judge karoge. Apna agla gaana bhi socho!</p>
+            <p className="text-p-lead font-semibold text-ink/85 text-balance">Listen closely — you’re judging. Think of your next song too!</p>
             <StickerRow ids={view.teams[singingTeam]} players={players} />
           </div>
         )}
         {awayLeft !== null && (
           <div role="status" className="mt-4 flex items-center justify-center gap-2 rounded-cut border-[1.5px] border-vermilion/50 px-3 py-2 text-p-body font-semibold text-vermilion">
-            <WifiOff className="h-4 w-4 shrink-0" /> {TEAM_SHORT[singingTeam]} offline hai — turn moves in {awayLeft}s
+            <WifiOff className="h-4 w-4 shrink-0" /> {TEAM_SHORT[singingTeam]} is offline — turn moves in {awayLeft}s
           </div>
         )}
       </Card>
@@ -343,14 +343,14 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
         <div className="mb-3">
           <Cassette letter={view.letter} spin={false} compact />
         </div>
-        <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Faisla</div>
+        <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Verdict</div>
         <h2 className="mt-1 font-display text-p-title font-extrabold text-balance">
-          {isJudge ? `${TEAM_SHORT[singingTeam]} ka gaana chalega?` : `${TEAM_SHORT[judgeTeam]} faisla kar rahe hain…`}
+          {isJudge ? `Does ${TEAM_SHORT[singingTeam]}’s song count?` : `${TEAM_SHORT[judgeTeam]} is deciding…`}
         </h2>
         <p className="mt-1 text-p-body text-muted">
           Letter “{view.letter}” · {voted} of {judges.length} judges voted
         </p>
-        {isJudge && <p className="mt-2 text-p-body font-semibold text-ink/85">Gaana “{view.letter}” se shuru hua? Kam se kam ek poori line gaayi?</p>}
+        {isJudge && <p className="mt-2 text-p-body font-semibold text-ink/85">Did it start with “{view.letter}”? At least one full line?</p>}
         {isJudge ? (
           <div className="mt-4 grid grid-cols-2 gap-3">
             <PaperButton size="lg" aria-pressed={mine === "valid"} className={`w-full !px-3 ${mine === "valid" ? "!bg-leaf !text-paper" : "!bg-paper"}`} onClick={() => send("vote", "valid")}>
@@ -385,7 +385,7 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
         <VerdictSlip tone="vermilion" seed={view.letter.charCodeAt(0)} tilt={-3}>
           Challenge!
         </VerdictSlip>
-        <h2 className="mt-3 font-display text-p-title font-extrabold">Host decide karega</h2>
+        <h2 className="mt-3 font-display text-p-title font-extrabold">The host decides</h2>
         <p className="mt-1 text-p-body text-muted">Did {TEAM_SHORT[singingTeam]}’s song really start with “{view.letter}”?</p>
       </Card>
     );
@@ -396,8 +396,8 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
     <Card band={TEAM_PAPER[singingTeam]}>
       {singingNow ? (
         <>
-          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Agla akshar</div>
-          <h2 className="mt-1 font-display text-p-title font-extrabold text-balance">Aapke gaane ka aakhri akshar?</h2>
+          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Next letter</div>
+          <h2 className="mt-1 font-display text-p-title font-extrabold text-balance">Last letter of your song?</h2>
           <p className="mb-4 mt-1 text-p-body text-muted">The last letter of your song — {TEAM_SHORT[judgeTeam]} sings from it next.</p>
           <LetterTiles onPick={(l) => send("letter", l)} />
         </>
@@ -406,14 +406,14 @@ function Stage({ view, players, me, now, send, hintSlot }: { view: Pub; players:
           <div className="mb-3">
             <Cassette letter="?" spin compact />
           </div>
-          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Agla akshar</div>
-          <h2 className="mt-1 font-display text-p-title font-extrabold text-balance">{TEAM_SHORT[singingTeam]} agla akshar chun rahe hain…</h2>
-          <p className="mt-1 text-p-body text-muted">{myTeam === judgeTeam ? "Get ready — aapki baari aa rahi hai!" : "Wait a moment."}</p>
+          <div className="text-p-note font-bold uppercase tracking-[0.18em] text-turmeric-ink">Next letter</div>
+          <h2 className="mt-1 font-display text-p-title font-extrabold text-balance">{TEAM_SHORT[singingTeam]} is picking the next letter…</h2>
+          <p className="mt-1 text-p-body text-muted">{myTeam === judgeTeam ? "Get ready — you’re up next!" : "Wait a moment."}</p>
         </>
       )}
       {awayLeft !== null && (
         <div role="status" className="mt-4 flex items-center justify-center gap-2 rounded-cut border-[1.5px] border-vermilion/50 px-3 py-2 text-p-body font-semibold text-vermilion">
-          <WifiOff className="h-4 w-4 shrink-0" /> {TEAM_SHORT[singingTeam]} offline hai — turn moves in {awayLeft}s
+          <WifiOff className="h-4 w-4 shrink-0" /> {TEAM_SHORT[singingTeam]} is offline — turn moves in {awayLeft}s
         </div>
       )}
     </Card>
@@ -516,34 +516,34 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
 
         {isHost && (
           <section aria-label="Host controls" className="border-t-[1.5px] border-dashed border-ink/25 pt-4">
-            <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host ke controls</div>
+            <div className="mb-2 text-p-note font-semibold uppercase tracking-[0.14em] text-muted">Host controls</div>
             {(view.phase === "judging" || view.phase === "challenged") && (
               <div className="mb-3 grid grid-cols-2 gap-3">
                 <PaperButton className="w-full !bg-leaf !text-paper" onClick={() => hostAct("accept")}>
-                  <Check className="h-4 w-4" strokeWidth={3} /> Valid hai
+                  <Check className="h-4 w-4" strokeWidth={3} /> Valid
                 </PaperButton>
                 <PaperButton tone="vermilion" className="w-full" onClick={() => hostAct("reject")}>
-                  <X className="h-4 w-4" strokeWidth={3} /> Nahi chalega
+                  <X className="h-4 w-4" strokeWidth={3} /> Reject
                 </PaperButton>
               </div>
             )}
             <div className="grid grid-cols-2 gap-3">
               {view.seconds > 0 && (
                 <PaperButton tone="paper" className="w-full" onClick={() => hostAct("pause")} aria-label={view.paused ? "Resume the timer" : "Pause the timer"}>
-                  {view.paused ? <Play className="h-4 w-4" strokeWidth={2.4} /> : <Pause className="h-4 w-4" strokeWidth={2.4} />} {view.paused ? "Chalu karo" : "Roko"}
+                  {view.paused ? <Play className="h-4 w-4" strokeWidth={2.4} /> : <Pause className="h-4 w-4" strokeWidth={2.4} />} {view.paused ? "Resume" : "Pause"}
                 </PaperButton>
               )}
               {view.phase === "singing" && (
                 <PaperButton tone="paper" className="w-full" onClick={() => hostAct("newLetter")}>
-                  <Shuffle className="h-4 w-4" strokeWidth={2.4} /> Naya akshar
+                  <Shuffle className="h-4 w-4" strokeWidth={2.4} /> New letter
                 </PaperButton>
               )}
               <PaperButton tone="paper" className="w-full" aria-pressed={view.hintsOn} onClick={() => hostAct("toggleHints")}>
-                <Lightbulb className="h-4 w-4" strokeWidth={2.4} /> {view.hintsOn ? "Hints band" : "Hints chalu"}
+                <Lightbulb className="h-4 w-4" strokeWidth={2.4} /> {view.hintsOn ? "Hints off" : "Hints on"}
               </PaperButton>
               <ConfirmButton
-                label="Agli team"
-                confirmLabel="Pakka?"
+                label="Next team"
+                confirmLabel="Sure?"
                 icon={<SkipForward className="h-4 w-4" strokeWidth={2.4} />}
                 now={now}
                 onConfirm={() => hostAct("skipTurn")}
@@ -553,7 +553,7 @@ export function Phone({ view, me, players, send, now, isHost, hostAct }: PhonePr
         )}
 
         <p className="text-center text-p-note text-muted">
-          {view.songsSung} {view.songsSung === 1 ? "gaana" : "gaane"} ho gaye · {singingNow ? "Sur lagao!" : "Antakshari chalu hai"}
+          {view.songsSung} {view.songsSung === 1 ? "song" : "songs"} sung · {singingNow ? "Sing it!" : "Antakshari is on"}
         </p>
       </div>
     </MotionConfig>

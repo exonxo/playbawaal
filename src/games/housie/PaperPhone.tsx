@@ -59,13 +59,13 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
           </AnimatePresence>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-p-note font-bold uppercase tracking-[0.16em] opacity-75">{first ? "Taiyaar ho jao" : `Number ${view.called.length} of 90`}</div>
+          <div className="text-p-note font-bold uppercase tracking-[0.16em] opacity-75">{first ? "Get ready" : `Number ${view.called.length} of 90`}</div>
           <div className="font-display mt-0.5 text-p-lead font-extrabold leading-tight text-balance">
-            {view.call ?? (auto ? "Pehla number aa raha hai…" : isHost ? "Tap “Call a number” to begin" : "Host pehla number bulayenge")}
+            {view.call ?? (auto ? "First number coming…" : isHost ? "Tap “Call a number” to begin" : "The host will call the first number")}
           </div>
           {earlier.length > 0 && (
             <div className="mt-2 flex items-center gap-1">
-              <span className="mr-0.5 text-p-note font-bold uppercase tracking-[0.1em] opacity-75">Pehle</span>
+              <span className="mr-0.5 text-p-note font-bold uppercase tracking-[0.1em] opacity-75">Before</span>
               {earlier.map((n, i) => (
                 <motion.span key={n} layout transition={spring.select} style={{ opacity: 1 - i * 0.13 }}>
                   <Token n={n} size={25} />
@@ -84,7 +84,7 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
           className="flex items-center gap-3 px-4 py-2.5"
           style={{ background: JAMUN_DEEP }}
         >
-          <span className="shrink-0 text-p-note font-bold uppercase tracking-[0.14em]">{view.paused ? "Ruka hua hai" : first ? "Pehla number" : "Agla number"}</span>
+          <span className="shrink-0 text-p-note font-bold uppercase tracking-[0.14em]">{view.paused ? "Paused" : first ? "First number" : "Next number"}</span>
           <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-black/30">
             <div
               className="h-full rounded-full"
@@ -105,11 +105,11 @@ function CallCard({ view, now, isHost, hostAct }: { view: Pub; now: number; isHo
       {isHost && !view.done && (
         <div className="flex gap-2 border-t-[1.5px] border-ink bg-bg p-3 text-ink">
           <PaperButton className="flex-1" onClick={() => hostAct("next")}>
-            <SkipForward className="h-5 w-5" strokeWidth={2.4} /> {auto ? "Abhi bulao" : "Call a number"}
+            <SkipForward className="h-5 w-5" strokeWidth={2.4} /> {auto ? "Call now" : "Call a number"}
           </PaperButton>
           {auto && (
             <PaperButton tone="paper" aria-label={view.paused ? "Resume calling" : "Pause calling"} onClick={() => hostAct("pause")}>
-              {view.paused ? <Play className="h-5 w-5" strokeWidth={2.4} /> : <Pause className="h-5 w-5" strokeWidth={2.4} />} {view.paused ? "Chalu" : "Roko"}
+              {view.paused ? <Play className="h-5 w-5" strokeWidth={2.4} /> : <Pause className="h-5 w-5" strokeWidth={2.4} />} {view.paused ? "Resume" : "Pause"}
             </PaperButton>
           )}
         </div>
@@ -181,13 +181,13 @@ function TicketCard({
         <div className="flex items-center gap-3 px-5 py-2.5" style={{ background: JAMUN, color: CREAM }}>
           <Sticker id={me.avatar} size={34} tilt={-6} />
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="font-display truncate text-p-body font-extrabold">{me.name} ka ticket</div>
-            <div className="text-p-note font-semibold opacity-80">{autoMark ? "Numbers apne aap mark honge" : "Number sunte hi tap karo"}</div>
+            <div className="font-display truncate text-p-body font-extrabold">{me.name}’s ticket</div>
+            <div className="text-p-note font-semibold opacity-80">{autoMark ? "Numbers mark themselves" : "Tap each number you hear"}</div>
           </div>
           <button
             role="switch"
             aria-checked={autoMark}
-            aria-label="Apne aap mark karo (auto-mark)"
+            aria-label="Mark numbers automatically (auto-mark)"
             disabled={hostAuto}
             onClick={onToggleAuto}
             className="flex min-h-11 shrink-0 flex-col items-center justify-center gap-0.5 disabled:opacity-70"
@@ -279,12 +279,12 @@ function Coupon({
         {winner ? (
           <span className="mt-1 flex items-center gap-1.5 text-p-note font-bold">
             <Sticker id={winnerPlayer?.avatar} size={22} />
-            <span className="truncate">{mine ? (wide ? "Aapne jeeta!" : "Aapka!") : wide ? `${winner.name} ne jeeta` : winner.name}</span>
+            <span className="truncate">{mine ? (wide ? "You won it!" : "Yours!") : wide ? `${winner.name} won it` : winner.name}</span>
             {wide && <span className="shrink-0 text-muted">+{prize.points}</span>}
           </span>
         ) : (
           <>
-            <span className="block truncate text-p-note font-semibold text-muted">{ready ? "Claim karo!" : prize.hint}</span>
+            <span className="block truncate text-p-note font-semibold text-muted">{ready ? "Claim it!" : prize.hint}</span>
             <span className="mt-1 flex items-center gap-1.5" aria-hidden>
               <span className="flex gap-[3px]">
                 {Array.from({ length: need }, (_, i) => (
@@ -300,7 +300,7 @@ function Coupon({
       </span>
       {winner && wide && (
         <span className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 -rotate-6 scale-75" aria-hidden>
-          <Stamp tone={mine ? "leaf" : "vermilion"}>{mine ? "Jeet!" : "Gaya"}</Stamp>
+          <Stamp tone={mine ? "leaf" : "vermilion"}>{mine ? "Won!" : "Gone"}</Stamp>
         </span>
       )}
     </motion.button>
@@ -334,8 +334,8 @@ function GameOver({ view, players, me }: { view: Pub; players: Player[]; me: Pla
   const iWon = top?.id === me.id && (view.scores[me.id] ?? 0) > 0;
   return (
     <motion.section {...screenIn} aria-label="Game over" className="cut rounded-soft bg-paper p-4">
-      <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Khel khatam</div>
-      <h2 className="mt-0.5 text-p-title font-extrabold">{iWon ? "Wah! Aap jeet gaye!" : top && (view.scores[top.id] ?? 0) > 0 ? `${top.name} jeet gaye!` : "Sab numbers ho gaye!"}</h2>
+      <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Game over</div>
+      <h2 className="mt-0.5 text-p-title font-extrabold">{iWon ? "You win!" : top && (view.scores[top.id] ?? 0) > 0 ? `${top.name} wins!` : "All numbers called!"}</h2>
       <ul className="mt-3 border-y-[1.5px] border-ink/15">
         {PRIZES.map((p, i) => {
           const w = view.winners[p.id];
@@ -350,10 +350,10 @@ function GameOver({ view, players, me }: { view: Pub; players: Player[]; me: Pla
               <span className="flex-1 font-semibold">{p.label}</span>
               {w ? (
                 <span className="flex items-center gap-1.5 font-bold">
-                  <Sticker id={wp?.avatar} size={26} /> {w.playerId === me.id ? "Aap" : w.name}
+                  <Sticker id={wp?.avatar} size={26} /> {w.playerId === me.id ? "You" : w.name}
                 </span>
               ) : (
-                <span className="text-muted">kisi ne nahi liya</span>
+                <span className="text-muted">not won</span>
               )}
               <span className="font-display w-8 text-right font-extrabold tabular-nums text-muted">{w ? `+${p.points}` : ""}</span>
             </motion.li>
@@ -423,7 +423,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
     return (
       <MotionConfig reducedMotion="user">
         <div className="flex min-h-[55vh] flex-col items-center justify-center text-center">
-          <p className="breathe font-display text-p-title font-extrabold">Aapka ticket chhap raha hai…</p>
+          <p className="breathe font-display text-p-title font-extrabold">Printing your ticket…</p>
           <p className="mt-2 text-p-body text-muted">Your ticket is being printed. One moment.</p>
         </div>
       </MotionConfig>
@@ -466,10 +466,10 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
               >
                 {ev.kind === "win"
                   ? ev.playerId === me.id
-                    ? `Shabash! ${ev.text.replace(/^.*? wins /, "Aapne jeeta: ")}`
-                    : ev.text.replace(/^(.*) wins (.*)!$/, "$1 ne $2 jeet liya!")
+                    ? `Shabash! ${ev.text.replace(/^.*? wins /, "You won ")}`
+                    : ev.text
                   : ev.playerId === me.id
-                    ? "Bogey! Abhi poora nahi hua — keep going."
+                    ? "Bogey! Not complete yet — keep going."
                     : ev.text.replace("Bogey! ", "Bogey: ")}
               </motion.div>
             )}
@@ -505,25 +505,25 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
         />
         {notCalled !== null && !view.done && (
           <p role="status" className="-mt-1 text-center text-p-body font-bold text-vermilion">
-            {notCalled} abhi bola nahi gaya — sirf bulaye gaye numbers mark karo.
+            {notCalled} hasn’t been called yet — only mark called numbers.
           </p>
         )}
         {!view.done && notCalled === null && (
           <p className="-mt-1 text-center text-p-note font-semibold text-muted" aria-live="polite">
             {autoMark
               ? view.autoMark
-                ? "Host ne auto-mark on kiya hai. Bas claim karna yaad rakho!"
-                : "Auto-mark on hai. Bas claim karna yaad rakho!"
+                ? "The host turned on auto-mark. Just remember to claim!"
+                : "Auto-mark is on. Just remember to claim!"
               : waiting > 0
-                ? `${waiting} number${waiting > 1 ? "s" : ""} bula liye — tap to mark.`
+                ? `${waiting} number${waiting > 1 ? "s" : ""} called — tap to mark.`
                 : "A yellow dot means that number has been called."}
           </p>
         )}
 
         <section aria-label="Prizes">
           <h2 className="mb-2 flex items-baseline justify-between">
-            <span className="text-p-lead font-extrabold">Inaam</span>
-            <span className="text-p-note font-semibold text-muted">Line poori hui? Coupon tap karo.</span>
+            <span className="text-p-lead font-extrabold">Prizes</span>
+            <span className="text-p-note font-semibold text-muted">Line complete? Tap the coupon.</span>
           </h2>
           <div className="grid grid-cols-2 gap-2">
             {PRIZES.map((p) => {
@@ -548,16 +548,16 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
 
         <div className="grid grid-cols-2 gap-2">
           <PaperButton tone="paper" onClick={() => setSheet("board")}>
-            <Grid3x3 className="h-4 w-4 shrink-0" strokeWidth={2.4} /> <span className="whitespace-nowrap">Sab numbers</span>
+            <Grid3x3 className="h-4 w-4 shrink-0" strokeWidth={2.4} /> <span className="whitespace-nowrap">All numbers</span>
           </PaperButton>
           <PaperButton tone="paper" onClick={() => setSheet("scores")}>
             <Trophy className="h-4 w-4" strokeWidth={2.4} /> Points · {myScore}
           </PaperButton>
         </div>
-        {view.done && isHost && <p className="text-center text-p-body text-muted">Naya game? Tap the home button at the top to go back to the lobby.</p>}
+        {view.done && isHost && <p className="text-center text-p-body text-muted">New game? Tap the home button at the top to go back to the lobby.</p>}
       </div>
 
-      <PaperSheet open={sheet === "board"} onClose={() => setSheet(null)} title={`${view.called.length} numbers bula liye`}>
+      <PaperSheet open={sheet === "board"} onClose={() => setSheet(null)} title={`${view.called.length} numbers called`}>
         <div className="grid grid-cols-10 gap-1" role="list" aria-label="All numbers, called ones highlighted">
           {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => {
             const isCalled = called.has(n);
@@ -577,7 +577,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
           })}
         </div>
       </PaperSheet>
-      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Ab tak ke points">
+      <PaperSheet open={sheet === "scores"} onClose={() => setSheet(null)} title="Scores so far">
         <ScoreList players={players} scores={view.scores} meId={me.id} />
       </PaperSheet>
     </MotionConfig>

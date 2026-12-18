@@ -39,19 +39,19 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
   let headline: string;
   let lead: string;
   if (view.phase === "ready") {
-    headline = view.holder ? `${nameOf(players, view.holder)}, bottle ghumao!` : "Bottle ghumao!";
+    headline = view.holder ? `${nameOf(players, view.holder)}, spin the bottle!` : "Spin the bottle!";
     lead = view.outcome
-      ? `${nameOf(players, view.outcome.target)}: ${view.outcome.result === "done" ? "ho gaya ✅" : "pass 🙅"}`
-      : "Kisi ka bhi phone — “Bottle ghumao!” dabao.";
+      ? `${nameOf(players, view.outcome.target)}: ${view.outcome.result === "done" ? "done ✅" : "passed 🙅"}`
+      : "Tap “Spin the bottle!” on any phone.";
   } else if (view.phase === "spinning") {
-    headline = "Ghoom rahi hai…";
-    lead = "Kiski baari? 👀";
+    headline = "Spinning…";
+    lead = "Who’s next? 👀";
   } else if (view.phase === "choose") {
-    headline = `${target?.name ?? "Koi"} ki baari!`;
-    lead = "Sach ya Himmat? Phone pe chuno.";
+    headline = `${target?.name ?? "Someone"}’s turn!`;
+    lead = "Sach ya Himmat? Pick on your phone.";
   } else {
-    headline = `${target?.name ?? "Koi"}`;
-    lead = view.card?.flipped ? "Card palat diya gaya 🔄" : "Ho gaya, palat do, ya pass — aapki marzi.";
+    headline = `${target?.name ?? "Someone"}`;
+    lead = view.card?.flipped ? "Card flipped 🔄" : "Done, flip it, or pass — your call.";
   }
 
   const side = (
@@ -64,11 +64,11 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
         <p className="text-[clamp(0.95rem,2vh,1.3rem)] text-muted">{tone.blurb}</p>
       </TvCard>
       <TvCard className="px-5 py-4" tilt={1}>
-        <div className={tv.label}>Ab tak</div>
+        <div className={tv.label}>So far</div>
         <div className="font-display text-[clamp(1.2rem,3vh,2rem)] font-extrabold">
           ✅ {view.stats.done} · 🙅 {view.stats.pass}
         </div>
-        <p className="text-[clamp(0.95rem,2vh,1.3rem)] text-muted">Pass karna bilkul theek hai. No points, sirf bawaal.</p>
+        <p className="text-[clamp(0.95rem,2vh,1.3rem)] text-muted">Passing is totally fine. No points, just bawaal.</p>
       </TvCard>
     </div>
   );

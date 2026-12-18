@@ -7,8 +7,8 @@ import { TvCard, tv, useTvScale } from "@/components/paper/tv-c";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { Player, ScreenProps } from "@/lib/types";
 import { HOME } from "./board";
-import { COLOR_NAME, INK_OF, ON_INK, TURN_MS, type Pub } from "./helpers";
-import { PaperBoard, PaperDice, Podium } from "./PaperPhone";
+import { INK_OF, ON_INK, TURN_MS, type Pub } from "./helpers";
+import { COLOUR_LABEL, PaperBoard, PaperDice, Podium } from "./PaperPhone";
 
 const findP = (players: Player[], id: string | undefined) => players.find((p) => p.id === id);
 const noop = () => {};
@@ -61,10 +61,10 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
                     <div className="flex items-center gap-[clamp(0.75rem,1.5vw,1.5rem)]">
                       <Sticker id={who?.avatar} size={Math.round(96 * k)} />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[clamp(0.85rem,1.9vh,1.3rem)] font-bold uppercase tracking-[0.18em] opacity-80">{seat ? `${COLOR_NAME[seat.color]} · baari` : "Baari"}</div>
-                        <div className="font-display truncate text-[clamp(2.25rem,6.5vh,4.75rem)] font-extrabold leading-none">{who?.name ?? "Koi"}</div>
+                        <div className="text-[clamp(0.85rem,1.9vh,1.3rem)] font-bold uppercase tracking-[0.18em] opacity-80">{seat ? `${COLOUR_LABEL[seat.color]} · turn` : "Turn"}</div>
+                        <div className="font-display truncate text-[clamp(2.25rem,6.5vh,4.75rem)] font-extrabold leading-none">{who?.name ?? "Someone"}</div>
                         <div className="mt-1 text-[clamp(1rem,2.6vh,1.75rem)] font-semibold opacity-90">
-                          {who?.connected === false ? "Phone offline — thodi der mein skip" : view.phase === "roll" ? "Dice ghuma rahe hain…" : `${view.dice} aaya — goti chun rahe hain…`}
+                          {who?.connected === false ? "Phone offline — skipping soon" : view.phase === "roll" ? "Rolling the dice…" : `Rolled ${view.dice} — picking a piece…`}
                         </div>
                       </div>
                       <span className="font-display shrink-0 text-[clamp(2.5rem,8vh,5.5rem)] font-extrabold tabular-nums leading-none" style={{ color: urgent ? "#fffdf8" : undefined, textShadow: urgent ? "0 0 0 transparent" : undefined }}>
@@ -73,7 +73,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
                     </div>
                     <div
                       role="timer"
-                      aria-label={`${who?.name ?? "Koi"} ke paas ${secs} second`}
+                      aria-label={`${who?.name ?? "Someone"} has ${secs} seconds`}
                       className="mt-[clamp(0.5rem,1.4vh,1rem)] h-[clamp(0.6rem,1.4vh,1rem)] overflow-hidden rounded-full border-[1.5px]"
                       style={{ borderColor: seat ? ON_INK[seat.color] : "var(--ink)" }}
                     >
@@ -98,10 +98,10 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
                       >
                         {note.auto && <b className="text-vermilion">Time up! </b>}
                         {note.text}
-                        {note.again && <b> · phir se dice!</b>}
+                        {note.again && <b> · roll again!</b>}
                       </motion.p>
                     ) : (
-                      <p className={`${tv.lead} text-muted`}>6 aaye to goti bahar. Kisi ki goti pe utro to wo ghar wapas!</p>
+                      <p className={`${tv.lead} text-muted`}>Roll a 6 to come out. Land on a piece to send it home!</p>
                     )}
                   </AnimatePresence>
                 </div>
@@ -110,7 +110,7 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
           )}
 
           {/* Seats: who is where, pieces home */}
-          <ul className="mt-auto grid grid-cols-2 gap-[clamp(0.5rem,1vw,1rem)]" aria-label="Khiladi">
+          <ul className="mt-auto grid grid-cols-2 gap-[clamp(0.5rem,1vw,1rem)]" aria-label="Players">
             {view.seats.map((s, i) => {
               const p = findP(players, s.playerId);
               const home = (view.tokens[s.color] ?? []).filter((t) => t >= HOME).length;
@@ -123,11 +123,11 @@ export function Screen({ view, players, now }: ScreenProps<Pub>) {
                     turn ? "border-ink shadow-[2px_2px_0_0_var(--ink)]" : "border-ink/15"
                   } ${p?.connected === false ? "opacity-45" : ""}`}
                 >
-                  <span className="h-[clamp(0.9rem,2vh,1.3rem)] w-[clamp(0.9rem,2vh,1.3rem)] shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOR_NAME[s.color]} />
+                  <span className="h-[clamp(0.9rem,2vh,1.3rem)] w-[clamp(0.9rem,2vh,1.3rem)] shrink-0 rounded-full border-[1.5px] border-ink" style={{ background: INK_OF[s.color] }} aria-label={COLOUR_LABEL[s.color]} />
                   <Sticker id={p?.avatar} size={Math.round(48 * k)} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[clamp(1rem,2.5vh,1.7rem)] font-bold leading-tight">{p?.name ?? "Koi"}</span>
-                    <span className="mt-1 flex items-center gap-1" aria-label={`${home} of 4 ghar`}>
+                    <span className="block truncate text-[clamp(1rem,2.5vh,1.7rem)] font-bold leading-tight">{p?.name ?? "Someone"}</span>
+                    <span className="mt-1 flex items-center gap-1" aria-label={`${home} of 4 home`}>
                       {[0, 1, 2, 3].map((n) => (
                         <span key={n} className="h-[clamp(0.4rem,0.9vh,0.6rem)] w-[clamp(1rem,2vw,1.6rem)] rounded-full border border-ink/40" style={{ background: n < home ? INK_OF[s.color] : "transparent" }} />
                       ))}

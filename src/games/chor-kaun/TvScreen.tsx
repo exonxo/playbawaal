@@ -46,7 +46,7 @@ function Playing({ view, players, now }: { view: Pub; players: Player[]; now: nu
             <Tag className="h-[1em] w-[1em]" strokeWidth={2.4} /> {view.topicLabel}
           </span>
         </div>
-        <h2 className={`mt-[1.6vh] font-display font-extrabold ${tv.title}`}>Apna lifafa chupke se dekho</h2>
+        <h2 className={`mt-[1.6vh] font-display font-extrabold ${tv.title}`}>Peek at your envelope secretly</h2>
         <div className="min-h-0 flex-1 py-[2.4vh]">
           <BigEnvelope open={false} />
         </div>
@@ -55,30 +55,30 @@ function Playing({ view, players, now }: { view: Pub; players: Player[]; now: nu
             <div className="flex items-center gap-[1vw]">
               <Sticker id={asker.avatar} size={64} tilt={-4} />
               <div>
-                <TvLabel>Pehla sawaal</TvLabel>
+                <TvLabel>First question</TvLabel>
                 <div className={`font-display font-extrabold ${tv.lead}`}>{asker.name}</div>
               </div>
             </div>
           )}
-          <TvTimer deadline={view.deadline} total={view.roundMs} now={now} label="Round khatam hone mein" urgentAt={30} format="mmss" className="w-[48%]" />
+          <TvTimer deadline={view.deadline} total={view.roundMs} now={now} label="Round ends in" urgentAt={30} format="mmss" className="w-[48%]" />
         </div>
       </TvCard>
 
       <div className="grid min-h-0 grid-rows-[auto_auto_1fr] gap-[2.4vh]">
         <div>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className={`font-display font-extrabold ${tv.title}`}>Kaun hai chor?</h2>
+            <h2 className={`font-display font-extrabold ${tv.title}`}>Who’s the Chor?</h2>
             <span className={`font-bold tabular-nums text-ink/70 ${tv.lead}`}>
               {voted.size}/{parts.length} vote
             </span>
           </div>
-          <p className={`mt-[0.6vh] text-ink/60 ${tv.body}`}>Votes chhupe rahenge — result pe khulenge.</p>
+          <p className={`mt-[0.6vh] text-ink/60 ${tv.body}`}>Votes stay hidden until the result.</p>
         </div>
         <TvCard className="min-h-0">
           <TvPeople
             people={parts}
             size={parts.length > 8 ? 52 : 72}
-            status={(p) => (voted.has(p.id) ? { text: "vote de diya", done: true, tone: "leaf" } : { text: "soch rahe hain…" })}
+            status={(p) => (voted.has(p.id) ? { text: "voted", done: true, tone: "leaf" } : { text: "thinking…" })}
           />
         </TvCard>
         <TvBoard rows={rankRows(players, view.scores, view.participants)} max={6} className="min-h-0" />
@@ -91,7 +91,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
   const reveal = view.reveal!;
   const r = reveal.result;
   const won = chorWon(r);
-  const verdict = r.reason === "guess" && r.chorGuessCorrect ? "Sahi jawab!" : won ? "Bhaag gaye!" : "Pakde gaye!";
+  const verdict = r.reason === "guess" && r.chorGuessCorrect ? "Right guess!" : won ? "Got away!" : "Pakde gaye!";
   const gains = roundGains(reveal, view.participants);
   const chor = players.find((p) => p.id === reveal.chorId);
   const rows = rankRows(players, view.scores, view.participants).map((row) => ({
@@ -111,7 +111,7 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
     <div className="grid min-h-0 grid-cols-[1.2fr_1fr] gap-[2.4vw]">
       <motion.div className="min-h-0" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.screen, ease: ease.out }}>
         <TvCard className="flex h-full flex-col items-center justify-center gap-[2.6vh] text-center" style={{ background: TURMERIC }}>
-          <TvLabel className="!text-ink/75">Shabd tha · {reveal.topicLabel}</TvLabel>
+          <TvLabel className="!text-ink/75">The word was · {reveal.topicLabel}</TvLabel>
           <div className="relative">
             <motion.div
               className={`paper-rule cut max-w-[min(100%,46vw)] rounded-cut bg-paper px-[3.5vw] py-[3vh] font-display font-extrabold text-balance ${reveal.majorityWord.length > 12 ? tv.hero : tv.giant}`}
@@ -135,15 +135,15 @@ function Reveal({ view, players }: { view: Pub; players: Player[] }) {
           <div className={`mt-[4vh] flex items-center gap-[1vw] ${tv.lead}`}>
             {chor && <Sticker id={chor.avatar} size={64} tilt={-4} />}
             <span className="text-left">
-              Chor: <b>{chor?.name ?? "?"}</b> · unka shabd: <b>{reveal.chorWord}</b>
+              Chor: <b>{chor?.name ?? "?"}</b> · their word: <b>{reveal.chorWord}</b>
             </span>
           </div>
           <p className={`max-w-[90%] font-semibold text-ink/85 ${tv.lead}`}>{resultText(r, players, reveal.chorId)}</p>
         </TvCard>
       </motion.div>
       <div className="grid min-h-0 grid-rows-[auto_1fr] gap-[2vh]">
-        <h2 className={`font-display font-extrabold ${tv.title}`}>Kaun kya tha</h2>
-        <TvBoard rows={rows} title="Is round ke points" max={8} size={rows.length <= 6 ? "lg" : "md"} />
+        <h2 className={`font-display font-extrabold ${tv.title}`}>Who was who</h2>
+        <TvBoard rows={rows} title="Points this round" max={8} size={rows.length <= 6 ? "lg" : "md"} />
       </div>
     </div>
   );
@@ -167,11 +167,11 @@ export function TvScreen({ view, players, act, now, spectator }: ScreenProps<Pub
         <div className="flex justify-end gap-3">
           {view.phase === "playing" ? (
             <PaperButton tone="paper" onClick={() => act("end")}>
-              <Gavel className="h-4 w-4" /> Bas! Count the votes
+              <Gavel className="h-4 w-4" /> Stop! Count the votes
             </PaperButton>
           ) : (
             <PaperButton onClick={() => act("next")}>
-              <SkipForward className="h-4 w-4" /> Chalo, next round
+              <SkipForward className="h-4 w-4" /> Next round
             </PaperButton>
           )}
         </div>

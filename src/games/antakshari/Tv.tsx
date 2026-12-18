@@ -21,7 +21,7 @@ function TeamCard({ t, view, players }: { t: Team; view: Pub; players: Player[] 
     >
       {active && (
         <span className="font-display absolute -top-[1.6vh] right-[2vh] rounded-cut bg-ink px-[1.2vh] py-[0.4vh] font-extrabold text-bg" style={{ fontSize: "clamp(0.9rem, 2.2vh, 1.4rem)", rotate: "3deg" }}>
-          Abhi baari
+          Now singing
         </span>
       )}
       <div className="flex items-start justify-between gap-3">
@@ -65,12 +65,12 @@ function Status({ view, players }: { view: Pub; players: Player[] }) {
   const voted = judgeIds.filter((id) => view.votes[id]).length;
   const line =
     view.phase === "singing"
-      ? { big: `${singers}, gaana shuru karo!`, small: `“${view.letter}” se shuru hone wala koi bhi gaana — kam se kam ek poori line.` }
+      ? { big: `${singers}, start singing!`, small: `Any song starting with “${view.letter}” — at least one full line.` }
       : view.phase === "judging"
-        ? { big: `${judges}, faisla karo!`, small: `Gaana chalega? Apne phone pe Valid ya Challenge dabao · ${voted}/${judgeIds.length} ne vote kiya` }
+        ? { big: `${judges}, your call!`, small: `Does it count? Tap Valid or Challenge on your phone · ${voted}/${judgeIds.length} voted` }
         : view.phase === "challenged"
-          ? { big: "Challenge!", small: "Host decide karenge ki gaana chalega ya nahi." }
-          : { big: `${singers} agla akshar chun rahe hain`, small: "Gaane ka aakhri akshar — wahi agli team ka akshar banega." };
+          ? { big: "Challenge!", small: "The host decides if the song counts." }
+          : { big: `${singers} is picking the next letter`, small: "The song’s last letter becomes the next team’s letter." };
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
@@ -104,9 +104,9 @@ function LastEvent({ view, now }: { view: Pub; now: number }) {
           ) : r.kind === "timeout" ? (
             <TvSlip tone="vermilion">Time up! {r.team !== undefined ? `+1 ${TEAM_SHORT[r.team]}` : ""}</TvSlip>
           ) : r.kind === "reject" ? (
-            <TvSlip tone="ink">Nahi chalega</TvSlip>
+            <TvSlip tone="ink">Doesn’t count</TvSlip>
           ) : (
-            <TvSlip tone="turmeric">{r.kind === "giveup" ? `Haar maan li — +1 ${r.team !== undefined ? TEAM_SHORT[r.team] : ""}` : "Agli team"}</TvSlip>
+            <TvSlip tone="turmeric">{r.kind === "giveup" ? `Gave up — +1 ${r.team !== undefined ? TEAM_SHORT[r.team] : ""}` : "Next team"}</TvSlip>
           )}
         </motion.div>
       )}
@@ -137,7 +137,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
           <LastEvent view={view} now={now} />
           {away && (
             <p className="font-semibold text-vermilion" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-              {TEAM_SHORT[view.turn]} ke saare phone offline hain — baari jaldi aage badhegi.
+              All of {TEAM_SHORT[view.turn]}’s phones are offline — the turn will move on soon.
             </p>
           )}
         </div>
@@ -147,17 +147,17 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   const rail = (
     <>
       {view.phase === "singing" && view.seconds > 0 && (
-        <TvTimer now={now} deadline={view.deadline} pausedLeft={view.paused ? view.pausedLeft : null} totalSeconds={view.seconds} label="Shuru karo" color="#e2557a" />
+        <TvTimer now={now} deadline={view.deadline} pausedLeft={view.paused ? view.pausedLeft : null} totalSeconds={view.seconds} label="Start singing" color="#e2557a" />
       )}
       <section className="cut flex min-h-0 flex-1 flex-col rounded-soft bg-card px-[2vh] py-[1.6vh]">
-        <TvLabel>{showVotes ? `${TEAM_SHORT[judgeTeam]} ke judges` : "Ab tak"}</TvLabel>
+        <TvLabel>{showVotes ? `${TEAM_SHORT[judgeTeam]} judges` : "So far"}</TvLabel>
         {showVotes && (
           <div className="mt-[1vh] flex items-baseline gap-[1vh]">
             <span className="font-display font-extrabold leading-none tabular-nums" style={{ fontSize: "clamp(3rem, 9vh, 7rem)" }}>
               {judges.filter((p) => view.votes[p.id]).length}/{judges.filter((p) => p.connected).length}
             </span>
             <span className="font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-              ne vote kiya
+              voted
             </span>
           </div>
         )}
@@ -177,13 +177,13 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                   </span>
                 ) : (
                   <span className="font-semibold text-muted" style={{ fontSize: "clamp(0.8rem, 1.8vh, 1.1rem)" }}>
-                    soch rahe hain…
+                    thinking…
                   </span>
                 )
               }
             />
             <p className="mt-auto border-t-[1.5px] border-line pt-[1.2vh] font-semibold text-muted" style={{ fontSize: "clamp(0.9rem, 2vh, 1.3rem)" }}>
-              Ab tak {view.songsSung} {view.songsSung === 1 ? "gaana" : "gaane"} · Laddoo {view.scores[0]} – {view.scores[1]} Jalebi
+              So far {view.songsSung} {view.songsSung === 1 ? "song" : "songs"} · Laddoo {view.scores[0]} – {view.scores[1]} Jalebi
             </p>
           </div>
         ) : (
@@ -193,11 +193,11 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                 {view.songsSung}
               </div>
               <div className="font-semibold text-muted" style={{ fontSize: "clamp(1rem, 2.4vh, 1.6rem)" }}>
-                {view.songsSung === 1 ? "gaana ho gaya" : "gaane ho gaye"}
+                {view.songsSung === 1 ? "song sung" : "songs sung"}
               </div>
             </div>
             <p className="font-semibold text-muted" style={{ fontSize: "clamp(0.9rem, 2vh, 1.3rem)" }}>
-              Phone pe khelo: gaane wali team “Humne gaaya!” dabaye, doosri team judge kare.
+              Play on your phones: the singing team taps “We sang it!”, the other team judges.
             </p>
           </div>
         )}

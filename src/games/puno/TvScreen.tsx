@@ -10,7 +10,7 @@ import { DealIntro } from "./DealIntro";
 import type { Pub } from "./shared";
 import { TURN_MS } from "./shared";
 
-const nameOf = (players: Player[], id: string) => players.find((p) => p.id === id)?.name ?? "Khiladi";
+const nameOf = (players: Player[], id: string) => players.find((p) => p.id === id)?.name ?? "Player";
 
 export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   const note = view.note && now - view.note.at < 6000 ? view.note : null;
@@ -23,12 +23,12 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
   if (view.phase === "over") {
     const rows: TvRow[] = view.ranking.flatMap((id, i) => {
       const p = players.find((x) => x.id === id);
-      return p ? [{ p, s: view.ranking.length - i, sub: `${view.counts[id] ?? 0} cards bachi` }] : [];
+      return p ? [{ p, s: view.ranking.length - i, sub: `${view.counts[id] ?? 0} cards left` }] : [];
     });
     const winner = players.find((p) => p.id === view.winner);
     return (
       <TvStage className="grid-rows-[auto_1fr]">
-        <h1 className={`font-display text-center font-extrabold uppercase text-ink ${tv.title}`}>{winner ? `${winner.name} jeet gaye!` : "Khel khatam"}</h1>
+        <h1 className={`font-display text-center font-extrabold uppercase text-ink ${tv.title}`}>{winner ? `${winner.name} wins!` : "Game over"}</h1>
         <TvPodium rows={rows} color="#f2b632" className="min-h-0 flex-1" />
       </TvStage>
     );
@@ -42,12 +42,12 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             <div
               className={`flex items-center gap-[0.6vw] self-center rounded-full bg-ink/10 px-[1.2vw] py-[0.8vh] font-display font-extrabold uppercase tracking-wider text-ink/75 ${tv.lead}`}
               role="img"
-              aria-label={view.direction === 1 ? "Chaal seedhi" : "Chaal ulti"}
+              aria-label={view.direction === 1 ? "Play goes forward" : "Play is reversed"}
             >
               <motion.span animate={{ scaleX: view.direction === 1 ? 1 : -1 }} className="inline-block">
                 ↻
               </motion.span>
-              {view.direction === 1 ? "Seedha" : "Ulta"}
+              {view.direction === 1 ? "Forward" : "Reversed"}
             </div>
             <div className="relative">
               <CardFace card={view.top} wildTint={view.wildColor} size="tv" />
@@ -57,7 +57,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
                   animate={{ scale: 1, opacity: 1 }}
                   className="absolute -right-[2vw] -top-[2vh] border-[4px] border-ink bg-leaf px-[1.2vw] py-[0.6vh] font-display text-lg font-extrabold uppercase text-paper shadow-[6px_6px_0_0_var(--ink)]"
                 >
-                  {view.lastPlay.swapWith ? "Badle!" : view.lastPlay.jump ? "Jump!" : "Play!"}
+                  {view.lastPlay.swapWith ? "Swapped!" : view.lastPlay.jump ? "Jump!" : "Play!"}
                 </motion.div>
               )}
             </div>
@@ -78,7 +78,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
           )}
         </div>
         <aside className="flex min-h-0 flex-col gap-4">
-          <TvLabel>Baari</TvLabel>
+          <TvLabel>Turn</TvLabel>
           <p className={`font-display font-extrabold uppercase text-[var(--blue)] ${tv.hero}`}>{nameOf(players, view.turnPlayerId)}</p>
           <div
             className={`inline-flex w-fit items-center gap-2 border-[4px] border-ink bg-paper px-[1.2vw] py-[0.5vh] font-display font-extrabold tabular-nums text-ink shadow-[5px_5px_0_0_var(--ink)] ${tv.lead}`}
@@ -87,7 +87,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
             <span>0:{String(Math.max(0, Math.min(TURN_MS / 1000, Math.ceil((view.deadline - now) / 1000)))).padStart(2, "0")}</span>
           </div>
           <TvBoard
-            title="Cards bachi"
+            title="Cards left"
             rows={view.seats
               .map((s) => players.find((p) => p.id === s.playerId))
               .filter((p): p is Player => !!p)
