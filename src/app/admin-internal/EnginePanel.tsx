@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { compileAll, matchRule, ruleProblem, type ContentRule, type MatchType, type RuleType } from "@/lib/suggest/rules-core";
+import { compileAll, matchRule, ruleProblem, SCOPE_LABEL, type ContentRule, type MatchType, type RuleType } from "@/lib/suggest/rules-core";
 import { act, view } from "./AdminPower";
 
 /**
@@ -22,7 +22,14 @@ const KIND_LABEL: Record<string, string> = {
   "chor-kaun-topic": "Chor Kaun",
   "kbc-question": "KBC news",
   dare: "Dares",
+  // Spin the Bottle moods (rules with these scopes apply only to Spin the Bottle).
+  ...SCOPE_LABEL,
 };
+const MOODS = [
+  { id: "kids", label: "Bacche" },
+  { id: "family", label: "Parivaar" },
+  { id: "adults", label: "Adults 18+" },
+];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 function Msg({ text, bad }: { text: string | null; bad?: boolean }) {
@@ -111,12 +118,27 @@ const TYPE_HELP: Record<RuleType, string> = {
   allow: "Allow: an exception to block rules",
 };
 
+interface Clash {
+  id: number;
+  pattern: string;
+  rule_type: RuleType;
+  scope: string;
+  count: number;
+  examples: string[];
+}
+interface RulesData {
+  rules: RuleRow[];
+  scopes: string[];
+  clashes?: Clash[];
+  adultsBlocked?: { builtin: number; builtinTotal: number; library: { checked: number; blocked: number } | null };
+}
+
 function RulesSection({ prefill }: { prefill: { pattern: string; scope: string } | null }) {
-  const [d, setD] = useState<{ rules: RuleRow[]; scopes: string[] } | null>(null);
+  const [d, setD] = useState<RulesData | null>(null);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [form, setForm] = useState({ rule_type: "block" as RuleType, match_type: "word" as MatchType, pattern: "", scope: "all", note: "" });
-  const [test, setTest] = useState({ text: "", kind: "bottle-prompts" });
-  const load = () => view<{ rules: RuleRow[]; scopes: string[] }>("rules").then(setD).catch(() => setMsg({ text: NOT_READY, bad: true }));
+  const [test, setTest] = useState({ text: "", kind: "bottle-prompts", mood: "adults" });
+  const load = () => view<RulesData>("rules").then(setD).catch(() => setMsg({ text: NOT_READY, bad: true }));
   useEffect(() => {
     load();
   }, []);
@@ -137,6 +159,11 @@ function RulesSection({ prefill }: { prefill: { pattern: string; scope: string }
     setMsg(res.ok ? { text: `Rule ${r.active ? "paused" : "back on"}.` } : { text: `Not changed: ${res.error}`, bad: true });
     load();
   };
+  const limitToFamily = async (c: Clash) => {
+    const res = await act("rule.set_scope", { id: c.id, scope: "family-safe" });
+    setMsg(res.ok ? { text: `"${c.pattern}" now applies to Bacche + Parivaar only.` } : { text: `Not changed: ${res.error}`, bad: true });
+    load();
+  };
   const remove = async (r: RuleRow) => {
     if (!window.confirm(`Delete the rule "${r.pattern}"?`)) return;
     const res = await act("rule.delete", { id: r.id });
@@ -146,7 +173,7 @@ function RulesSection({ prefill }: { prefill: { pattern: string; scope: string }
 
   const testResult = useMemo(() => {
     if (!test.text.trim() || !d) return null;
-    const hit = matchRule(test.text, compileAll(d.rules, test.kind));
+    const hit = matchRule(test.text, compileAll(d.rules, test.kind, test.kind === "bottle-prompts" ? test.mood : undefined));
     return hit ? `Blocked by: ${TYPE_HELP[hit.rule_type].split(":")[0]} "${hit.pattern}"` : "Passes your rules. (The built-in safety rules still apply on top.)";
   }, [test, d]);
 
@@ -197,14 +224,50 @@ function RulesSection({ prefill }: { prefill: { pattern: string; scope: string }
         <div className="font-bold">Test a sentence</div>
         <div className="flex flex-wrap gap-2">
           <input className={`${input} min-w-[14rem] flex-1`} value={test.text} onChange={(e) => setTest({ ...test, text: e.target.value })} placeholder="Type a prompt to check it against your rules" />
-          <select className={input} value={test.kind} onChange={(e) => setTest({ ...test, kind: e.target.value })}>
-            {(d?.scopes ?? []).filter((s) => s !== "all").map((s) => (
+          <select className={input} aria-label="Content kind" value={test.kind} onChange={(e) => setTest({ ...test, kind: e.target.value })}>
+            {(d?.scopes ?? []).filter((s) => s !== "all" && !(s in SCOPE_LABEL)).map((s) => (
               <option key={s} value={s}>{KIND_LABEL[s] ?? s}</option>
             ))}
           </select>
+          {test.kind === "bottle-prompts" && (
+            <select className={input} aria-label="Mood" value={test.mood} onChange={(e) => setTest({ ...test, mood: e.target.value })}>
+              {MOODS.map((m) => (
+                <option key={m.id} value={m.id}>{m.label}</option>
+              ))}
+            </select>
+          )}
         </div>
         {testResult && <p className="font-bold">{testResult}</p>}
       </div>
+
+      {d?.adultsBlocked && (
+        <p className="text-sm">
+          Spin the Bottle Adults: your rules drop <b>{d.adultsBlocked.builtin}</b> of {d.adultsBlocked.builtinTotal} built-in prompts
+          {d.adultsBlocked.library ? (
+            <>
+              {" "}and <b>{d.adultsBlocked.library.blocked}</b> of {d.adultsBlocked.library.checked} library items
+            </>
+          ) : null}
+          .
+        </p>
+      )}
+      {!!d?.clashes?.length && (
+        <div className={`${box} space-y-2 text-sm`} role="region" aria-label="Rules that clash with Adults">
+          <div className="font-bold">These rules also block the Adults (18+) mood</div>
+          <p className="text-xs">They were probably meant for kids and families. Limiting a rule keeps it for Bacche and Parivaar and stops it dropping Adults cards. The built-in safety limits still apply to Adults either way.</p>
+          <ul className="space-y-2">
+            {d.clashes.map((c) => (
+              <li key={c.id} className="space-y-1 border-t border-[#1e1a17]/20 pt-2">
+                <div>
+                  <span className="font-mono font-bold">{c.pattern}</span> · {c.rule_type === "topic" ? "topic ban" : c.rule_type} · {KIND_LABEL[c.scope] ?? c.scope} · blocks <b>{c.count}</b> Adults prompt{c.count === 1 ? "" : "s"}
+                </div>
+                <div className="text-xs">e.g. {c.examples.map((x) => `“${x}”`).join(" · ")}</div>
+                <button className={button} onClick={() => limitToFamily(c)}>Limit to Bacche + Parivaar</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {d && !d.rules.length && <p className="text-sm">No rules yet.</p>}
       {!!d?.rules.length && (

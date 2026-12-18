@@ -197,7 +197,7 @@ async function screenServed(kind: LibraryKind, rows: { data: unknown }[], contex
     const shaped = shapeServed(kind, rows, context);
     if (shaped == null) return null;
     // Rules and strictness settings added after an item was saved still apply when it's served.
-    const ruled = applyRules(kind, shaped, await loadRules());
+    const ruled = applyRules(kind, shaped, await loadRules(), undefined, kind === "bottle-prompts" ? toneOf(context) : undefined);
     if (ruled == null || kind !== "bottle-prompts") return ruled;
     return applyBottlePolicy(ruled as BottleBatch, offFor(await loadBottlePolicy(), toneOf(context)));
   } catch {

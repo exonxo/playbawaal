@@ -76,6 +76,8 @@ export async function runAction(action: AdminAction, body: Record<string, unknow
         return await engine.ruleAdd(body, ctx);
       case "rule.set_active":
         return await engine.ruleSetActive(body, ctx);
+      case "rule.set_scope":
+        return await engine.ruleSetScope(body, ctx);
       case "rule.delete":
         return await engine.ruleDelete(body, ctx);
       case "policy.set":
