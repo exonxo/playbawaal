@@ -10,7 +10,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from "react-dom";
 import { Sticker } from "@/components/paper/Paper";
 import { playerColor } from "@/lib/colors";
+import { playAvatarSound } from "@/lib/avatarSounds";
 import { RoomAudioProvider, useSfx } from "@/lib/roomAudio";
+import { playSfx, type Sfx } from "@/lib/sfx";
 import { CROWD_MS, clampStyle, detectJoins, enqueue, entranceMs, holdDeadline, newTracker, paletteFor, pickStyle, GAP_MS, placeTvCard, taglineFor, tvCardSize, type EntranceItem, type JoinPlayer, type Rect, type TvPlacement } from "./logic";
 import { AvatarEntrance, Backdrop, NameEntrance, nameSize } from "./parts";
 
@@ -66,6 +68,20 @@ function markWelcomed(code: string, id: string) {
   try {
     sessionStorage.setItem(welcomeKey(code, id), "1");
   } catch {}
+}
+
+/** Style sounds that are just an impact (no tune): they can sit under the avatar's motif. */
+const IMPACTS: readonly Sfx[] = ["thud", "whoosh", "pop"];
+
+/**
+ * A join's sound: the joiner's avatar motif is the tune. A percussive style sound (thud, whoosh,
+ * pop) lands first as the impact with the motif just after; a tuneful one (fanfare, ding…) is
+ * left out so two melodies never pile up. At most two sounds per join.
+ */
+function joinSound(style: Sfx, avatar: string) {
+  const impact = IMPACTS.includes(style);
+  if (impact) playSfx(style);
+  playAvatarSound(avatar, "short", "idle", impact ? 0.09 : 0);
 }
 
 export function EntranceOverlay(props: EntranceOverlayProps) {
@@ -135,8 +151,11 @@ function Entrances({ code, players, phase, variant, selfId, skipSelf, forceStyle
       const s = styleRef.current;
       // Browsers refuse to vibrate before the first tap; skip the buzz rather than log a warning.
       const tapped = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
-      if (item.self) mine("fanfare", tapped ? [20, 40, 60] : undefined);
-      else if (s) shared(s.sfx);
+      const avatar = item.player.avatar;
+      // Your own join: your avatar's sound and a buzz, on your phone only.
+      if (item.self) mine(() => playAvatarSound(avatar, "short", "happy"), tapped ? [20, 40, 60] : undefined);
+      // Someone else: their avatar's sound, once in the room (TV, or the host phone with no TV).
+      else if (s) shared(() => joinSound(s.sfx, avatar));
       setBurstKey(s?.backdrop === "confetti" && !reduced && waiting <= 3 ? key : null);
     } else {
       setSpoken(`${item.count} more joined`);

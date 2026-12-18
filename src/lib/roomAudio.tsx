@@ -13,6 +13,10 @@ interface RoomAudio {
   isTv?: boolean;
 }
 
+/** A named sound, or any other sound to play (e.g. an avatar's signature). */
+export type Cue = Sfx | (() => void);
+const play = (c: Cue) => (typeof c === "function" ? c() : playSfx(c));
+
 const Ctx = createContext<RoomAudio>({ together: true, isStage: false });
 
 export const RoomAudioProvider = Ctx.Provider;
@@ -27,13 +31,13 @@ export function useSfx() {
   // In one room exactly one device plays shared sounds: the TV if there is one, else the host phone.
   const playsShared = !together || (isStage && (isTv || !tvOn));
   const shared = useCallback(
-    (s: Sfx) => {
-      if (playsShared) playSfx(s);
+    (s: Cue) => {
+      if (playsShared) play(s);
     },
     [playsShared],
   );
-  const mine = useCallback((s: Sfx, buzz?: number | number[]) => {
-    playSfx(s);
+  const mine = useCallback((s: Cue, buzz?: number | number[]) => {
+    play(s);
     if (buzz) vibrate(buzz);
   }, []);
   return { shared, mine, together, isStage, playsShared };
