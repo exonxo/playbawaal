@@ -49,7 +49,8 @@ const act = (type: string, playerId: string, payload?: unknown) => ({ type, play
       ["Post a story saying you love Mondays", "kids", true],
       ["Post a story tagging @everyone in your contacts", "adults", true],
       ["Post a story and mention your best friend in it", "adults", true],
-      ["Who is your crush in this room? Be honest now", "adults", false],
+      ["Who is your crush in this room? Be honest now", "family", false],
+      ["Kiss the person on your right", "adults", false],
       ["What's your secret talent nobody knows about?", "kids", false],
     ];
     for (const [text, tone, social] of banned) assert.ok(breaksBottleRules(text, tone, social), text);
@@ -148,7 +149,8 @@ const act = (type: string, playerId: string, payload?: unknown) => ({ type, play
   await check("SB-14", "a batch validator keeps only rule-passing prompts and needs at least 6", () => {
     const v = validateBottleBatch({ truths: ["Who is your crush in this room?", "What's your most unhinged 2 AM order, honestly?"], dares: ["Do a robot dance for 10 seconds", "Speak like a pirate until next turn", "Sing a jingle like an opera star", "Act like a cat seeing a cucumber", "Do a slow-motion run across the room"], social: ["Post a story tagging @everyone"] }, "adults");
     assert.ok(v);
-    assert.equal(v!.truths.length, 1);
+    // A kind "crush in this room" truth is fine in the bolder Adults set.
+    assert.equal(v!.truths.length, 2);
     assert.equal(v!.social.length, 0);
     assert.equal(validateBottleBatch({ truths: ["What's your favourite food here?"], dares: [] }, "family"), null);
   });

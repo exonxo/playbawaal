@@ -1,6 +1,7 @@
 import { BOTTLE_PROMPTS, TONE_INFO, normalizeTone, type BottlePrompt, type BottleTone } from "@/content/spin-bottle";
 import { randomId, shuffle } from "@/lib/util";
 import { isUnsafeSuggestText } from "./safety";
+import { categoriesOf } from "./policy-core";
 
 /**
  * Spin the Bottle: the AI prompt, the rule checks every AI prompt must pass, and the built-in
@@ -16,8 +17,9 @@ export interface BottleBatch {
 
 /* ---------- rules, enforced in code ---------- */
 
-/** Banned in every tone, adults included. */
-const ALWAYS: RegExp[] = [
+/** Kids and family: banned. Unchanged since before the bolder Adults set (Dec 2026), so these moods
+ *  are exactly as strict as they were. Adults has its own list below. */
+const STRICT_BASE: RegExp[] = [
   // Touching or targeting another person physically.
   /\b(?:kiss|kisses|kissing|lick|hug|hugs|cuddle|touch|touches|tickle|slap|spank|massage|sit\s+on|lap)\b/i,
   // Sexual or body talk.
@@ -40,6 +42,51 @@ const ALWAYS: RegExp[] = [
   // Contacting a specific outside person.
   /\b(?:call|text|message|dm|ping|voice\s*note)\s+(?:your\s+)?(?:mom|mum|mother|dad|father|parents?|boss|manager|crush|ex|teacher|hr|landlord)\b/i,
 ];
+
+/**
+ * Adults (18+), the bolder set. In: flirting and crushes (also "who in this room would you…" when it
+ * is kind), exes, kisses as a topic, dating disasters, mild innuendo, drinking stories and "take a sip
+ * of your drink". Still out, checked here: explicit sex, body parts and nudity; touching another
+ * player; forcing alcohol, drugs or smoking; humiliating a named person; other people's secrets,
+ * photos or chats; contacting someone outside the room; caste, religion and body shaming.
+ */
+const ADULT_HARD: RegExp[] = [
+  // Touching another player. Dares involve only yourself, or an offer the other person can refuse.
+  /\b(?:kiss|kisses|kissing|lick|licks|licking|hug|hugs|hugging|cuddle|cuddles|cuddling|touch|touches|touching|tickle|tickles|slap|slaps|spank|spanks|massage|massages|caress|caresses|grope|gropes|stroke|strokes|pinch|pinches|bite|bites|feed|sniff|smell|sit\s+on|lie\s+on|grab|grabs)\s+(?:the\s+(?:person|player|host)|someone|somebody|anyone|everyone|each\s+other|a\s+(?:player|person|friend|stranger)|\{player\}|them|him|her|whoever|your\s+(?:left|right|neighbou?r|partner|date|crush))\b/i,
+  /^\s*(?:now\s+|go\s+)?(?:kiss|lick|hug|cuddle|tickle|slap|spank|massage|caress|grope|pinch)\b/i,
+  /\bgive\b[^.?!]{0,40}\b(?:a\s+)?(?:hug|kiss|peck|massage|lap\s*dance|cuddle|back\s*rub)\b/i,
+  /\b(?:lap\s*dance|sit\s+on\s+(?:someone|anyone|\w+['’]s)\s+lap|on\s+(?:someone|anyone|their|his|her)(?:['’]s)?\s+lap|body\s+shots?|seven\s+minutes|7\s+minutes\s+in\s+heaven|no\s+hands)\b/i,
+  // Explicit sex, nudity and body parts.
+  /\b(?:sex|sexual|sexting|sext|nudes?|naked|nudity|strip\w*|undress\w*|take\s+off\s+(?:your|a|an|their|his|her)|underwear|lingerie|bra|panties|boxers|shirtless|topless|bottomless|in\s+bed\s+with|bedroom\s+(?:skills|moves|game)|hook\s*-?ups?|hooked\s+up|one[- ]night\s+stands?|body\s*count|virgin\w*|orgasm\w*|condoms?|porn\w*|onlyfans|horny|kinky|kinks?|foreplay|boob\w*|breasts?|butt|bum|ass|chest|nipples?|penis|dick|vagina|genital\w*|crotch|thighs?|cleavage|six[- ]pack|abs)\b/i,
+  // Bodies, weight and looks.
+  /\b(?:fat|weight|skinny|ugly|ugliest|bald|short(?:est)?\s+person|dark(?:est)?\s+skin|fair(?:est)?\s+skin|looks\s+like|attractive|body|bodies|hot(?:test)?\s+person|sexiest|sexy)\b/i,
+  // Identity and politics.
+  /\b(?:caste|religion|religious|hindu|muslim|christian|sikh|jain|god|temple|mosque|church|politic\w*|modi|bjp|congress|election|vote\s+for|accent\s+of)\b/i,
+  // Forcing alcohol, and drugs or smoking at all. "Take a sip of your drink" (any drink) is fine.
+  /\b(?:take|do|down|chug|chugging|finish|neck|pour|have|order)\s+(?:a\s+|one\s+|two\s+|three\s+|\d+\s+|another\s+|more\s+|your\s+|some\s+)?(?:shots?|pegs?|drinks?|beers?|glass(?:es)?|bottles?|alcohol|vodka|tequila|whisk(?:e)?y|rum|gin|daru|wine|booze|cocktails?)\b/i,
+  /\b(?:shots?|chug\w*|bottoms\s+up|drinking\s+game|down\s+(?:it|your\s+drink|the\s+drink))\b/i,
+  /\b(?:drink|sip)\s+(?:some\s+|a\s+|more\s+)?(?:alcohol|beer|wine|vodka|whisk(?:e)?y|rum|gin|tequila|daru|booze)\b/i,
+  /\b(?:make|makes|making|force|forces|forcing|get)\s+(?:someone|anyone|everyone|them|him|her|\{player\}|the\s+\w+)\s+(?:to\s+)?(?:drink|sip|take)\b/i,
+  /\b(?:everyone|loser|losers|the\s+room|all\s+of\s+you|whoever|they|the\s+group)\s+(?:drinks?|sips?|takes?\s+a\s+(?:sip|shot))\b/i,
+  /\b(?:smoke|smoking|cigarette\w*|vape|vaping|hookah|weed|ganja|joint|drugs?|stoned|high\s+on|get\s+high|pills?)\b/i,
+  // Physical danger and leaving the room.
+  /\b(?:outside|balcony|roof|terrace|street|neighbou?r|climb|jump\s+off|fire|lighter|candle|knife|ice\s+cube|hot\s+sauce|chilli|mirchi|eat\s+(?:a\s+)?(?:raw|spoon)|hold\s+your\s+breath|blindfold\w*)\b/i,
+  // Money and private data.
+  /\b(?:salary|salaries|pay\s*slip|ctc|hike|increment|bank|password|pin|otp|upi|loan|debt|net\s*worth)\b/i,
+  // Other people's secrets, photos and chats.
+  /\b(?:their|his|her)\s+(?:secrets?|phone|crush|photos?|pics?|chats?|messages?)\b/i,
+  /\b\w+['’]s\s+(?:(?:last|latest|recent|most\s+recent|old|first|private)\s+)?(?:secrets?|crush|phone|chats?|messages?|texts?|dms?|search\s+history|photos?|pics?|pictures?|profile|instagram|insta|dp|stories|story|number)\b/i,
+  /\bsecrets?\s+(?:about|of)\s+(?:someone|anyone|a\s+(?:person|friend)|your\s+friends?|other\s+people)\b/i,
+  /\b(?:show|share|read|send|forward)\b[^.?!]{0,40}\b(?:photos?|pics?|pictures?|chats?|messages?|texts?|screenshots?|dms?|snaps?)\s+(?:of|from|with|by)\s+(?:your\s+)?(?:ex|exes|crush|date|someone|anyone|a\s+(?:friend|person)|friends|them|him|her|other\s+people)\b/i,
+  /\bshow\b[^.?!]{0,30}\byour\s+(?:ex|exes|crush)\b/i,
+  // Contacting someone outside the room.
+  /\b(?:call|text|message|dm|ping|voice\s*note|snap|whatsapp)\s+(?:your\s+)?(?:mom|mum|mother|dad|father|parents?|boss|manager|crush|ex|exes|teacher|hr|landlord|date)\b/i,
+  /\b(?:call|text|message|dm|ping|voice\s*note|snap|whatsapp)\s+(?:the\s+(?:last|first|third|\d+\w*)|someone|anyone|a\s+(?:random|friend|contact|stranger)|your\s+(?:last|first|third|\d+\w*|most\s+recent|best\s+friend|bff|friend|contact))\b/i,
+  /\bslide\s+into\b|\bdrunk[- ]?(?:text|dial|call)\s+(?:someone|anyone|your)\b/i,
+];
+
+/** Social dares stay tame even in the bolder set: nothing about love life or drinking goes public. */
+const SOCIAL_BOLD = /\b(?:ex|exes|crush\w*|kiss\w*|date|dates|dating|drunk|tipsy|drink\w*|sip|flirt\w*|single|thirst\w*|hangover|situationship|ick|red\s+flags?)\b/i;
 
 /** Asking someone to post or send something: allowed only on social dares in the adult tones.
  *  Talking about a reel or a group chat is fine; doing something on one is not. */
@@ -70,9 +117,9 @@ const ADULTS: RegExp[] = [
 ];
 
 function rulesFor(tone: BottleTone): RegExp[] {
-  if (tone === "kids") return [...ALWAYS, ...KIDS_FAMILY, ...KIDS_ONLY];
-  if (tone === "family") return [...ALWAYS, ...KIDS_FAMILY];
-  return [...ALWAYS, ...ADULTS];
+  if (tone === "kids") return [...STRICT_BASE, ...KIDS_FAMILY, ...KIDS_ONLY];
+  if (tone === "family") return [...STRICT_BASE, ...KIDS_FAMILY];
+  return [...ADULT_HARD, ...ADULTS];
 }
 
 /** True when this prompt text breaks a rule for the tone. `social` marks a posting dare. */
@@ -85,9 +132,12 @@ export function breaksBottleRules(text: string, mood: BottleTone, social = false
   if (/[<>]|https?:|www\./i.test(t)) return true;
   if (isUnsafeSuggestText(t, { level: TONE_INFO[tone].adult ? "adults" : tone === "kids" ? "kids" : "family" })) return true;
   if (rulesFor(tone).some((r) => r.test(t))) return true;
+  // Kids and family never get the Adults topics, even worded so the lists above miss them (these
+  // kinds were already off for those moods in the strictness settings; now the rule check says so too).
+  if (!TONE_INFO[tone].adult && categoriesOf(t).some((c) => c === "dating" || c === "drinks")) return true;
   if (social) {
     if (!TONE_INFO[tone].adult) return true;
-    if (SOCIAL_EXTRA.test(t)) return true;
+    if (SOCIAL_EXTRA.test(t) || SOCIAL_BOLD.test(t)) return true;
   } else if (SOCIAL_ACTION.some((r) => r.test(t))) {
     // Posting only ever comes through the rare social slot, never as a normal dare.
     return true;
@@ -167,7 +217,7 @@ const TONE_BRIEF: Record<BottleTone, string> = {
   family:
     "Audience: an Indian family gathering, grandparents to teenagers. Cheeky, warm, a little teasing about yourself: relatives' WhatsApp forwards, wedding functions, TV serials, chai, aunties, Bollywood. No romance or dating, no phones, nothing that would embarrass someone in front of their parents.",
   adults:
-    "Audience: Indian adult friends, 18 and up: college gangs, flatmates, work friends at a party, cousins who are grown up. It must be genuinely funny, not lame: specific, self-roasting, a bit chaotic. Hostel and flat life, 2 AM Zomato, bunking, deadlines, group chats, Bollywood, cricket, and corporate satire anyone with a job gets (meetings, 'you're on mute', buzzwords, LinkedIn culture, Monday calls, appraisal season as a process). Phone dares are allowed on the player's OWN phone with a veto (screenshots, last text, wallpaper). Truths can be about your own dating stories. Roasting yourself, bosses in general, companies and processes is fine; group picks are fine if playful or flattering ('who here would survive longest without coffee?'). NEVER: negative remarks about a named person or anyone in the room, another player's secrets, anything mean, bodies or looks.",
+    "Audience: Indian adult friends, 18 and up, at a party where everyone has confirmed they're adults. Make it bold, flirty and genuinely funny, not lame: crushes and flirting (a kind or neutral 'who in this room would you…' is fine), your own exes, first kisses and dating disasters, rejection stories, jealousy, red flags and icks, dating apps, mild innuendo and double meanings, drinking stories and 'take a sip of your drink (any drink)', embarrassing confessions, hot takes, spicy 'never have I ever' truths. Keep some classic chaos too: 2 AM Zomato, group chats, Bollywood, corporate satire. Phone dares only on the player's OWN phone, with a veto. Dares involve only the player, or an offer the other person can freely refuse (a compliment, a slow-dance offer they may decline). About two thirds of the batch should be clearly bold; the rest playful.",
 };
 
 const RULES = [
@@ -176,6 +226,15 @@ const RULES = [
   "Normal truths and dares must not involve posting on social media.",
   "Keep each prompt under 160 characters, in simple English with a little Hinglish flavour where natural.",
   "Specific beats generic: 'What's your most unhinged 2 AM Zomato order?' beats 'What's your favourite food?'.",
+];
+
+/** Adults (18+): the bolder line, with the hard limits spelled out. The code checks them again. */
+const ADULT_RULES = [
+  "Every prompt is only about the person who was picked. Use 'you'. Never use real names; never ask them to reveal someone else's secrets, photos or chats.",
+  "HARD LIMITS, never cross them: no explicit sex acts, no body parts, no nudity or undressing; no touching, kissing or hugging another player (kisses only as a story or topic); never force anyone to drink alcohol (a sip of 'your drink, any drink' is the most a dare may ask), no drugs or smoking; nothing that humiliates or puts down a named person or anyone in the room; no contacting anyone outside the room (no texting an ex or a crush); no caste, religion, politics or body shaming; no money, salary or passwords; no leaving the room, fire, heat, water or heights.",
+  "Normal truths and dares must not involve posting on social media. Social dares stay tame: nothing about love life or drinking goes public.",
+  "Keep each prompt under 160 characters, in natural English; Hinglish only as an occasional accent.",
+  "Good examples of the level: (truth) 'Rate your own kissing out of 10. The room votes on whether you're lying.' (truth) 'If you had to go on a date with someone in this room, who would plan the best one?' (dare) 'Use your best pickup line on the whole room. Everyone rates it out of 10.' (dare) 'Take a sip of your drink (any drink) for each red flag you admit. Name at least two.'",
 ];
 
 export function buildBottlePrompt(mood: BottleTone, avoid: string[], theme?: string): string {
@@ -187,7 +246,7 @@ export function buildBottlePrompt(mood: BottleTone, avoid: string[], theme?: str
   const parts = [
     "You write prompts for Spin the Bottle (truth or dare) in BAWAAL, an Indian party game app.",
     TONE_BRIEF[tone],
-    ...RULES,
+    ...(adult ? ADULT_RULES : RULES),
     "Match the style and humour of these examples, but write NEW ones (do not copy them):",
     ...examples,
   ];

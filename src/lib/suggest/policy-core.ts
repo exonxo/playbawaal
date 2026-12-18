@@ -9,16 +9,17 @@ import { BOTTLE_TONES, normalizeTone, type BottleTone } from "@/content/spin-bot
  * built-in deck, so a switched-off kind never reaches the TV.
  */
 
-export const BOTTLE_CATEGORIES = ["phone", "social", "dating", "picks", "physical", "roast"] as const;
+export const BOTTLE_CATEGORIES = ["phone", "social", "dating", "picks", "physical", "roast", "drinks"] as const;
 export type BottleCategory = (typeof BOTTLE_CATEGORIES)[number];
 
 export const CATEGORY_INFO: Record<BottleCategory, { label: string; hint: string }> = {
   phone: { label: "Phone dares", hint: "Screenshots, last text, wallpaper, search history" },
   social: { label: "Social dares", hint: "Posting a story or status (adult moods only)" },
-  dating: { label: "Dating stories", hint: "Your own dates and love life" },
+  dating: { label: "Dating and flirting", hint: "Dates, crushes, exes, kisses, flirting (adults only)" },
   picks: { label: "Group picks", hint: "\"Who here would…\" questions" },
   physical: { label: "Moving dares", hint: "Dancing, hopping, jumping jacks" },
   roast: { label: "Roasts", hint: "Roasting yourself, the boss or the company" },
+  drinks: { label: "Drink stories", hint: "Drinking stories and \"take a sip of your drink\" (adults only)" },
 };
 
 /** Kinds each mood can ever have. The rest are off and can't be switched on. */
@@ -30,7 +31,8 @@ export const MOOD_ALLOWS: Record<BottleTone, BottleCategory[]> = {
 
 const DETECT: Record<Exclude<BottleCategory, "social">, RegExp> = {
   phone: /\b(?:phone|screenshot|gallery|camera\s*roll|wallpaper|autocorrect|search\s+history|screen\s*time|last\s+(?:sent\s+)?(?:text|message|photo)|recent\s+photo|selfie)\b/i,
-  dating: /\b(?:date|dates|dating|crush|situationship|relationship|love\s+life|first\s+kiss|propos\w*|valentine)\b/i,
+  dating: /\b(?:date|dates|dating|crush\w*|situationship|relationship|love\s+life|kiss\w*|propos\w*|valentine|flirt\w*|pickup\s+line|ex|exes|breakup|break\s+up|single|wingman|ick|romantic|romance|seducti\w*|wink|slow\s+dance|dating\s+app|love\s+song|love\s+language|jealous|rejected|turned\s+someone\s+down)\b/i,
+  drinks: /\b(?:drinks?|drinking|drunk|tipsy|sip|hangover|beer|wine|vodka|whisk(?:e)?y|rum|tequila|peg|daru|cocktails?|after-party)\b/i,
   picks: /\b(?:who\s+(?:here|in\s+this\s+(?:room|group))|which\s+(?:of\s+you|person\s+here)|anyone\s+here)\b/i,
   physical: /\b(?:dance|dancing|hop|hopping|jump\w*|push-?ups?|squats?|run|running|walk\s+like|balance|spin\s+around|plank)\b/i,
   roast: /\b(?:roast\w*|boss|manager|appraisal|hr\b|company|clients?)\b/i,

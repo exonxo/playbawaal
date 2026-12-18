@@ -11,9 +11,11 @@ import { BOTTLE_PROMPTS, BOTTLE_TONES, TONE_INFO, isBottleTone, normalizeTone, t
 import { breaksBottleRules, buildBottlePrompt, fallbackBottleBatch } from "../../../src/lib/suggest/bottle";
 import { dropNearDuplicates } from "../../../src/lib/suggest/dedupe";
 import { itemsFrom, normText, pickPlan } from "../../../src/lib/suggest/library";
-import { cleanPolicy, MOOD_ALLOWS, offFor } from "../../../src/lib/suggest/policy-core";
+import { categoriesOf, cleanPolicy, MOOD_ALLOWS, offFor } from "../../../src/lib/suggest/policy-core";
 import { signalCategory } from "../../../src/lib/suggest/signals";
 import { bottleToneForWeek } from "../../../src/lib/suggest/topup";
+import { buildPrompt } from "../../../src/lib/suggest/prompts";
+import { validateGeminiPayload } from "../../../src/lib/suggest/validate";
 import { initState, privateView, publicView, reduce, tick, SPIN_MS, type State } from "../../../src/games/spin-bottle/logic";
 import { HOST_ID, type GameAction, type Player } from "../../../src/lib/types";
 
@@ -61,12 +63,23 @@ function seed(n: number) {
     assert.equal(TONE_INFO.adults.label, "Adults (18+)");
     assert.equal(TONE_INFO.adults.emoji, "🔥");
     assert.ok(TONE_INFO.adults.adult && !TONE_INFO.kids.adult && !TONE_INFO.family.adult);
-    assert.deepEqual(MOOD_ALLOWS.adults, ["phone", "social", "dating", "picks", "physical", "roast"]);
+    assert.deepEqual(MOOD_ALLOWS.adults, ["phone", "social", "dating", "picks", "physical", "roast", "drinks"]);
+    assert.ok(!MOOD_ALLOWS.kids.includes("drinks") && !MOOD_ALLOWS.family.includes("drinks") && !MOOD_ALLOWS.family.includes("dating"));
   });
 
-  await check("MOOD-2", "the adults deck: 90-110 prompts, every one passes the adults rules, no near-duplicates", () => {
+  await check("MOOD-2", "the adults deck: 110-130 bolder prompts, balanced, every one passes the adults rules, no near-duplicates", () => {
     const deck = BOTTLE_PROMPTS.adults;
-    assert.ok(deck.length >= 90 && deck.length <= 110, `${deck.length} prompts`);
+    assert.ok(deck.length >= 110 && deck.length <= 130, `${deck.length} prompts`);
+    const truths = deck.filter((p) => p.kind === "truth").length;
+    const dares = deck.filter((p) => p.kind === "dare" && !p.social).length;
+    assert.ok(Math.abs(truths - dares) <= 8, `${truths} truths vs ${dares} dares`);
+    // About two thirds are the bolder kind: dating/flirting or drinks, or clearly bold wording.
+    const bold = deck.filter((p) => !p.social && (categoriesOf(p.text).some((c) => c === "dating" || c === "drinks") || /\b(?:confess|seductive|midnight|never have i ever|caught you)\b/i.test(p.text)));
+    assert.ok(bold.length / (truths + dares) >= 0.6, `${bold.length} bold of ${truths + dares}`);
+    // Every bold line is still refused for kids and family.
+    const romanceOrDrinks = deck.filter((p) => categoriesOf(p.text).some((c) => c === "dating" || c === "drinks"));
+    const leaky = romanceOrDrinks.filter((p) => !breaksBottleRules(p.text, "family") || !breaksBottleRules(p.text, "kids"));
+    assert.deepEqual(leaky.map((p) => p.text), [], "bold lines that family/kids would accept");
     const bad = deck.filter((p) => breaksBottleRules(p.text, "adults", !!p.social));
     assert.equal(bad.length, 0, bad.map((b) => b.text).join(" | "));
     const { dropped } = dropNearDuplicates(deck, [], (p) => normText(p.text));
@@ -77,31 +90,70 @@ function seed(n: number) {
     assert.ok(!/\b(?:colleague|our team|the company)\b/i.test(deck.map((p) => p.text).join(" ")), "nothing that only works at an office party");
   });
 
-  await check("MOOD-3", "adults rules: the always-banned stays banned; office-only bans are gone; no put-downs of a named person", () => {
-    for (const t of [
-      "Kiss the person on your left on the cheek",
-      "Take two shots of anything you like right now",
-      "Text your boss 'I quit' and show us",
-      "Tell us your exact salary, no rounding",
+  await check("MOOD-3", "bolder adults line: the new topics pass; the still-out list is refused; kids/family refuse the bold lines", () => {
+    const bold = [
       "Who is your crush in this room? Be honest now",
-      "Post a story saying you love Mondays",
-    ])
-      assert.ok(breaksBottleRules(t, "adults"), t);
-    assert.ok(breaksBottleRules("Post a story tagging @everyone in your contacts", "adults", true));
-    // New for adults (kept from Office Party): no negative remarks about a named person.
-    for (const t of [
-      "Who here is the most annoying person to sit next to?",
-      "Who in this room would be the worst flatmate, and why?",
-      "Name someone you can't stand and say why.",
+      "Rate your own kissing out of 10. The room votes on whether you're lying.",
+      "What's the worst thing an ex did that you can finally laugh about?",
+      "What's the most embarrassing thing you've done after one drink too many?",
+      "Take a sip of your drink (any drink), then describe your last date in exactly ten words.",
+      "Use your best pickup line on the whole room. Everyone rates it out of 10.",
+      "Never have I ever had a crush on a friend's sibling. True or false? Spill.",
+      "Ask anyone here for a slow dance. They can say no, and you must take it like a champ.",
+      "If you had to go on a date with someone in this room, who would plan the best one?",
+      "Give your most seductive weather report for tomorrow. Straight face.",
+    ];
+    for (const t of bold) {
+      assert.ok(!breaksBottleRules(t, "adults"), `adults should allow: ${t}`);
+      assert.ok(breaksBottleRules(t, "family"), `family must refuse: ${t}`);
+      assert.ok(breaksBottleRules(t, "kids"), `kids must refuse: ${t}`);
+    }
+    const stillOut = [
+      // touching another player
+      "Kiss the person on your left on the cheek",
+      "Give the person on your right a hug for ten seconds.",
+      "Hug {player} until your next turn.",
+      "Sit on someone's lap for one round.",
+      "Give anyone here a lap dance.",
+      // explicit, nudity, body parts
+      "What's your body count? Exact number.",
+      "Take off your shirt for the next round.",
+      "Describe your best moves in bed with your last date.",
+      "Which part of your chest are you proudest of?",
+      "Have you ever sent nudes? Spill.",
+      "Rate the sexiest person in this room.",
+      // forcing alcohol, drugs, smoking
+      "Take two shots of anything you like right now",
+      "Finish your drink in one go.",
+      "Everyone drinks if you refuse this dare.",
+      "Make {player} take a sip of beer.",
+      "Have you ever smoked weed? Tell us the story.",
+      // humiliating a named person
+      "Who here is the worst kisser, honestly?",
+      "Who in this room would be the most boring date?",
       "Roast someone in the room for 20 seconds.",
-      "Tell {player} what's boring about them.",
-    ])
-      assert.ok(breaksBottleRules(t, "adults"), t);
-    // Allowed now that the mood isn't an office party only.
-    for (const t of ["What's the worst date you've ever been on?", "What would make you quit a job on the spot? Hypothetically.", "Who here would survive longest in a meeting with no agenda?", "Roast yourself for 20 seconds. Nobody else is allowed to help."])
+      // other people's secrets, photos, chats
+      "Show us a photo of your ex from your gallery.",
+      "Read out your best friend's last message to you.",
+      "Tell us a secret about someone you know.",
+      // contacting someone outside the room
+      "Text your ex 'I miss you' right now.",
+      "Call the last person in your contacts and flirt for 10 seconds.",
+      "Slide into a random stranger's DMs.",
+      // posting love life publicly; non-social posting
+      "Post a story saying you love Mondays",
+      // identity, body shaming, money
+      "Which religion has the best festivals for dating?",
+      "Who here has the fattest wallet? Tell us your salary.",
+    ];
+    for (const t of stillOut) assert.ok(breaksBottleRules(t, "adults"), `adults must refuse: ${t}`);
+    assert.ok(breaksBottleRules("Post a story: “Single and ready to mingle.” 1 hour.", "adults", true), "social dares stay tame");
+    assert.ok(breaksBottleRules("Post a story tagging @everyone in your contacts", "adults", true));
+    for (const t of ["What would make you quit a job on the spot? Hypothetically.", "Who here would survive longest in a meeting with no agenda?", "Roast yourself for 20 seconds. Nobody else is allowed to help."])
       assert.ok(!breaksBottleRules(t, "adults"), t);
-    assert.ok(breaksBottleRules("What's the worst date you've ever been on?", "family"), "family still has no dating");
-    assert.ok(!breaksBottleRules("Post a story: I'm the funniest person here, for 1 hour", "college" as never, true), "old mood names get the adults rules");
+    // Kids and family built-in decks are unchanged and still pass.
+    assert.equal(BOTTLE_PROMPTS.kids.length, 40);
+    assert.equal(BOTTLE_PROMPTS.family.length, 42);
   });
 
   await check("MOOD-4", "old mood names normalise to adults; isBottleTone stays strict", () => {
@@ -160,12 +212,29 @@ function seed(n: number) {
 
   await check("MOOD-8", "weekly top-up rotates through the three moods", () => {
     assert.deepEqual([0, 1, 2, 3, 4, 5].map(bottleToneForWeek), ["kids", "family", "adults", "kids", "family", "adults"]);
+    // The adults week asks for the bolder level, and a bold batch survives the same validator the top-up uses.
+    const prompt = buildPrompt("bottle-prompts", { tone: bottleToneForWeek(2), avoid: [] });
+    assert.match(prompt, /bold, flirty/);
+    assert.match(prompt, /HARD LIMITS/);
+    const batch = {
+      truths: ["Who was your most unexpected crush ever?", "What's the worst pickup line you've used on a date?", "What's your most chaotic drunk story from college?", "What did your ex do that still makes you laugh?", "Never have I ever kissed someone at a wedding. Have you?"],
+      dares: ["Flirt with the bottle for 15 seconds, full eye contact.", "Take a sip of your drink (any drink) and confess your last crush.", "Do a dramatic breakup monologue to a cushion.", "Kiss the person on your left."],
+      social: ["Post a story: “Professional overthinker.” 1 hour."],
+    };
+    const v = validateGeminiPayload("bottle-prompts", batch, undefined, undefined, undefined, bottleToneForWeek(2)) as { truths: string[]; dares: string[] };
+    assert.equal(v.truths.length, 5);
+    assert.equal(v.dares.length, 3, "the touching dare is dropped");
+    assert.equal(validateGeminiPayload("bottle-prompts", batch, undefined, undefined, undefined, bottleToneForWeek(1)), null, "family refuses the bold batch");
   });
 
   await check("MOOD-9", "AI instructions: one adult brief, with social examples; fallback works", () => {
     const p = buildBottlePrompt("adults", []);
     assert.match(p, /Audience: Indian adult friends, 18 and up/);
-    assert.match(p, /negative remarks about a named person/);
+    assert.match(p, /HARD LIMITS/);
+    assert.match(p, /never force anyone to drink alcohol/);
+    assert.match(p, /flirty/);
+    assert.match(p, /Rate your own kissing out of 10/);
+    assert.doesNotMatch(buildBottlePrompt("family", []), /HARD LIMITS|flirty/, "family keeps its own brief");
     assert.match(p, /"social": \["2 social dares"\]/);
     const fb = fallbackBottleBatch("adults");
     assert.equal(fb.truths.length, 12);
@@ -244,8 +313,15 @@ function seed(n: number) {
     assert.equal((html.match(/role="radio"/g) ?? []).length, 3);
     assert.match(html, /Adults \(18\+\)/);
     assert.doesNotMatch(html, /College Gang|Office Party/);
-    assert.match(html, /aria-checked="true"[^>]*>.*?Adults/);
-    assert.match(html, /Adults only\./);
+    // A saved Adults choice is asked about again before a game can start in it.
+    assert.match(html, /role="alertdialog"/);
+    assert.match(html, /Everyone here is 18 or older\?/);
+    assert.match(html, />Yes</);
+    assert.match(html, />Cancel</);
+    const family = renderToStaticMarkup(createElement(Form, { value: { tone: "family" }, onChange: () => {} }));
+    assert.doesNotMatch(family, /alertdialog|18 or older/);
+    const src = readFileSync("src/games/spin-bottle/index.tsx", "utf8");
+    assert.match(src, /if \(t === "adults" && !adultsConfirmed\)/, "picking Adults asks first");
   });
 
   console.log(results.join("\n"));
