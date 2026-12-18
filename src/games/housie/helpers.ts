@@ -5,11 +5,11 @@ export type Ticket = number[][];
 export type Prize = "early5" | "top" | "middle" | "bottom" | "full";
 
 export const PRIZES: { id: Prize; label: string; hint: string; points: number }[] = [
-  { id: "early5", label: "Early Five", hint: "Koi bhi 5", points: 10 },
-  { id: "top", label: "Top Line", hint: "Upar wali", points: 15 },
-  { id: "middle", label: "Middle Line", hint: "Beech wali", points: 15 },
-  { id: "bottom", label: "Bottom Line", hint: "Neeche wali", points: 15 },
-  { id: "full", label: "Full House", hint: "Poora ticket", points: 30 },
+  { id: "early5", label: "Early Five", hint: "Any 5", points: 10 },
+  { id: "top", label: "Top Line", hint: "Top row", points: 15 },
+  { id: "middle", label: "Middle Line", hint: "Middle row", points: 15 },
+  { id: "bottom", label: "Bottom Line", hint: "Bottom row", points: 15 },
+  { id: "full", label: "Full House", hint: "Whole ticket", points: 30 },
 ];
 
 /** The five numbers of one row, left to right. */

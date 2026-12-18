@@ -79,7 +79,7 @@ export function TvTimer({
       className="cut rounded-soft bg-card px-[2vh] py-[1.6vh]"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <TvLabel>{paused ? "Ruka hua" : label}</TvLabel>
+        <TvLabel>{paused ? "Paused" : label}</TvLabel>
         <span
           className={`font-display font-extrabold leading-none tabular-nums ${urgent ? "text-vermilion" : ""}`}
           style={{ fontSize: "clamp(3rem, 9vh, 7rem)" }}
@@ -101,7 +101,7 @@ export function TvTimer({
 export interface BoardRow {
   p: Player;
   score: number;
-  /** Small line under the name, e.g. "+3 is round mein". */
+  /** Small line under the name, e.g. "+3 this round". */
   note?: ReactNode;
   /** Highlighted row (whose turn it is). */
   active?: boolean;

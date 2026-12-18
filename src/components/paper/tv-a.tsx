@@ -107,7 +107,7 @@ export function TvTimer({
   return (
     <div role="timer" aria-label={paused ? `${label}: paused` : `${label}: ${secs} seconds`} className={`flex items-center gap-[1.6vw] ${className}`}>
       <div className="min-w-0 flex-1">
-        <TvLabel className={onDark ? "!text-[#fffdf8]/80" : ""}>{paused ? "Ruka hua hai" : label}</TvLabel>
+        <TvLabel className={onDark ? "!text-[#fffdf8]/80" : ""}>{paused ? "Paused" : label}</TvLabel>
         <div className={`mt-[1vh] h-[1.4vh] min-h-2 overflow-hidden rounded-full border-[1.5px] ${onDark ? "border-[#fffdf8]/70 bg-black/25" : "border-ink bg-paper"}`}>
           <div
             className="h-full"
@@ -157,7 +157,7 @@ export function TvBoard({
   size?: "md" | "lg";
 }) {
   const lg = size === "lg";
-  // Only the rows that really fit are shown (a 720p TV fits fewer), and "+N aur" counts the rest.
+  // Only the rows that really fit are shown (a 720p TV fits fewer), and "+N more" counts the rest.
   const olRef = useRef<HTMLOListElement>(null);
   const [fit, setFit] = useState(max);
   useEffect(() => {
@@ -207,7 +207,7 @@ export function TvBoard({
           </motion.li>
         ))}
       </ol>
-      {rows.length > shown.length && <div className={`pt-[0.6vh] font-bold text-ink/55 ${tv.body}`}>+{rows.length - shown.length} aur</div>}
+      {rows.length > shown.length && <div className={`pt-[0.6vh] font-bold text-ink/55 ${tv.body}`}>+{rows.length - shown.length} more</div>}
     </div>
   );
 }
@@ -227,7 +227,7 @@ export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { 
   const top = rows.filter((r) => r.s > 0).slice(0, 3);
   if (!top.length)
     return (
-      <div className={`flex min-h-0 items-center justify-center text-ink/60 ${tv.lead} ${className}`}>Is baar kisi ke points nahi bane.</div>
+      <div className={`flex min-h-0 items-center justify-center text-ink/60 ${tv.lead} ${className}`}>No one scored this time.</div>
     );
   const slots = [
     { r: top[1], place: 2, h: "50%", delay: 0.75, bg: "var(--paper)" },

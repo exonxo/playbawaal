@@ -48,18 +48,18 @@ function describe(prev: State, next: State, now: number, players: Player[], auto
     const to = after[idx];
     lastMove = { id: (prev.lastMove?.id ?? 0) + 1, color: seat.color, idx, from, to, captured, at: now };
     const finished = next.finished.length > prev.finished.length && next.finished.includes(seat.playerId);
-    if (finished) note = { kind: "finish", text: `${name} #${next.finished.indexOf(seat.playerId) + 1} pe finish!`, at: now, playerId: seat.playerId };
+    if (finished) note = { kind: "finish", text: `${name} finished #${next.finished.indexOf(seat.playerId) + 1}!`, at: now, playerId: seat.playerId };
     else if (captured.length) {
-      const victims = [...new Set(captured.map((c) => nameOf(players, prev.seats.find((x) => x.color === c.color)!.playerId)))].join(" aur ");
-      note = { kind: "capture", text: `Kat gaya! ${name} ne ${victims} ki goti kaati`, at: now, playerId: seat.playerId };
-    } else if (to >= HOME) note = { kind: "home", text: `${name} ki goti ghar pahunchi!`, at: now, playerId: seat.playerId };
-    else if (from === YARD) note = { kind: "out", text: `${name} ki goti bahar aayi!`, at: now, playerId: seat.playerId };
-    else note = { kind: "move", text: `${name} ne ${to - from} khane chale`, at: now, playerId: seat.playerId };
+      const victims = [...new Set(captured.map((c) => nameOf(players, prev.seats.find((x) => x.color === c.color)!.playerId)))].join(" and ");
+      note = { kind: "capture", text: `Kat gaya! ${name} knocked out ${victims}’s piece`, at: now, playerId: seat.playerId };
+    } else if (to >= HOME) note = { kind: "home", text: `${name}’s piece made it home!`, at: now, playerId: seat.playerId };
+    else if (from === YARD) note = { kind: "out", text: `${name}’s piece is out!`, at: now, playerId: seat.playerId };
+    else note = { kind: "move", text: `${name} moved ${to - from} squares`, at: now, playerId: seat.playerId };
   } else if (rolled) {
     const three = prev.sixes >= 2 && next.dice === 6;
     note = three
-      ? { kind: "three6", text: `Teen baar 6! ${name} ki baari gayi`, at: now, playerId: seat.playerId }
-      : { kind: "nomove", text: `${name} ka ${next.dice} — koi chaal nahi`, at: now, playerId: seat.playerId };
+      ? { kind: "three6", text: `Three 6s! ${name} loses the turn`, at: now, playerId: seat.playerId }
+      : { kind: "nomove", text: `${name} rolled ${next.dice} — no move`, at: now, playerId: seat.playerId };
   }
 
   const phaseChanged = next.turn !== prev.turn || next.phase !== prev.phase || next.rollId !== prev.rollId;
@@ -88,7 +88,7 @@ const game: GameModule<State, Pub, undefined, Record<string, never>> = {
       if (a.type === "skip" && s.phase !== "over") {
         const seat = s.seats[s.turn];
         const next = nextTurn(s, now, present) as State;
-        return { ...next, phaseStartedAt: now, note: { kind: "skip", text: `${name(seat.playerId)} ki baari skip`, at: now, playerId: seat.playerId } };
+        return { ...next, phaseStartedAt: now, note: { kind: "skip", text: `${name(seat.playerId)}’s turn skipped`, at: now, playerId: seat.playerId } };
       }
       return s;
     }
@@ -113,7 +113,7 @@ const game: GameModule<State, Pub, undefined, Record<string, never>> = {
       // If nobody else is around either, just wait.
       if (!s.seats.some((x) => x.playerId !== seat.playerId && present(x.playerId) && !s.finished.includes(x.playerId))) return s;
       const next = nextTurn(s, now, present) as State;
-      return { ...next, phaseStartedAt: now, note: { kind: "away", text: `${p?.name ?? "Koi"} offline hai — baari skip`, at: now, playerId: seat.playerId } };
+      return { ...next, phaseStartedAt: now, note: { kind: "away", text: `${p?.name ?? "Someone"} is offline — turn skipped`, at: now, playerId: seat.playerId } };
     }
     // Time's up for a player who is here: the game plays their turn for them.
     if (now - (s.phaseStartedAt ?? s.turnStartedAt) >= TURN_MS) {

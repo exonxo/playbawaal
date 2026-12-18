@@ -184,15 +184,15 @@ function applySpecials(s: PunoState, card: PunoCard, playerId: string, now: numb
   const name = nameOf(playerId);
   if (card.value === "ruk-ja") {
     next = advanceTurn(next, now, 2);
-    next = { ...next, note: { kind: "play", text: `${name} ne Ruk Ja — agla skip`, at: now, playerId } };
+    next = { ...next, note: { kind: "play", text: `${name} played Ruk Ja — next one skipped`, at: now, playerId } };
     return next;
   }
   if (card.value === "ulta") {
     if (n === 2) {
       next = advanceTurn(next, now, 2);
-      next = { ...next, note: { kind: "play", text: `${name} ne Ulta — do khiladi mein skip`, at: now, playerId } };
+      next = { ...next, note: { kind: "play", text: `${name} played Ulta — with two players, it skips`, at: now, playerId } };
     } else {
-      next = { ...next, direction: (next.direction * -1) as 1 | -1, note: { kind: "play", text: `${name} ne Ulta — direction palat`, at: now, playerId } };
+      next = { ...next, direction: (next.direction * -1) as 1 | -1, note: { kind: "play", text: `${name} played Ulta — direction reversed`, at: now, playerId } };
       next = advanceTurn(next, now, 1);
     }
     return next;
@@ -200,16 +200,16 @@ function applySpecials(s: PunoState, card: PunoCard, playerId: string, now: numb
   const pen = penaltyForCard(card);
   if (pen > 0) {
     const total = next.stackTotal + pen;
-    next = { ...next, stackTotal: total, note: { kind: "stack", text: `${name} ne +${pen} — kul ${total}`, at: now, playerId } };
+    next = { ...next, stackTotal: total, note: { kind: "stack", text: `${name} played +${pen} — total ${total}`, at: now, playerId } };
     next = advanceTurn(next, now, 1);
     return next;
   }
   next = advanceTurn(next, now, 1);
   const swapWith = next.lastPlay?.swapWith;
   if (card.value === "rishtedaar" && swapWith) {
-    return { ...next, note: { kind: "swap", text: `${name} ne Rishtedaar — ${nameOf(swapWith)} se patte badle!`, at: now, playerId } };
+    return { ...next, note: { kind: "swap", text: `${name} played Rishtedaar — swapped hands with ${nameOf(swapWith)}!`, at: now, playerId } };
   }
-  return { ...next, note: { kind: "play", text: `${name} ne card daala`, at: now, playerId } };
+  return { ...next, note: { kind: "play", text: `${name} played a card`, at: now, playerId } };
 }
 
 function playOntoDiscard(
@@ -244,7 +244,7 @@ function playOntoDiscard(
       phase: "over",
       winner: playerId,
       ranking,
-      note: { kind: "win", text: `${nameOf(playerId)} jeet gaye!`, at: now, playerId },
+      note: { kind: "win", text: `${nameOf(playerId)} wins!`, at: now, playerId },
       ekBacha: null,
     };
   }
@@ -294,13 +294,13 @@ function resolveAfterPlay(s: PunoState, card: PunoCard, playerId: string, now: n
     const name = nameOf(playerId);
     const total = s.stackTotal + (pen > 0 ? pen : 0);
     return advanceTurn(
-      { ...s, stackTotal: total, note: { kind: "stack", text: `${name} ne stack — kul ${total}`, at: now, playerId } },
+      { ...s, stackTotal: total, note: { kind: "stack", text: `${name} stacked — total ${total}`, at: now, playerId } },
       now,
       1,
     );
   }
   let next = { ...s, stackTotal: 0 };
-  if (jump) next = { ...next, note: { kind: "jump", text: `${nameOf(playerId)} ne jump-in kiya!`, at: now, playerId } };
+  if (jump) next = { ...next, note: { kind: "jump", text: `${nameOf(playerId)} jumped in!`, at: now, playerId } };
   return applySpecials(next, card, playerId, now, nameOf);
 }
 
@@ -421,7 +421,7 @@ export function reduceDraw(s: PunoState, playerId: string, now: number, nameOf: 
   const hand = [...(next.hands[playerId] ?? []), ...drawn];
   next = { ...next, hands: { ...next.hands, [playerId]: hand } };
   const name = nameOf(playerId);
-  next = { ...next, note: { kind: "draw", text: n > 1 ? `${name} ne ${n} cards liye` : `${name} ne 1 card liya`, at: now, playerId } };
+  next = { ...next, note: { kind: "draw", text: n > 1 ? `${name} drew ${n} cards` : `${name} drew 1 card`, at: now, playerId } };
   if (n > 1 || !drawn.some((c) => canPlayOnTop(c, next.top, next.wildColor, 0))) {
     next = advanceTurn(next, now, 1);
   }
@@ -458,7 +458,7 @@ export function reducePakdo(s: PunoState, catcherId: string, targetId: string, n
     ...state,
     hands: { ...state.hands, [targetId]: hand },
     ekBacha: null,
-    note: { kind: "pakdo" as const, text: `${nameOf(catcherId)} ne pakda! ${nameOf(targetId)} +2`, at: now, playerId: catcherId },
+    note: { kind: "pakdo" as const, text: `${nameOf(catcherId)} caught ${nameOf(targetId)}! +2`, at: now, playerId: catcherId },
   };
   return next;
 }

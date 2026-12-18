@@ -25,7 +25,7 @@ function PartyPostEnvelope() {
       <div className="party-post-letter-clip">
         <div className="party-post-card">
           <strong className="font-display block text-[20px] font-extrabold leading-6 tracking-[-0.04em] text-ink">You&apos;re invited!</strong>
-          <span className="mt-1.5 block text-p-note font-medium text-muted">Ek host. Poori mehfil.</span>
+          <span className="mt-1.5 block text-p-note font-medium text-muted">One host. The whole gang.</span>
           <span className="mt-1 block text-sm leading-[14px] text-vermilion" aria-hidden>
             ✦ &nbsp; ✦ &nbsp; ✦
           </span>

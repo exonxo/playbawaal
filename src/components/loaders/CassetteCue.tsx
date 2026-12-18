@@ -74,7 +74,7 @@ export function CassetteCue({
                 <p className="font-display text-p-lead font-extrabold">{gameName}</p>
                 <CassetteArt />
                 <p className="font-display text-p-title font-extrabold">{subtitle}</p>
-                <p className="mt-1 text-p-body text-muted">Bas ek pal. Phir sur lagao.</p>
+                <p className="mt-1 text-p-body text-muted">Just a moment. Then, sing along.</p>
                 <motion.div className="cut-soft mt-6 rounded-soft bg-bg-2 px-4 py-3 text-left text-p-note text-muted">
                   <b className="text-ink">While you wait:</b> {hint}
                 </motion.div>

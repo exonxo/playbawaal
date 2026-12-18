@@ -122,7 +122,7 @@ export function PlayerScreen({ code }: { code: string }) {
     >
       {mismatch && (
         <div role="alert" className="cut mb-4 rounded-cut bg-card p-3">
-          <div className="font-display text-p-body font-extrabold">App update ho gaya</div>
+          <div className="font-display text-p-body font-extrabold">The app was updated</div>
           <p className="text-p-body text-muted">The host and this phone are on different versions. Ask the host to refresh their page, then refresh yours.</p>
           <PaperButton className="mt-2" onClick={() => window.location.reload()}>
             Refresh
@@ -139,9 +139,9 @@ export function PlayerScreen({ code }: { code: string }) {
           <span className="breathe inline-block">
             <Sticker id={player.avatar} size={96} tilt={-6} />
           </span>
-          <h1 className="mt-6 text-p-show font-extrabold">Aa gaye, {me.name}!</h1>
-          <p className="mt-2 text-p-lead text-muted">{host ? `${host.name} game chun rahe hain…` : "The host is picking a game…"}</p>
-          <h2 className="mb-3 mt-10 text-p-note font-bold uppercase tracking-[0.18em] text-muted">Room mein · {room.players.filter((p) => p.connected).length}</h2>
+          <h1 className="mt-6 text-p-show font-extrabold">You’re in, {me.name}!</h1>
+          <p className="mt-2 text-p-lead text-muted">{host ? `${host.name} is picking a game…` : "The host is picking a game…"}</p>
+          <h2 className="mb-3 mt-10 text-p-note font-bold uppercase tracking-[0.18em] text-muted">In the room · {room.players.filter((p) => p.connected).length}</h2>
           <ul className="flex flex-wrap justify-center gap-x-2 gap-y-3">
             {room.players.map((p) => (
               <li
@@ -160,9 +160,9 @@ export function PlayerScreen({ code }: { code: string }) {
           {lateJoin && info && mod?.id !== "puno" && (
             <div className="rise-in cut mb-4 flex items-start gap-3 rounded-cut bg-card p-3">
               <div className="min-w-0 flex-1">
-                <div className="font-display text-p-body font-extrabold">Aa gaye! {info.name} has already started</div>
+                <div className="font-display text-p-body font-extrabold">You’re in! {info.name} has already started</div>
                 <div className="text-p-body text-muted">
-                  {FIXED_SEATS.has(info.id) ? "Is round ki seats bhar gayi hain — dekhte raho, agle round mein aap bhi khel sakte ho." : info.quickTip}
+                  {FIXED_SEATS.has(info.id) ? "All seats are taken this round. Watch along, and you can play next round." : info.quickTip}
                 </div>
               </div>
               <button aria-label="Dismiss" onClick={() => setLateJoin(false)} className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center text-muted">
@@ -191,11 +191,11 @@ export function PlayerScreen({ code }: { code: string }) {
         </>
       )}
 
-      <PaperSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title="Party chhod rahe ho?">
+      <PaperSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title="Leave the party?">
         <p className="text-p-body text-muted">You’ll be taken out of room {code}. You can join again with the same code.</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <PaperButton tone="paper" size="lg" onClick={() => setConfirmLeave(false)}>
-            Ruko, khelte hain
+            Stay and play
           </PaperButton>
           <BusyPaperButton
             tone="vermilion"
@@ -228,14 +228,14 @@ function FindingParty({ code }: { code: string }) {
   }, []);
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center" aria-live="polite">
-      <p className={`font-display text-p-title font-extrabold ${slow ? "" : "breathe"}`}>{slow ? "Host nahi mil rahe" : "Party dhoondh rahe hain…"}</p>
+      <p className={`font-display text-p-title font-extrabold ${slow ? "" : "breathe"}`}>{slow ? "Can’t find the host" : "Looking for the party…"}</p>
       {slow ? (
         <>
           <p className="mt-2 max-w-sm text-p-body text-muted">
             Check the code <span className="font-bold tracking-[0.2em] text-ink">{code}</span> is right, and ask the host to keep their party page open. We&apos;ll keep trying.
           </p>
           <Link href="/join" className={`${paperButtonClass("turmeric")} mt-4`}>
-            Code dobara daalo
+            Enter the code again
           </Link>
         </>
       ) : (
