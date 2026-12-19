@@ -10,7 +10,7 @@ import { playerColor } from "@/lib/colors";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
 import { CATEGORIES, LETTERS, N, startsWithLetter, type Priv, type Pub } from "./shared";
-import { sharedPlaces } from "@/lib/results";
+import { ordinal, placeOf, sharedPlaces } from "@/lib/results";
 
 /* Notebook palette */
 export const COVER = "#cfe0f5";
@@ -24,7 +24,7 @@ export function ranked(players: Player[], scores: Record<string, number>) {
   return players
     .filter((p) => p.id in scores)
     .map((p) => ({ p, s: scores[p.id] ?? 0 }))
-    .sort((a, b) => b.s - a.s);
+    .sort((a, b) => b.s - a.s || a.p.name.localeCompare(b.p.name));
 }
 
 /* ------------------------------------------------------------------ */
@@ -626,14 +626,15 @@ export function Crown() {
 
 function Podium({ rows, meId }: { rows: { p: Player; s: number }[]; meId: string }) {
   const top = rows.slice(0, 3);
+  const pl = sharedPlaces(rows.map((x) => x.s));
   const slots = [
-    { r: top[1], place: 2, h: 92, delay: 0.75, bg: PAGE },
-    { r: top[0], place: 1, h: 128, delay: 1.3, bg: COVER },
-    { r: top[2], place: 3, h: 64, delay: 0.2, bg: PAGE },
-  ];
+    { r: top[1], place: pl[1], h: 92, delay: 0.75, bg: PAGE },
+    { r: top[0], place: pl[0], h: 128, delay: 1.3, bg: COVER },
+    { r: top[2], place: pl[2], h: 64, delay: 0.2, bg: PAGE },
+  ].map((x) => ({ ...x, bg: x.place === 1 ? COVER : PAGE }));
   return (
     <div className="flex items-end justify-center gap-2.5 border-b-[1.5px] border-ink px-1" style={{ height: 250 }}>
-      {slots.map(({ r, place, h, delay, bg }) =>
+      {slots.map(({ r, place, h, delay, bg }, slot) =>
         r ? (
           <div key={r.p.id} className="flex w-[30%] max-w-28 flex-col items-center overflow-hidden" style={{ height: "100%", justifyContent: "flex-end" }}>
             <motion.div
@@ -654,12 +655,12 @@ function Podium({ rows, meId }: { rows: { p: Player; s: number }[]; meId: string
                 }}
               >
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className="font-display text-p-title font-extrabold" />
-                <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
+                <span className="text-p-note font-bold uppercase tracking-[0.14em] text-ink/60">{ordinal(place)}</span>
               </div>
             </motion.div>
           </div>
         ) : (
-          <div key={place} className="w-[30%] max-w-28" />
+          <div key={`empty-${slot}`} className="w-[30%] max-w-28" />
         ),
       )}
     </div>
@@ -689,9 +690,9 @@ function ScoreList({ rows, meId, from = 0 }: { rows: { p: Player; s: number }[];
 function Results({ view, players, me, isHost }: { view: Pub; players: Player[]; me: Player; isHost: boolean }) {
   const rows = useMemo(() => ranked(players, view.scores), [players, view.scores]);
   const winner = rows[0];
-  const myPlace = rows.findIndex((r) => r.p.id === me.id) + 1;
+  const myPlace = placeOf(rows, me.id);
   const iWon = myPlace === 1 && (winner?.s ?? 0) > 0;
-  const tie = rows.length > 1 && rows[0].s === rows[1].s;
+  const tie = rows.length > 1 && rows[0].s > 0 && rows[0].s === rows[1].s;
   const [announced, setAnnounced] = useState(false);
   const winnerColor = winner ? playerColor(winner.p.avatar) : COVER;
   useEffect(() => {

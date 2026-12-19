@@ -8,7 +8,7 @@ import { PaperButton, PaperSheet, Sticker } from "@/components/paper/Paper";
 import { celebrate } from "@/lib/celebrate";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
-import { PRIZES, prizeProgress, rowNumbers, speak, type Prize, type Ticket } from "./helpers";
+import { PRIZES, callLine, prizeProgress, rowNumbers, speak, type Prize, type Ticket } from "./helpers";
 import type { Priv, Pub } from "./index";
 import { sharedPlaces } from "@/lib/results";
 
@@ -334,7 +334,7 @@ function Coupon({
 /* ------------------------------------------------------------------ */
 
 function ScoreList({ players, scores, meId }: { players: Player[]; scores: Record<string, number>; meId: string }) {
-  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0));
+  const rows = players.filter((p) => p.id in scores).sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0) || a.name.localeCompare(b.name));
   const places = sharedPlaces(rows.map((p) => scores[p.id] ?? 0));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
@@ -353,12 +353,14 @@ function ScoreList({ players, scores, meId }: { players: Player[]; scores: Recor
 }
 
 function GameOver({ view, players, me }: { view: Pub; players: Player[]; me: Player }) {
-  const top = players.filter((p) => p.id in view.scores).sort((a, b) => (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0))[0];
+  const top = players.filter((p) => p.id in view.scores).sort((a, b) => (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0) || a.name.localeCompare(b.name))[0];
+  const best = top ? (view.scores[top.id] ?? 0) : 0;
+  const tie = best > 0 && players.filter((p) => (view.scores[p.id] ?? -1) === best).length > 1;
   const iWon = top?.id === me.id && (view.scores[me.id] ?? 0) > 0;
   return (
     <motion.section {...screenIn} aria-label="Game over" className="cut rounded-soft bg-paper p-4">
       <div className="text-p-note font-bold uppercase tracking-[0.16em] text-muted">Game over</div>
-      <h2 className="mt-0.5 text-p-title font-extrabold">{iWon ? "You win!" : top && (view.scores[top.id] ?? 0) > 0 ? `${top.name} wins!` : "All numbers called!"}</h2>
+      <h2 className="mt-0.5 text-p-title font-extrabold">{tie ? "It’s a tie!" : iWon ? "You win!" : top && best > 0 ? `${top.name} wins!` : "All numbers called!"}</h2>
       <ul className="mt-3 border-y-[1.5px] border-ink/15">
         {PRIZES.map((p, i) => {
           const w = view.winners[p.id];
@@ -464,7 +466,7 @@ export function Phone({ view, priv, me, players, send, now, isHost, hostAct }: P
       <div className="space-y-4">
         {/* Screen readers hear each new number and each win. */}
         <div className="sr-only" aria-live="polite">
-          {view.current ? `Number ${view.current}. ${view.call ?? ""}` : ""}
+          {view.current ? callLine(view.current, view.call) : ""}
         </div>
 
         {view.done ? <GameOver view={view} players={players} me={me} /> : <CallCard view={view} now={now} isHost={isHost} hostAct={hostAct} />}

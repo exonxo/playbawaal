@@ -10,7 +10,7 @@ import type { Player } from "@/lib/types";
 import { CountUp, Sticker } from "./Paper";
 import { dur, ease, spring } from "./motion";
 import { InkDefs } from "./objects";
-import { sharedPlaces } from "@/lib/results";
+import { ordinal, sharedPlaces, sortByScore } from "@/lib/results";
 
 /** Height left for the game under the TV page's header and title. */
 const STAGE_H = "h-[calc(100dvh-11rem)] min-h-[30rem]";
@@ -140,7 +140,7 @@ export interface TvRow {
 
 export function rankRows(players: Player[], scores: Record<string, number>, ids?: string[]): TvRow[] {
   const list = ids ? (ids.map((id) => players.find((p) => p.id === id)).filter(Boolean) as Player[]) : players.filter((p) => p.id in scores);
-  return list.map((p) => ({ p, s: scores[p.id] ?? 0 })).sort((a, b) => b.s - a.s);
+  return sortByScore(list.map((p) => ({ p, s: scores[p.id] ?? 0 })), (r) => r.s, (r) => r.p.name);
 }
 
 /** Leaderboard on ruled paper; rows slide into their new order. */
@@ -224,21 +224,37 @@ function Crown({ size = 54 }: { size?: number }) {
 }
 
 /** Final podium for the TV: 3rd, 2nd, then 1st rise in turn. */
-export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { rows: TvRow[]; color?: string; className?: string }) {
-  // Only people who scored stand on the podium.
-  const top = rows.filter((r) => r.s > 0).slice(0, 3);
+export function TvPodium({
+  rows,
+  color = "var(--turmeric)",
+  className = "",
+  order = "score",
+  unit,
+}: {
+  rows: TvRow[];
+  color?: string;
+  className?: string;
+  /** "score": by points (ties share a place, then by name). "finish": rows are already in finishing order (Puno). */
+  order?: "score" | "finish";
+  /** Label under the number when it isn't points, e.g. "cards left". */
+  unit?: string;
+}) {
+  // By points, only people who scored stand on the podium; in finishing order everyone does.
+  const ranked = order === "finish" ? rows : sortByScore(rows.filter((r) => r.s > 0), (r) => r.s, (r) => r.p.name);
+  const allPlaces = order === "finish" ? ranked.map((_, i) => i + 1) : sharedPlaces(ranked.map((r) => r.s));
+  const top = ranked.slice(0, 3);
   if (!top.length)
     return (
       <div className={`flex min-h-0 items-center justify-center text-ink/60 ${tv.lead} ${className}`}>No one scored this time.</div>
     );
   const slots = [
-    { r: top[1], place: 2, h: "50%", delay: 0.75, bg: "var(--paper)" },
-    { r: top[0], place: 1, h: "66%", delay: 1.3, bg: color },
-    { r: top[2], place: 3, h: "36%", delay: 0.2, bg: "var(--paper)" },
-  ];
+    { r: top[1], place: allPlaces[1], h: "50%", delay: 0.75 },
+    { r: top[0], place: allPlaces[0], h: "66%", delay: 1.3 },
+    { r: top[2], place: allPlaces[2], h: "36%", delay: 0.2 },
+  ].map((x) => ({ ...x, bg: x.place === 1 ? color : "var(--paper)" }));
   return (
     <div className={`flex min-h-0 items-end justify-center gap-[1.4vw] border-b-[1.5px] border-ink ${className}`}>
-      {slots.map(({ r, place, h, delay, bg }) =>
+      {slots.map(({ r, place, h, delay, bg }, k) =>
         r ? (
           <div key={r.p.id} className="flex h-full w-[28%] max-w-[22rem] flex-col justify-end">
             <motion.div
@@ -255,12 +271,13 @@ export function TvPodium({ rows, color = "var(--turmeric)", className = "" }: { 
                 style={{ height: h, background: bg, boxShadow: "inset -3px 0 0 0 rgb(0 0 0 / 0.12), var(--hi), var(--lift-2)" }}
               >
                 <CountUp from={0} to={r.s} delay={delay + 0.2} className={`font-display font-extrabold ${tv.title}`} />
-                <span className={`${tv.label} text-ink/60`}>{place === 1 ? "1st" : place === 2 ? "2nd" : "3rd"}</span>
+                {unit && <span className={`${tv.label} text-ink/70`}>{unit}</span>}
+                <span className={`${tv.label} text-ink/60`}>{ordinal(place)}</span>
               </div>
             </motion.div>
           </div>
         ) : (
-          <div key={place} className="w-[28%] max-w-[22rem]" />
+          <div key={`empty-${k}`} className="w-[28%] max-w-[22rem]" />
         ),
       )}
     </div>

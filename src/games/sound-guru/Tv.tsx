@@ -20,7 +20,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
         stage={
           <TvPodium
             rows={players.filter((p) => p.id in view.scores).map((p) => ({ p, score: view.scores[p.id] ?? 0 }))}
-            headline={(w) => (w ? `${w.name} is the Sound Guru!` : "Who’s the Sound Guru?")}
+            headline={(w, all) => (all.length > 1 ? "It’s a tie!" : w ? `${w.name} is the Sound Guru!` : "Who’s the Sound Guru?")}
             accent={CORAL}
           />
         }

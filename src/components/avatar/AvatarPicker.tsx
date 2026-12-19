@@ -3,9 +3,11 @@ import { Check, Dices } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { playerColor } from "@/lib/colors";
+import { playAvatarSound } from "@/lib/avatarSounds";
 import { playSfx, vibrate } from "@/lib/sfx";
 import { AVATARS } from "@/lib/util";
 import { AvatarArt, avatarName } from "./art";
+import { AvatarSoundPreview } from "./AvatarSoundPreview";
 
 const COLS = 6;
 
@@ -75,7 +77,8 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
     setBeat((b) => b + 1);
     if (a !== value) onChange(a);
     if (!quiet) {
-      playSfx("pop");
+      // Each avatar's own signature sound (on this phone only; silent when muted).
+      playAvatarSound(a, "short");
       vibrate(12);
     }
   }
@@ -94,7 +97,7 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
         timer.current = null;
         setSpin(null);
         setBeat((b) => b + 1);
-        playSfx("ding");
+        playAvatarSound(final, "short", "happy");
         vibrate([14, 40, 22]);
         return;
       }
@@ -215,6 +218,8 @@ export function AvatarPicker({ value, name, onChange, disabled = false }: { valu
           );
         })}
       </div>
+      {/* Local only: /join?avatarSounds=1 lists all 18 signature sounds (never in a production build). */}
+      {process.env.NODE_ENV !== "production" && <AvatarSoundPreview />}
     </fieldset>
   );
 }

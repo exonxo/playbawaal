@@ -135,10 +135,20 @@ function toFinal(s: State): State {
   return { ...s, phase: "final", hotSeat: null, question: null, deadline: null, pausedLeft: null, timedOut: false, hotAwaySince: null };
 }
 
+/** Points on the board are the hot-seat level only: the Champion is decided by the hot seat. Audience bonus is shown on its own. */
 function scoresOf(s: State): Record<string, number> {
   const out: Record<string, number> = {};
-  for (const id of new Set([...Object.keys(s.best), ...Object.keys(s.bonus)])) out[id] = (s.best[id] ?? 0) + (s.bonus[id] ?? 0);
+  for (const id of new Set([...Object.keys(s.best), ...Object.keys(s.bonus)])) out[id] = s.best[id] ?? 0;
   return out;
+}
+
+/** The hot seat left during the reveal: bank what they had won and move on to the next pick. */
+function settleAway(s: State): State {
+  if (!s.question || !s.hotSeat) return toPick(s);
+  const right = !s.timedOut && s.hotAnswer === s.question.answer;
+  const done = right && s.rung === LADDER - 1;
+  const won = right ? s.rung + 1 : s.rung >= SAFE ? SAFE : 0;
+  return toPick(finishRun(s, done ? LADDER : won, done ? "champion" : right ? "quit" : "wrong"));
 }
 
 function Controller(props: ControllerProps<Pub, Priv>) {
@@ -304,14 +314,16 @@ const game: GameModule<State, Pub, Priv, Options> = {
     return s;
   },
   tick(s, { players, now }) {
-    const seated = s.phase === "level" || s.phase === "question" || s.phase === "locked";
+    const seated = s.phase === "level" || s.phase === "question" || s.phase === "locked" || s.phase === "reveal";
     if (seated && s.hotSeat) {
       const hot = players.find((p) => p.id === s.hotSeat);
+      // In the reveal the run's result is already known, so it is banked before moving on.
+      const skip = s.phase === "reveal" ? settleAway : toPick;
       // Left the room: skip straight away. Disconnected: skip after a short wait.
-      if (!hot) return toPick(s);
+      if (!hot) return skip(s);
       if (!hot.connected) {
         if (s.hotAwaySince === null) return { ...s, hotAwaySince: now };
-        if (now - s.hotAwaySince >= AWAY_MS) return toPick(s);
+        if (now - s.hotAwaySince >= AWAY_MS) return skip(s);
       } else if (s.hotAwaySince !== null) return { ...s, hotAwaySince: null };
     }
     // Out of time counts as a wrong answer.

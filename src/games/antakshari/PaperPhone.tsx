@@ -6,6 +6,7 @@ import { dur, ease, screenIn, spring } from "@/components/paper/motion";
 import { InkDefs, VerdictSlip } from "@/components/paper/objects";
 import { PaperButton, Sticker, tornClip } from "@/components/paper/Paper";
 import { celebrate } from "@/lib/celebrate";
+import { sameLabel } from "@/lib/util";
 import { useOnChange, useSfx } from "@/lib/roomAudio";
 import type { PhoneProps, Player } from "@/lib/types";
 import { AWAY_MS, LETTERS, TEAM_NAMES, TEAM_SHORT, other, teamOf, type Pub, type Team } from "./index";
@@ -188,7 +189,8 @@ function SongSlip({ hint, letter, onAnother }: { hint: { title: string; source: 
           {hint ? (
             <>
               <div className="mt-0.5 font-display text-p-lead font-extrabold leading-tight">{hint.title}</div>
-              <div className="text-p-note font-semibold text-ink/70">{hint.source}</div>
+              {/* A title song (film and song share a name) would read twice. */}
+              {!sameLabel(hint.source, hint.title) && <div className="text-p-note font-semibold text-ink/70">{hint.source}</div>}
             </>
           ) : (
             <div className="mt-0.5 text-p-body font-semibold">No hints for “{letter}” — you’re on your own!</div>

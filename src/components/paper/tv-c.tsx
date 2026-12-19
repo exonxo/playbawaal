@@ -108,7 +108,7 @@ export function TvLeaderboard({
 }) {
   const list = (ids ?? Object.keys(scores))
     .map((id) => ({ id, p: players.find((x) => x.id === id), s: scores[id] ?? 0 }))
-    .sort((a, b) => b.s - a.s);
+    .sort((a, b) => b.s - a.s || (a.p?.name ?? "").localeCompare(b.p?.name ?? ""));
   const k = useTvScale();
   // Show only the rows that really fit (a 720p TV fits fewer), so nobody is silently cut off and
   // "+N more" counts everyone who isn't shown.

@@ -157,7 +157,7 @@ export function TvScreen({ view, players, now }: ScreenProps<Pub>) {
         stage={
           <TvPodium
             rows={players.filter((p) => p.id in view.scores).map((p) => ({ p, score: view.scores[p.id] ?? 0 }))}
-            headline={(w) => (w ? `${w.name} — top artist!` : "Great drawing, everyone!")}
+            headline={(w, all) => (all.length > 1 ? "It’s a tie!" : w ? `${w.name} — top artist!` : "Great drawing, everyone!")}
           />
         }
       />

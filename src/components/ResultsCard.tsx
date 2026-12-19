@@ -29,7 +29,7 @@ export function ResultsCard({ result, big = false }: { result: GameResult | null
   }, [result?.id]);
   if (!result || hidden === result.id) return null;
   const winners = result.rows.filter((r) => r.place === 1);
-  const headline = winners.length > 1 ? "It’s a tie!" : `${winners[0]?.name ?? ""} wins!`;
+  const headline = result.headline ?? (winners.length > 1 ? "It’s a tie!" : `${winners[0]?.name ?? ""} wins!`);
   const close = () => {
     setHidden(result.id);
     try {
@@ -59,9 +59,10 @@ export function ResultsCard({ result, big = false }: { result: GameResult | null
         </span>
         <span className="min-w-0">{headline}</span>
       </h2>
+      {result.note && <p className={`relative mt-2 font-semibold text-muted ${big ? "text-p-lead" : "text-p-note"}`}>{result.note}</p>}
       <ol className={`relative mt-4 overflow-hidden rounded-cut border-[1.5px] border-line bg-bg ${big ? "text-3xl" : "text-p-body"}`}>
         {result.rows.map((r, i) => (
-          <li key={r.name} className={`flex items-center gap-3 px-3 ${big ? "py-4" : "py-2"} ${i ? "border-t-[1.5px] border-line" : ""} ${r.place === 1 ? "bg-turmeric/20" : ""}`}>
+          <li key={`${r.place}-${r.name}-${i}`} className={`flex items-center gap-3 px-3 ${big ? "py-4" : "py-2"} ${i ? "border-t-[1.5px] border-line" : ""} ${r.place === 1 ? "bg-turmeric/20" : ""}`}>
             <span
               className={`font-display flex shrink-0 items-center justify-center rounded-full font-extrabold ${big ? "h-12 w-12" : "h-7 w-7 text-p-note"} ${
                 r.place === 1 ? "bg-turmeric text-[#1e1a17]" : "bg-tint-2 text-ink"
@@ -75,7 +76,13 @@ export function ResultsCard({ result, big = false }: { result: GameResult | null
               ))}
             </span>
             <span className="min-w-0 flex-1 truncate font-bold">{r.name}</span>
-            {r.score !== null && <span className="font-display font-extrabold tabular-nums">{r.score}</span>}
+            {r.score !== null && (
+              <span className="flex shrink-0 items-baseline gap-1.5">
+                {result.unit === "level" && <span className={`font-semibold text-muted ${big ? "text-xl" : "text-p-note"}`}>Level</span>}
+                <span className="font-display font-extrabold tabular-nums">{r.score}</span>
+                {result.unit && result.unit !== "level" && <span className={`font-semibold text-muted ${big ? "text-xl" : "text-p-note"}`}>{result.unit}</span>}
+              </span>
+            )}
           </li>
         ))}
       </ol>

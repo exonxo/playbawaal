@@ -210,7 +210,7 @@ function GameOver({ view, players }: { view: Pub; players: Player[] }) {
       <div className="grid min-h-0 grid-rows-[auto_1fr] gap-[2vh]">
         <div>
           <TvLabel>Game over</TvLabel>
-          <h2 className={`font-display font-extrabold ${tv.title}`}>{top && top.s > 0 ? `${top.p.name} wins!` : "All numbers called!"}</h2>
+          <h2 className={`font-display font-extrabold ${tv.title}`}>{top && top.s > 0 ? (rows[1]?.s === top.s ? "It’s a tie!" : `${top.p.name} wins!`) : "All numbers called!"}</h2>
         </div>
         <TvPodium rows={rows} color="color-mix(in srgb, #5b2a6e 30%, var(--paper))" className="h-[88%] min-h-0 self-end" />
       </div>

@@ -83,7 +83,7 @@ export function JoinForm() {
                   aria-invalid={error?.field === "code"}
                   className="peer absolute inset-0 h-full w-full cursor-text opacity-0"
                 />
-                <div className="grid grid-cols-4 gap-2.5 peer-focus-visible:[&>*]:outline-none md:gap-3" aria-hidden>
+                <div className="grid grid-cols-4 gap-2.5 rounded-[1.1rem] outline-offset-[5px] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[var(--blue)] md:gap-3" aria-hidden>
                   {[0, 1, 2, 3].map((i) => {
                     const ch = code[i];
                     const active = i === Math.min(code.length, 3);

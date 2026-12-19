@@ -94,7 +94,7 @@ function ConfirmButton({ label, confirmLabel, onConfirm, icon, now }: { label: s
 function ScoreList({ players, scores, seats }: { players: Player[]; scores: Record<string, number>; seats: string[] }) {
   const rows = Object.keys(scores)
     .map((id) => ({ id, p: players.find((x) => x.id === id), s: scores[id] ?? 0 }))
-    .sort((a, b) => b.s - a.s);
+    .sort((a, b) => b.s - a.s || (a.p?.name ?? "").localeCompare(b.p?.name ?? ""));
   const places = sharedPlaces(rows.map((r) => r.s));
   return (
     <ol className="divide-y-[1.5px] divide-ink/10">
